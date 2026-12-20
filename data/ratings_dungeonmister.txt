@@ -1,0 +1,1108 @@
+# Dungeon Mister's 2024 spell guides: each spell's score out of 5, read word for word from the pages on 23 Nov 2026 (Adam, 23 Nov 2026:
+# "Yes add Dungeon Mister", a second source beside RPGBOT). The guides were updated August–September 2026. Hub: https://dungeonmister.com/spell-guides-for-dnd-2024/
+# Format: "== <list>" starts a list (a class, or a book guide); then "L<spell level>|<name as written>|<score>". HoF: the page's Heroes of Faerûn tag.
+# Pages: bard https://dungeonmister.com/guides/bard-spell-guide-for-dnd-2024/
+#        sorcerer https://dungeonmister.com/guides/classes-in-dungeons-dragons/sorcerer-spell-guide-for-dnd-2024/
+#        cleric .../cleric-spell-guide-for-dnd-2024/, druid .../druid-spell-guide-for-dnd-2024/, paladin .../paladin-spell-guide-for-dnd-2024/,
+#        ranger .../ranger-spells-dnd-2024/, wizard .../best-wizard-spells-for-dnd-2024/ (all under https://dungeonmister.com/guides/classes-in-dungeons-dragons/),
+#        warlock https://dungeonmister.com/guides/warlock-spell-guide-for-dnd-5e-2024/
+#        book guides https://dungeonmister.com/guides/spells/spells-arcana-unleashed-dnd-2024/ and .../spells-heroes-of-faerun-dnd-2024/
+# "Divine favour" (paladin) is written "Divine favor" here, the library's spelling. Syluné's viper (HoF book guide): "2/5 normally, but 5/5 against creatures with legendary resistance"; kept as 2.
+== bard
+L0|Blade ward|2
+L0|Dancing lights|3
+L0|Friends|2
+L0|Light|3
+L0|Mage hand|4
+L0|Mending|2
+L0|Message|3
+L0|Mind sliver|4
+L0|Minor illusion|4
+L0|Prestidigitation|3
+L0|Starry wisp|4
+L0|Thunderclap|4
+L0|True strike|4
+L0|Vicious mockery|4
+L1|Animal friendship|3
+L1|Bane|3
+L1|Charm person|3
+L1|Color spray|2
+L1|Command|3
+L1|Comprehend languages|2
+L1|Cure wounds|3
+L1|Detect magic|4
+L1|Disguise self|4
+L1|Dissonant whispers|4
+L1|Faerie fire|5
+L1|Feather fall|4
+L1|Healing word|5
+L1|Heroism|3
+L1|Identify|1
+L1|Illusory script|1
+L1|Longstrider|2
+L1|Silent image|4
+L1|Sleep|4
+L1|Speak with animals|3
+L1|Tasha's Hideous Laughter|3
+L1|Thunderwave|4
+L1|Unseen servant|3
+L1|Wardaway|2
+L2|Aid|4
+L2|Animal messenger|1
+L2|Blindness/deafness|4
+L2|Calm emotions|3
+L2|Cloud of daggers|1
+L2|Crown of madness|2
+L2|Detect thoughts|3
+L2|Enhance ability|4
+L2|Enlarge/reduce|3
+L2|Enthrall|1
+L2|Heat metal|3
+L2|Hold person|3
+L2|Invisibility|5
+L2|Knock|2
+L2|Lesser restoration|4
+L2|Locate animals or plants|1
+L2|Locate object|2
+L2|Magic mouth|1
+L2|Mirror image|3
+L2|Phantasmal force|3
+L2|See invisibility|4
+L2|Shatter|4
+L2|Silence|4
+L2|Suggestion|4
+L2|Zone of truth|2
+L3|Bestow curse|2
+L3|Cacophonic shield|4
+L3|Clairvoyance|4
+L3|Dispel magic|5
+L3|Fear|4
+L3|Feign death|1
+L3|Glyph of warding|3
+L3|Hypnotic pattern|5
+L3|Leomund's tiny hut|3
+L3|Major image|4
+L3|Mass healing word|2
+L3|Nondetection|2
+L3|Plant growth|4
+L3|Sending|3
+L3|Slow|4
+L3|Speak with dead|4
+L3|Speak with plants|3
+L3|Stinking cloud|3
+L3|Tongues|2
+L4|Backlash|4
+L4|Charm monster|2
+L4|Compulsion|3
+L4|Confusion|3
+L4|Doomtide|3
+L4|Dimension door|3
+L4|Fount of moonlight|3
+L4|Freedom of movement|2
+L4|Greater invisibility|5
+L4|Hallucinatory terrain|1
+L4|Locate creature|2
+L4|Phantasmal killer|4
+L4|Polymorph|5
+L5|Alustriel's mooncloak|4
+L5|Animate objects|4
+L5|Awaken|1
+L5|Dominate person|2
+L5|Dream|2
+L5|Geas|2
+L5|Greater restoration|3
+L5|Hold monster|3
+L5|Legend lore|2
+L5|Mass cure wounds|4
+L5|Mislead|2
+L5|Modify memory|3
+L5|Planar binding|2
+L5|Raise dead|3
+L5|Rary's telepathic bond|4
+L5|Scrying|4
+L5|Seeming|4
+L5|Synaptic static|4
+L5|Teleportation circle|2
+L5|Yolande's regal presence|4
+L6|Dirge|5
+L6|Eyebite|4
+L6|Find the path|2
+L6|Guards and wards|3
+L6|Heroes' feast|4
+L6|Mass suggestion|5
+L6|Otto's irresistible dance|2
+L6|Programmed illusion|4
+L6|True seeing|3
+L7|Etherealness|4
+L7|Forcecage|5
+L7|Mirage arcane|2
+L7|Mordenkainen's magnificent mansion|2
+L7|Mordenkainen's sword|2
+L7|Power word fortify|4
+L7|Prismatic spray|4
+L7|Project image|3
+L7|Regenerate|2
+L7|Resurrection|3
+L7|Symbol|3
+L7|Teleport|4
+L8|Antipathy/sympathy|2
+L8|Befuddlement|4
+L8|Dominate monster|5
+L8|Glibness|5
+L8|Mind blank|2
+L8|Power word stun|1
+L9|Foresight|5
+L9|Power word heal|4
+L9|Power word kill|4
+L9|Prismatic wall|5
+L9|True polymorph|5
+== sorcerer
+L0|Acid splash|3
+L0|Blade ward|2
+L0|Chill touch|2
+L0|Dancing lights|3
+L0|Elementalism|1
+L0|Fire bolt|3
+L0|Friends|2
+L0|Light|3
+L0|Mage hand|4
+L0|Mending|2
+L0|Message|3
+L0|Mind sliver|5
+L0|Minor illusion|4
+L0|Poison spray|3
+L0|Prestidigitation|3
+L0|Ray of frost|3
+L0|Shocking grasp|2
+L0|Sorcerous burst|4
+L0|Thunderclap|2
+L0|True strike|4
+L1|Burning hands|3
+L1|Charm person|3
+L1|Chromatic orb|5
+L1|Color spray|2
+L1|Comprehend languages|2
+L1|Detect magic|4
+L1|Disguise self|4
+L1|Expeditious retreat|1
+L1|False life|3
+L1|Feather fall|4
+L1|Fog cloud|3
+L1|Grease|3
+L1|Ice knife|2
+L1|Jump|3
+L1|Mage armor|4
+L1|Magic missile|3
+L1|Ray of sickness|2
+L1|Shield|4
+L1|Silent image|4
+L1|Sleep|4
+L1|Spellfire flare|3
+L1|Thunderwave|3
+L1|Witch bolt|2
+L2|Alter self|3
+L2|Arcane vigor|2
+L2|Blindness/deafness|4
+L2|Blur|4
+L2|Cloud of daggers|1
+L2|Crown of madness|2
+L2|Darkness|4
+L2|Darkvision|3
+L2|Death armor|5
+L2|Detect thoughts|3
+L2|Dragon's breath|3
+L2|Enhance ability|4
+L2|Enlarge/reduce|3
+L2|Flame blade|1
+L2|Flaming sphere|2
+L2|Gust of wind|2
+L2|Hold person|3
+L2|Invisibility|5
+L2|Knock|2
+L2|Levitate|3
+L2|Magic weapon|3
+L2|Mind spike|1
+L2|Mirror image|3
+L2|Misty step|4
+L2|Phantasmal force|3
+L2|Scorching ray|3
+L2|See invisibility|4
+L2|Shatter|4
+L2|Spider climb|2
+L2|Suggestion|4
+L2|Web|5
+L3|Blink|3
+L3|Cacophonic shield|3
+L3|Clairvoyance|4
+L3|Counterspell|4
+L3|Daylight|2
+L3|Dispel magic|5
+L3|Fear|4
+L3|Fireball|5
+L3|Fly|4
+L3|Gaseous form|4
+L3|Haste|4
+L3|Hypnotic pattern|5
+L3|Laeral's silver lance|2
+L3|Lightning bolt|3
+L3|Major image|4
+L3|Protection from energy|2
+L3|Sleet storm|3
+L3|Slow|4
+L3|Stinking cloud|3
+L3|Tongues|2
+L3|Vampiric touch|1
+L3|Water breathing|2
+L3|Water walk|1
+L4|Backlash|4
+L4|Banishment|5
+L4|Blight|2
+L4|Charm monster|2
+L4|Confusion|3
+L4|Dimension door|3
+L4|Dominate beast|2
+L4|Fire shield|4
+L4|Greater invisibility|5
+L4|Ice storm|2
+L4|Polymorph|5
+L4|Spellfire storm|3
+L4|Stoneskin|3
+L4|Vitriolic sphere|5
+L4|Wall of fire|4
+L5|Animate objects|4
+L5|Bigby's hand|5
+L5|Cloudkill|3
+L5|Cone of cold|3
+L5|Creation|3
+L5|Dominate person|2
+L5|Hold monster|3
+L5|Insect plague|3
+L5|Seeming|4
+L5|Songol's elemental suffusion|2
+L5|Synaptic static|5
+L5|Telekinesis|3
+L5|Teleportation circle|2
+L5|Wall of stone|4
+L6|Arcane gate|2
+L6|Chain lightning|5
+L6|Circle of death|4
+L6|Disintegrate|4
+L6|Elminster's effulgent spheres|3
+L6|Eyebite|4
+L6|Flesh to stone|2
+L6|Globe of invulnerability|3
+L6|Mass suggestion|5
+L6|Move earth|1
+L6|Otiluke's freezing sphere|5
+L6|Sunbeam|3
+L6|True seeing|3
+L7|Delayed blast fireball|4
+L7|Etherealness|4
+L7|Finger of death|3
+L7|Fire storm|4
+L7|Plane shift|2
+L7|Prismatic spray|4
+L7|Reverse gravity|4
+L7|Simbul's synostodweomer|3
+L7|Teleport|4
+L8|Demiplane|2
+L8|Dominate monster|5
+L8|Earthquake|2
+L8|Incendiary cloud|4
+L8|Power word stun|1
+L8|Sunburst|4
+L9|Blade of disaster|4
+L9|Gate|3
+L9|Meteor swarm|5
+L9|Power word kill|3
+L9|Time stop|4
+L9|Wish|5
+== cleric
+L0|Guidance|4
+L0|Light|3
+L0|Mending|2
+L0|Resistance|1
+L0|Sacred flame|4
+L0|Spare the dying|2
+L0|Thaumaturgy|2
+L0|Toll the dead|4
+L0|Word of radiance|4
+L1|Bane|3
+L1|Bless|4
+L1|Command|3
+L1|Create or destroy water|3
+L1|Cure wounds|3
+L1|Detect evil and good|1
+L1|Detect magic|4
+L1|Detect poison and disease|1
+L1|Guiding bolt|4
+L1|Healing word|5
+L1|Inflict wounds|3
+L1|Protection from evil and good|4
+L1|Purify food and drink|1
+L1|Sanctuary|2
+L1|Shield of faith|4
+L1|Wardaway|2
+L2|Aid|4
+L2|Augury|4
+L2|Blindness/deafness|4
+L2|Calm emotions|3
+L2|Continual flame|1
+L2|Deryan's helpful homunculi|1
+L2|Enhance ability|4
+L2|Find traps|1
+L2|Gentle repose|1
+L2|Hold person|3
+L2|Lesser restoration|4
+L2|Locate object|2
+L2|Prayer of healing|2
+L2|Protection from poison|2
+L2|Silence|4
+L2|Spiritual weapon|3
+L2|Warding bond|2
+L2|Zone of truth|2
+L3|Animate dead|2
+L3|Aura of vitality|3
+L3|Beacon of hope|2
+L3|Bestow curse|2
+L3|Clairvoyance|4
+L3|Create food and water|1
+L3|Daylight|2
+L3|Dispel magic|5
+L3|Feign death|1
+L3|Glyph of warding|3
+L3|Laeral's silver lance|2
+L3|Magic circle|2
+L3|Mass healing word|3
+L3|Meld into stone|1
+L3|Protection from energy|2
+L3|Remove curse|2
+L3|Revivify|3
+L3|Sending|3
+L3|Speak with dead|4
+L3|Spirit guardians|5
+L3|Tongues|2
+L3|Water walk|1
+L4|Aura of life|2
+L4|Aura of purity|4
+L4|Banishment|5
+L4|Control water|2
+L4|Death ward|3
+L4|Divination|3
+L4|Doomtide|3
+L4|Freedom of movement|2
+L4|Guardian of faith|3
+L4|Locate creature|2
+L4|Stone shape|3
+L5|Circle of power|4
+L5|Commune|4
+L5|Contagion|4
+L5|Dispel evil and good|3
+L5|Flame strike|3
+L5|Geas|2
+L5|Greater restoration|4
+L5|Hallow|2
+L5|Insect plague|3
+L5|Legend lore|2
+L5|Mass cure wounds|4
+L5|Planar binding|1
+L5|Raise dead|3
+L5|Scrying|4
+L5|Summon celestial|3
+L6|Blade barrier|4
+L6|Create undead|3
+L6|Dirge|5
+L6|Find the path|2
+L6|Forbiddance|2
+L6|Harm|2
+L6|Heal|5
+L6|Heroes' feast|4
+L6|Planar ally|2
+L6|Sunbeam|3
+L6|True seeing|3
+L6|Word of recall|3
+L7|Conjure celestial|5
+L7|Divine word|4
+L7|Etherealness|4
+L7|Fire storm|4
+L7|Plane shift|2
+L7|Power word fortify|4
+L7|Regenerate|2
+L7|Resurrection|3
+L7|Symbol|3
+L8|Antimagic field|3
+L8|Control weather|2
+L8|Earthquake|2
+L8|Holy aura|5
+L8|Holy star of Mystra|5
+L8|Sunburst|4
+L9|Astral projection|2
+L9|Gate|3
+L9|Mass heal|5
+L9|Power word heal|4
+L9|True resurrection|2
+== druid
+L0|Druidcraft|1
+L0|Elementalism|1
+L0|Guidance|4
+L0|Mending|2
+L0|Message|3
+L0|Poison spray|3
+L0|Produce flame|3
+L0|Resistance|1
+L0|Shillelagh|3
+L0|Spare the dying|2
+L0|Starry wisp|4
+L0|Thorn whip|3
+L0|Thunderclap|4
+L1|Animal friendship|3
+L1|Charm person|3
+L1|Create or destroy water|3
+L1|Cure wounds|3
+L1|Detect magic|4
+L1|Detect poison and disease|1
+L1|Entangle|5
+L1|Faerie fire|5
+L1|Fog cloud|3
+L1|Goodberry|4
+L1|Healing word|5
+L1|Ice knife|2
+L1|Jump|3
+L1|Longstrider|2
+L1|Protection from evil and good|4
+L1|Purify food and drink|1
+L1|Speak with animals|3
+L1|Thunderwave|4
+L2|Aid|4
+L2|Animal messenger|1
+L2|Augury|4
+L2|Barkskin|3
+L2|Beast sense|1
+L2|Continual flame|1
+L2|Darkvision|3
+L2|Enhance ability|4
+L2|Enlarge/reduce|3
+L2|Find traps|1
+L2|Flame blade|2
+L2|Flaming sphere|2
+L2|Gust of wind|1
+L2|Heat metal|3
+L2|Hold person|3
+L2|Lesser restoration|4
+L2|Locate animals or plants|1
+L2|Locate object|2
+L2|Moonbeam|4
+L2|Pass without trace|5
+L2|Protection from poison|2
+L2|Spike growth|5
+L2|Summon beast|3
+L3|Aura of vitality|3
+L3|Call lightning|3
+L3|Conjure animals|5
+L3|Daylight|2
+L3|Dispel magic|5
+L3|Elemental weapon|2
+L3|Feign death|1
+L3|Meld into stone|1
+L3|Plant growth|4
+L3|Protection from energy|2
+L3|Revivify|3
+L3|Sleet storm|3
+L3|Speak with plants|3
+L3|Summon fey|3
+L3|Water breathing|2
+L3|Water walk|1
+L3|Wind wall|2
+L4|Blight|2
+L4|Charm monster|2
+L4|Confusion|3
+L4|Conjure minor elementals|2
+L4|Conjure woodland beings|5
+L4|Control water|2
+L4|Divination|3
+L4|Dominate beast|2
+L4|Fire shield|4
+L4|Fount of moonlight|3
+L4|Freedom of movement|2
+L4|Giant insect|3
+L4|Grasping vine|4
+L4|Hallucinatory terrain|1
+L4|Ice storm|2
+L4|Locate creature|2
+L4|Polymorph|5
+L4|Stone shape|3
+L4|Stoneskin|3
+L4|Summon elemental|3
+L4|Syluné's viper|2
+L4|Wall of fire|4
+L5|Alustriel's mooncloak|4
+L5|Antilife shell|2
+L5|Awaken|1
+L5|Commune with nature|2
+L5|Cone of cold|4
+L5|Conjure elemental|2
+L5|Contagion|4
+L5|Geas|2
+L5|Greater restoration|4
+L5|Insect plague|3
+L5|Mass cure wounds|4
+L5|Planar binding|1
+L5|Reincarnate|2
+L5|Scrying|4
+L5|Songol's elemental suffusion|3
+L5|Tree stride|2
+L5|Wall of stone|4
+L6|Conjure fey|2
+L6|Elminster's effulgent spheres|3
+L6|Find the path|2
+L6|Flesh to stone|2
+L6|Heal|5
+L6|Heroes' feast|4
+L6|Move earth|1
+L6|Sunbeam|3
+L6|Transport via plants|1
+L6|Wall of thorns|3
+L6|Wind walk|3
+L7|Fire storm|4
+L7|Mirage arcane|2
+L7|Plane shift|2
+L7|Regenerate|2
+L7|Reverse gravity|4
+L7|Symbol|3
+L8|Animal shapes|4
+L8|Antipathy/sympathy|2
+L8|Befuddlement|4
+L8|Control weather|2
+L8|Earthquake|2
+L8|Incendiary cloud|4
+L8|Sunburst|4
+L8|Tsunami|2
+L9|Foresight|5
+L9|Shapechange|5
+L9|Storm of vengeance|1
+L9|True resurrection|2
+== paladin
+L1|Bless|4
+L1|Command|3
+L1|Compelled duel|3
+L1|Cure wounds|2
+L1|Detect evil and good|1
+L1|Detect magic|4
+L1|Detect poison and disease|1
+L1|Divine favor|5
+L1|Divine smite|4
+L1|Heroism|2
+L1|Protection from evil and good|4
+L1|Purify food and drink|1
+L1|Searing smite|3
+L1|Shield of faith|4
+L1|Thunderous smite|4
+L1|Wardaway|2
+L1|Wrathful smite|4
+L2|Aid|4
+L2|Find steed|4
+L2|Gentle repose|1
+L2|Lesser restoration|4
+L2|Locate object|2
+L2|Magic weapon|3
+L2|Prayer of healing|2
+L2|Protection from poison|1
+L2|Shining smite|4
+L2|Warding bond|2
+L2|Zone of truth|2
+L3|Aura of vitality|3
+L3|Blinding smite|4
+L3|Create food and water|1
+L3|Crusader's mantle|4
+L3|Daylight|2
+L3|Dispel magic|4
+L3|Elemental weapon|2
+L3|Magic circle|2
+L3|Remove curse|2
+L3|Revivify|3
+L4|Aura of life|2
+L4|Aura of purity|4
+L4|Banishment|5
+L4|Death ward|2
+L4|Locate creature|2
+L4|Staggering smite|3
+L5|Banishing smite|3
+L5|Circle of power|4
+L5|Destructive wave|5
+L5|Dispel evil and good|3
+L5|Geas|2
+L5|Greater restoration|4
+L5|Raise dead|3
+L5|Summon celestial|3
+== ranger
+L1|Alarm|2
+L1|Animal friendship|3
+L1|Cure wounds|3
+L1|Detect magic|4
+L1|Detect poison and disease|1
+L1|Ensnaring strike|4
+L1|Entangle|5
+L1|Fog cloud|3
+L1|Goodberry|4
+L1|Hail of thorns|3
+L1|Hunter's mark|5
+L1|Jump|3
+L1|Longstrider|2
+L1|Speak with animals|3
+L2|Aid|4
+L2|Animal messenger|2
+L2|Barkskin|3
+L2|Beast sense|2
+L2|Cordon of arrows|3
+L2|Darkvision|3
+L2|Enhance ability|4
+L2|Find traps|1
+L2|Gust of wind|1
+L2|Lesser restoration|4
+L2|Locate animals or plants|1
+L2|Locate object|2
+L2|Magic weapon|3
+L2|Pass without trace|5
+L2|Protection from poison|2
+L2|Silence|4
+L2|Spike growth|5
+L2|Summon beast|2
+L3|Conjure animals|5
+L3|Conjure barrage|4
+L3|Daylight|2
+L3|Dispel magic|4
+L3|Elemental weapon|2
+L3|Lightning arrow|2
+L3|Meld into stone|1
+L3|Nondetection|2
+L3|Plant growth|4
+L3|Protection from energy|2
+L3|Revivify|3
+L3|Speak with plants|3
+L3|Summon fey|3
+L3|Water breathing|2
+L3|Water walk|2
+L3|Wind wall|3
+L4|Conjure woodland beings|5
+L4|Dominate beast|2
+L4|Freedom of movement|3
+L4|Grasping vine|4
+L4|Locate creature|2
+L4|Stoneskin|2
+L4|Summon elemental|3
+L5|Alustriel's mooncloak|4
+L5|Commune with nature|2
+L5|Conjure volley|4
+L5|Greater restoration|3
+L5|Steel wind strike|4
+L5|Swift quiver|3
+L5|Tree stride|2
+== warlock
+L0|Blade ward|2
+L0|Chill touch|2
+L0|Eldritch blast|5
+L0|Friends|2
+L0|Mage hand|4
+L0|Mind sliver|4
+L0|Minor illusion|4
+L0|Poison spray|3
+L0|Prestidigitation|2
+L0|Thunderclap|4
+L0|Toll the dead|3
+L0|True strike|2
+L1|Armor of Agathys|4
+L1|Arms of Hadar|2
+L1|Bane|3
+L1|Charm person|3
+L1|Comprehend languages|2
+L1|Detect magic|4
+L1|Expeditious retreat|2
+L1|Hellish rebuke|3
+L1|Hex|5
+L1|Illusory script|1
+L1|Protection from evil and good|4
+L1|Speak with animals|3
+L1|Tasha's Hideous Laughter|4
+L1|Unseen servant|4
+L1|Witch bolt|2
+L2|Cloud of daggers|1
+L2|Crown of madness|3
+L2|Darkness|4
+L2|Enthrall|1
+L2|Hold person|4
+L2|Invisibility|4
+L2|Mind spike|1
+L2|Mirror image|3
+L2|Misty step|4
+L2|Ray of enfeeblement|1
+L2|Spider climb|2
+L2|Suggestion|4
+L3|Counterspell|4
+L3|Dispel magic|4
+L3|Fear|4
+L3|Fly|5
+L3|Gaseous form|4
+L3|Hunger of Hadar|5
+L3|Hypnotic pattern|5
+L3|Magic circle|2
+L3|Major image|4
+L3|Remove curse|2
+L3|Summon fey|4
+L3|Summon undead|3
+L3|Tongues|2
+L3|Vampiric touch|2
+L4|Backlash|4
+L4|Banishment|5
+L4|Blight|2
+L4|Charm monster|2
+L4|Dimension door|3
+L4|Doomtide|3
+L4|Hallucinatory terrain|1
+L4|Summon aberration|3
+L5|Contact other plane|4
+L5|Dream|2
+L5|Hold monster|3
+L5|Jallarzi's storm of radiance|3
+L5|Mislead|2
+L5|Planar binding|2
+L5|Scrying|4
+L5|Synaptic static|4
+L5|Teleportation circle|2
+L6|Arcane gate|2
+L6|Circle of death|4
+L6|Create undead|3
+L6|Eyebite|4
+L6|Summon fiend|3
+L6|Tasha's bubbling cauldron|3
+L6|True seeing|2
+L7|Etherealness|2
+L7|Finger of death|4
+L7|Forcecage|5
+L7|Plane shift|2
+L8|Befuddlement|4
+L8|Demiplane|2
+L8|Dominate monster|5
+L8|Glibness|5
+L8|Power word stun|1
+L9|Astral projection|2
+L9|Blade of disaster|4
+L9|Foresight|5
+L9|Gate|3
+L9|Imprisonment|2
+L9|Power word kill|4
+L9|True polymorph|5
+L9|Weird|4
+== wizard
+L0|Acid splash|3
+L0|Blade ward|2
+L0|Chill touch|2
+L0|Dancing lights|3
+L0|Elementalism|1
+L0|Fire bolt|3
+L0|Friends|2
+L0|Light|3
+L0|Mage hand|4
+L0|Mending|2
+L0|Message|3
+L0|Mind sliver|4
+L0|Minor illusion|4
+L0|Poison spray|3
+L0|Prestidigitation|3
+L0|Ray of frost|3
+L0|Shocking grasp|2
+L0|Thunderclap|2
+L0|Toll the dead|4
+L0|True strike|4
+L1|Alarm|2
+L1|Burning hands|3
+L1|Charm person|3
+L1|Chromatic orb|5
+L1|Color spray|2
+L1|Comprehend languages|2
+L1|Detect magic|4
+L1|Disguise self|3
+L1|Expeditious retreat|1
+L1|False life|3
+L1|Feather fall|4
+L1|Find familiar|5
+L1|Fog cloud|3
+L1|Grease|3
+L1|Ice knife|2
+L1|Identify|1
+L1|Illusory script|1
+L1|Jump|3
+L1|Longstrider|2
+L1|Mage armor|4
+L1|Magic missile|4
+L1|Protection from evil and good|4
+L1|Ray of sickness|2
+L1|Shield|4
+L1|Silent image|4
+L1|Sleep|4
+L1|Spellfire flare|3
+L1|Tasha's Hideous Laughter|3
+L1|Tenser's floating disk|1
+L1|Thunderwave|3
+L1|Unseen servant|2
+L1|Wardaway|2
+L1|Witch bolt|2
+L2|Alter self|3
+L2|Arcane lock|3
+L2|Arcane vigor|2
+L2|Augury|4
+L2|Blindness/deafness|4
+L2|Blur|4
+L2|Cloud of daggers|1
+L2|Continual flame|1
+L2|Crown of madness|2
+L2|Darkness|4
+L2|Darkvision|3
+L2|Death armor|5
+L2|Deryan's helpful homunculi|1
+L2|Detect thoughts|3
+L2|Dragon's breath|3
+L2|Elminster's elusion|3
+L2|Enhance ability|4
+L2|Enlarge/reduce|3
+L2|Flaming sphere|2
+L2|Gentle repose|1
+L2|Gust of wind|2
+L2|Hold person|3
+L2|Invisibility|5
+L2|Knock|2
+L2|Levitate|3
+L2|Locate object|2
+L2|Magic mouth|1
+L2|Magic weapon|3
+L2|Melf's acid arrow|2
+L2|Mind spike|1
+L2|Mirror image|3
+L2|Misty step|4
+L2|Nystul's magic aura|1
+L2|Phantasmal force|3
+L2|Ray of enfeeblement|1
+L2|Rope trick|2
+L2|Scorching ray|3
+L2|See invisibility|4
+L2|Shatter|4
+L2|Spider climb|2
+L2|Suggestion|4
+L2|Web|5
+L3|Animate dead|2
+L3|Bestow curse|2
+L3|Blink|3
+L3|Cacophonic shield|4
+L3|Clairvoyance|4
+L3|Conjure constructs|1
+L3|Counterspell|4
+L3|Dispel magic|5
+L3|Fear|4
+L3|Feign death|1
+L3|Fireball|5
+L3|Fly|4
+L3|Gaseous form|4
+L3|Glyph of warding|3
+L3|Haste|4
+L3|Hypnotic pattern|5
+L3|Laeral's silver lance|2
+L3|Leomund's tiny hut|3
+L3|Lightning bolt|3
+L3|Magic circle|2
+L3|Major image|4
+L3|Nondetection|2
+L3|Phantom steed|2
+L3|Protection from energy|2
+L3|Remove curse|2
+L3|Sending|2
+L3|Sleet storm|3
+L3|Slow|4
+L3|Speak with dead|4
+L3|Stinking cloud|3
+L3|Summon fey|3
+L3|Summon undead|3
+L3|Syluné's viper|2
+L3|Tongues|2
+L3|Vampiric touch|1
+L3|Water breathing|2
+L4|Arcane eye|4
+L4|Backlash|4
+L4|Banishment|5
+L4|Blight|2
+L4|Charm monster|2
+L4|Confusion|3
+L4|Conjure minor elementals|5
+L4|Control water|2
+L4|Dimension door|3
+L4|Divination|3
+L4|Evard's black tentacles|4
+L4|Fabricate|2
+L4|Fire shield|4
+L4|Greater invisibility|5
+L4|Hallucinatory terrain|1
+L4|Ice storm|2
+L4|Leomund's secret chest|1
+L4|Locate creature|2
+L4|Mordenkainen's faithful hound|2
+L4|Mordenkainen's private sanctum|2
+L4|Otiluke's resilient sphere|5
+L4|Phantasmal killer|3
+L4|Polymorph|5
+L4|Spellfire storm|3
+L4|Stone shape|3
+L4|Stoneskin|3
+L4|Summon aberration|3
+L4|Summon construct|3
+L4|Summon elemental|3
+L4|Vitriolic sphere|5
+L4|Wall of fire|4
+L5|Alustriel's mooncloak|4
+L5|Animate objects|4
+L5|Bigby's hand|5
+L5|Circle of power|4
+L5|Cloudkill|3
+L5|Cone of cold|3
+L5|Conjure elemental|2
+L5|Contact other plane|4
+L5|Creation|3
+L5|Dominate person|2
+L5|Dream|2
+L5|Geas|2
+L5|Hold monster|3
+L5|Jallarzi's storm of radiance|2
+L5|Legend lore|2
+L5|Mislead|2
+L5|Modify memory|3
+L5|Passwall|4
+L5|Planar binding|2
+L5|Rary's telepathic bond|4
+L5|Scrying|4
+L5|Seeming|4
+L5|Songol's elemental suffusion|3
+L5|Steel wind strike|4
+L5|Summon dragon|4
+L5|Synaptic static|5
+L5|Telekinesis|3
+L5|Teleportation circle|2
+L5|Wall of force|4
+L5|Wall of stone|4
+L5|Yolande's regal presence|3
+L6|Arcane gate|2
+L6|Chain lightning|5
+L6|Circle of death|4
+L6|Contingency|4
+L6|Create undead|3
+L6|Disintegrate|4
+L6|Drawmij's instant summons|1
+L6|Elminster's effulgent spheres|3
+L6|Eyebite|4
+L6|Flesh to stone|2
+L6|Globe of invulnerability|3
+L6|Guards and wards|3
+L6|Magic jar|2
+L6|Mass suggestion|5
+L6|Move earth|1
+L6|Otiluke's freezing sphere|5
+L6|Otto's irresistible dance|2
+L6|Programmed illusion|4
+L6|Summon fiend|3
+L6|Sunbeam|3
+L6|Tasha's bubbling cauldron|3
+L6|True seeing|3
+L6|Wall of ice|3
+L7|Delayed blast fireball|3
+L7|Etherealness|4
+L7|Finger of death|3
+L7|Forcecage|5
+L7|Mirage arcane|2
+L7|Mordenkainen's magnificent mansion|2
+L7|Mordenkainen's sword|2
+L7|Plane shift|2
+L7|Prismatic spray|4
+L7|Project image|3
+L7|Reverse gravity|4
+L7|Sequester|1
+L7|Simbul's synostodweomer|3
+L7|Simulacrum|5
+L7|Symbol|3
+L7|Teleport|4
+L8|Antimagic field|3
+L8|Antipathy/sympathy|2
+L8|Befuddlement|4
+L8|Clone|1
+L8|Control weather|2
+L8|Demiplane|2
+L8|Dominate monster|5
+L8|Holy star of Mystra|5
+L8|Incendiary cloud|4
+L8|Maze|5
+L8|Mind blank|2
+L8|Power word stun|1
+L8|Sunburst|4
+L8|Telepathy|2
+L9|Astral projection|2
+L9|Blade of disaster|4
+L9|Foresight|5
+L9|Gate|3
+L9|Imprisonment|2
+L9|Meteor swarm|5
+L9|Power word kill|3
+L9|Prismatic wall|5
+L9|Shapechange|5
+L9|Time stop|4
+L9|True polymorph|5
+L9|Weird|4
+L9|Wish|5
+== book:AU
+L2|Battle familiar|5
+L2|Disruptive tune|2
+L2|Dueling ground|1
+L2|Uncertain footing|3
+L2|Wither and bloom|4
+L3|Catnap|2
+L3|Inflict doubt|2
+L4|Distorted distance|4
+L4|Festering blast|4
+L4|Zone of amicability|3
+L5|Enervation|3
+L5|Grave ground|4
+L5|Mordenkainen's lucubration|1
+L5|Negative energy flood|2
+L5|Spirit lantern|2
+L5|Summon plant|3
+L5|Waves of exhaustion|2
+L6|Summon dinosaur|4
+L7|Aura of evasion|2
+L7|Fractured awareness|5
+L7|Power word pain|3
+L7|Reweave fate|3
+L7|Transfix|5
+L8|Entrancing mirrors|4
+L8|Illusory dragon|5
+L8|Iron body|2
+L8|Lightning ring|4
+L8|Moment of prescience|3
+L9|Detonate|4
+L9|Hindsight|3
+L9|Invulnerability|4
+L9|Vision of elapsing eons|3
+L9|Wail of the banshee|4
+== book:HoF
+L1|Spellfire flare|3
+L1|Wardaway|2
+L2|Death armor|5
+L2|Deryan's helpful homunculi|1
+L2|Elminster's elusion|3
+L3|Cacophonic shield|4
+L3|Conjure constructs|1
+L3|Laeral's silver lance|2
+L3|Syluné's viper|2
+L4|Backlash|4
+L4|Doomtide|3
+L4|Spellfire storm|3
+L5|Alustriel's mooncloak|4
+L5|Songol's elemental suffusion|3
+L6|Dirge|5
+L6|Elminster's effulgent spheres|3
+L7|Simbul's synostodweomer|3
+L8|Holy star of Mystra|5
+L9|Blade of disaster|4

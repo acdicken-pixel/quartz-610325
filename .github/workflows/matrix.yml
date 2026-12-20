@@ -1,0 +1,77 @@
+# The consensus matrix on GitHub's machines (package AH, 14 Dec 2026; Adam: "run everything with github").
+# Each cell is its own job, up to 20 at once; a last job gathers the results and builds the report.
+# Run it from the Actions tab (Run workflow), or: gh workflow run matrix.yml -f ids=X1-fighter-greatsword-L4
+name: matrix
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Cell ids, comma-separated (empty: all 113)"
+        required: false
+        default: ""
+      parallel:
+        description: "Jobs at once"
+        required: false
+        default: "20"
+
+jobs:
+  cells:
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.list.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        env:
+          IDS: ${{ inputs.ids }}
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os
+          want = [x for x in os.environ["IDS"].split(",") if x.strip()]
+          cells = [c["id"] for c in json.load(open("imports/consensus_runs/cells.json", encoding="utf-8"))["cells"]]
+          print("ids=" + json.dumps([c for c in cells if not want or c in want]))
+          EOF
+
+  run:
+    needs: cells
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.parallel) }}
+      matrix:
+        id: ${{ fromJSON(needs.cells.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the cell   # Chrome comes with GitHub's Ubuntu machines
+        run: |
+          nproc; google-chrome --version
+          mv imports/consensus_runs/results.jsonl imports/consensus_runs/results-before.jsonl
+          python3 tools/consensus_run.py --ids=${{ matrix.id }} --redo
+          tail -3 imports/consensus_runs/run.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cell-${{ matrix.id }}
+          path: imports/consensus_runs/results.jsonl
+
+  report:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: cells
+          pattern: cell-*
+      - name: Gather and report
+        run: |
+          cat cells/*/results.jsonl >> imports/consensus_runs/results.jsonl
+          cat cells/*/results.jsonl > results-this-run.jsonl
+          python3 tools/consensus_report.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matrix-report
+          path: |
+            results-this-run.jsonl
+            imports/consensus_runs/report.md

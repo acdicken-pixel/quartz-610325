@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DPR Calculator</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10); --accent: #2a78d6; --wash: rgba(42,120,214,0.08);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5; --wash: rgba(57,135,229,0.14);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5; --wash: rgba(57,135,229,0.14);
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 18px; margin: 0 0 4px; }
+a { color: var(--accent); }
+.lede { color: var(--ink-2); margin: 0 0 20px; max-width: 72ch; }
+.sub { color: var(--ink-2); margin: 0 0 14px; font-size: 14px; max-width: 78ch; }
+section { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; font-size: 14px; color: var(--ink-2); margin-bottom: 20px; }
+.seg { display: inline-flex; border: 1px solid var(--ring); border-radius: 8px; overflow: hidden; vertical-align: middle; }
+.seg button { border: 0; background: transparent; color: var(--ink-2); padding: 6px 12px; font: inherit; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+input[type=number], input[type=text], select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--ring); border-radius: 6px; padding: 4px 8px; }
+input[type=number] { width: 56px; }
+label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; text-align: right; white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--axis); }
+th:not(:first-child) { white-space: normal; vertical-align: bottom; min-width: 3.5em; max-width: 8.5em; line-height: 1.25; }   /* P9, 5 Dec 2026 */
+td { border-bottom: 1px solid var(--grid); }
+th:first-child, td:first-child, td.l, th.l { text-align: left; }
+td.dim { color: var(--muted); }
+td.key { font-weight: 600; }
+td.best { font-weight: 600; background: var(--wash); border-radius: 4px; }
+#detail tr[data-level] { cursor: pointer; }
+#detail tr[data-level]:hover td, #detail tr.sel td { background: var(--wash); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin: 4px 0 6px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); opacity: 0; min-width: 170px; z-index: 2; }
+.tip b { display: block; margin-bottom: 4px; }
+.tip .row { display: flex; justify-content: space-between; gap: 12px; }
+.tip .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tabs button { font: inherit; font-size: 14px; border: 1px solid var(--ring); background: transparent; color: var(--ink-2); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); background: var(--wash); }
+.notes { color: var(--ink-2); font-size: 14px; padding-left: 20px; margin: 12px 0 0; }
+.notes li { margin-bottom: 4px; }
+.picker { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--ring); border-radius: 10px; font-size: 14px; }
+.picker .grp { display: flex; flex-direction: column; gap: 4px; min-width: 180px; }
+.picker .grp-head { display: flex; align-items: baseline; gap: 8px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.picker .grp-head button { font: inherit; font-size: 12px; text-transform: none; letter-spacing: 0; border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; }
+.picker label { color: var(--ink); }
+.picker .sw { display: inline-block; width: 14px; height: 0; border-top: 3px solid var(--c); border-radius: 2px; }
+.picker .sw.dash { border-top-style: dashed; }
+.picker .grp.classes { flex-basis: 100%; }
+.picker .class-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 4px 28px; align-items: start; }
+.picker details > summary { cursor: pointer; }
+.picker details > summary .muted { color: var(--muted); font-size: 13px; }
+.picker details .grp-head { margin: 4px 0; }
+.picker details label { display: block; margin: 2px 0; }
+button.ghost { font: inherit; font-size: 14px; border: 1px solid var(--ring); background: transparent; color: var(--accent); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+.static-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin: 4px 0 8px; }
+.static-legend .sw { display: inline-block; width: 14px; height: 0; border-top: 3px solid var(--c); margin-right: 6px; vertical-align: middle; }
+.static-legend .sw.dash { border-top-style: dashed; }
+@media (max-width: 520px) {
+  main { padding: 20px 12px 48px; }
+  section { padding: 14px 12px; }
+  table { font-size: 12px; }
+  th, td { padding: 5px 5px; }
+}
+.empty { color: var(--muted); font-size: 14px; padding: 12px 0; }
+.row-controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font-size: 14px; color: var(--ink-2); margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>DPR Calculator</h1>
+  <p class="lede">Expected single-target damage per round from level 1 to 20, against the <a href="assumptions.html">benchmark targets</a> drawn from the bestiary. Resources are spread over a standard adventuring day.</p>
+
+  <div class="controls">
+    <span>Monsters
+      <span class="seg" id="pool">
+        <button data-v="monsterBooks" aria-pressed="true">Monster books</button>
+        <button data-v="allOfficial" aria-pressed="false">All official</button>
+      </span>
+    </span>
+    <label><input type="checkbox" id="mr" checked> Magic Resistance</label>
+    <span>Adventuring day: <b id="daySum"></b> <span class="muted">(change it on the <a href="party.html">party page</a>, Scenario → Adventuring day)</span></span>
+    <label>Other creatures nearby <input type="number" id="others" min="0" max="10"></label>
+    <label><input type="checkbox" id="countOthers"> Add their damage to the totals</label>
+    <button type="button" id="saveStatic" class="ghost">Save phone-friendly copy</button>
+  </div>
+
+  <section>
+    <h2>Builds compared</h2>
+    <div class="picker" id="picker"></div>
+    <p class="sub">Tick the builds to show; the page remembers your choice. Then pick what to plot. <b>Day average</b> is total damage over every round of the day divided by the rounds; <b>Nova</b> is round 1 with everything available; <b>At-will</b> spends nothing. <span id="chartMode"></span></p>
+    <div class="row-controls">
+      <span class="seg" id="metric">
+        <button data-v="day" aria-pressed="true">Day average</button>
+        <button data-v="fight1" aria-pressed="false">First fight</button>
+        <button data-v="nova" aria-pressed="false">Nova</button>
+        <button data-v="atWill" aria-pressed="false">At-will</button>
+      </span>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+  </section>
+
+  <section>
+    <h2>Build detail</h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="scroll"><table id="detail"></table></div>
+    <ul class="notes" id="buildNotes"></ul>
+  </section>
+
+  <section>
+    <h2>Turn options: on paper vs what lands</h2>
+    <p class="sub">The build's five best options at one level, by Expected damage; the button below the table shows the rest. <b>On paper</b> assumes every attack hits and every save fails; <b>Expected</b> uses each target monster's real AC and its bonus in that save. This gap is how the calculator values one save over another. Fight-start buffs such as Rage and Hex are shown active. With advantage, "Lands" can pass 100% because crits double the dice. Click a row in the table above to change level.</p>
+    <div class="row-controls">
+      <label>Level <select id="optLevel"></select></label>
+    </div>
+    <div class="scroll"><table id="options"></table></div>
+    <button type="button" class="ghost" id="optMore" style="margin-top:8px" hidden></button>
+  </section>
+</main>
+
+<script src="data/assumptions.js"></script>
+<script src="data/spells_generated.js"></script>
+<script src="day.js"></script>
+<!-- scripts:plan -->
+<script src="plan/core.js"></script>
+<script src="plan/dice.js"></script>
+<script src="plan/spells.js"></script>
+<script src="plan/build.js"></script>
+<script src="plan/turn.js"></script>
+<script src="plan/day.js"></script>
+<script src="plan/index.js"></script>
+<!-- /scripts:plan -->
+<script src="builds/reference.js"></script>
+<script src="builds/party.js"></script>
+<script src="data/spell_rows.js"></script>
+<script src="data/subclasses.js"></script>
+<script src="builds/classes.js"></script>
+<script src="builds/subclasses.js"></script>
+<script src="data/feats.js"></script>
+<script src="builds/feats.js"></script>
+<script src="builds/choices.js"></script>
+<script src="builds/sheets.js"></script>
+<script src="builds/imported_nat1gaming.js"></script>
+<script src="builds/imported_treantmonk.js"></script>
+<script src="builds/imported_d4deepdive.js"></script>
+<script src="builds/custom_library.js"></script>
+<script src="builds/party_sheets.js"></script>
+<script src="builds/saved_sheets.js"></script>
+<script>
+const A = window.DPR_ASSUMPTIONS, BUILDS = window.DPR_BUILDS;
+// Each build keeps the same colour whatever else is ticked. A build can pick its slot
+// (build.color: 1-8, build.dash) so builds usually viewed together stay distinct; otherwise
+// its position in the full list picks one, and past eight the colours repeat dashed.
+const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)", "var(--s7)", "var(--s8)"];
+const style = b => {
+  if (b.color) return { color: COLORS[b.color - 1], dash: !!b.dash };
+  const i = BUILDS.indexOf(b);
+  return { color: COLORS[i % COLORS.length], dash: i >= COLORS.length };
+};
+const shortName = b => b.short || b.name;
+// Names and notes can come from saved or imported sheets: escape them before they go into HTML.
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+// Which builds are ticked: saved per browser, falling back to each build's `show` default.
+// A bundled snapshot (tools/bundle.py) can set DPR_SNAPSHOT to use its own defaults and key.
+const SNAP = window.DPR_SNAPSHOT || null;
+const VIS_KEY = SNAP ? SNAP.storageKey : "dpr.visibleBuilds";
+let visible = {};
+try { visible = JSON.parse(localStorage.getItem(VIS_KEY) || "{}") || {}; } catch (e) { visible = {}; }
+const isVisible = b => (b.id in visible ? visible[b.id] : SNAP ? SNAP.visible.includes(b.id) : b.show !== false);
+const shown = () => BUILDS.filter(isVisible);
+function setVisible(ids, on) {
+  for (const id of ids) visible[id] = on;
+  try { localStorage.setItem(VIS_KEY, JSON.stringify(visible)); } catch (e) { /* storage blocked: keep it for this visit */ }
+}
+
+const state = {
+  pool: "monsterBooks", mr: true, metric: "day", focus: BUILDS[0].id, optLevel: 9,
+  others: A.encounter.otherCreatures, countOthers: false,
+};
+// The plotted value: single-target, or single-target plus damage to other creatures.
+const metricValue = (r, key) => r[key] + (state.countOthers ? r[key + "Other"] : 0);
+const fmtCR = cr => ({ 0.125: "1/8", 0.25: "1/4", 0.5: "1/2" })[cr] || String(cr);
+const f1 = v => v == null ? "–" : v.toFixed(1);
+let results = {};
+
+const ctxNow = () => ({
+  assumptions: A, pool: state.pool, mr: state.mr, others: state.others, countOthers: state.countOthers,
+  // The adventuring day (DPR_DAY), set on the party page: fights, rounds, rests and XP shares.
+  ...DPR_DAY.ctx(),
+});
+
+// Only ticked builds are calculated; results are kept until the settings change.
+function compute() {
+  results = {};
+  refresh();
+}
+function refresh() {
+  for (const b of shown()) if (!results[b.id]) results[b.id] = DPR.runBuild(b, ctxNow());
+  const list = shown();
+  if (!list.some(b => b.id === state.focus) && list.length) state.focus = list[0].id;
+  renderPicker(); renderChart(); renderTabs(); renderDetail(); renderOptions();
+}
+
+// The class and feat templates fold by class, with the name's first word as the class: the plain template, its feat
+// version, then the subclasses. The folds stay open between redraws.
+const openClasses = new Set();
+function renderPicker() {
+  const groups = [];
+  for (const b of BUILDS) {
+    if (b.hidden && !isVisible(b)) continue;   // the plain subclass templates (kept for the tests and the builder)
+    const g = b.group === "Feat templates" ? "Class templates" : b.group || "Other";
+    let entry = groups.find(x => x.name === g);
+    if (!entry) groups.push(entry = { name: g, builds: [] });
+    entry.builds.push(b);
+  }
+  const attr = t => String(t).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const srcTitle = b => (b.importedFrom ? ` title="${attr(`From ${((window.DPR_BUILD_SOURCES || {})[b.importedFrom.source] || {}).name || b.importedFrom.source}: ${b.importedFrom.guide}`)}"` : "");
+  const buildLabel = b => { const s = style(b); return `<label${srcTitle(b)}><input type="checkbox" data-id="${esc(b.id)}"${isVisible(b) ? " checked" : ""}>
+      <i class="sw${s.dash ? " dash" : ""}" style="--c:${s.color}"></i>${esc(b.name)}</label>`; };
+  const folds = [];
+  const byClass = list => {
+    const classes = new Map();
+    const rank = b => (/\(feats\)$/.test(b.name) ? 1 : b.name.includes(" - ") ? 3 : /^Template: \w+$/.test(b.name) ? 0 : 2);
+    for (const b of list) { const c = b.name.replace(/^Template: /, "").split(" ")[0]; classes.set(c, (classes.get(c) || []).concat(b)); }
+    return `<div class="class-list">` + [...classes].map(([c, unsorted]) => {
+      const builds = unsorted.slice().sort((a, b) => rank(a) - rank(b));
+      const fold = folds.push(builds) - 1, on = builds.filter(isVisible).length;
+      return `<details data-class="${esc(c)}"${openClasses.has(c) ? " open" : ""}><summary>${esc(c)} <span class="muted">${on ? `${on} of ` : ""}${builds.length}</span></summary>
+        <div class="grp-head"><button data-fold="${fold}" data-on="1">All</button><button data-fold="${fold}" data-on="0">None</button></div>${builds.map(buildLabel).join("")}</details>`;
+    }).join("") + `</div>`;
+  };
+  const picker = document.getElementById("picker");
+  picker.innerHTML = groups.map((g, gi) => { const split = g.name === "Class templates"; return `<div class="grp${split ? " classes" : ""}"><div class="grp-head">${esc(g.name)}
+      <button data-grp="${gi}" data-on="1">All</button><button data-grp="${gi}" data-on="0">None</button></div>` +
+    (split ? byClass(g.builds) : g.builds.map(buildLabel).join("")) + `</div>`; }).join("");
+  picker.querySelectorAll("input[data-id]").forEach(cb => cb.onchange = () => { setVisible([cb.dataset.id], cb.checked); refresh(); });
+  picker.querySelectorAll("button[data-grp]").forEach(btn => btn.onclick = () => {
+    setVisible(groups[btn.dataset.grp].builds.map(b => b.id), btn.dataset.on === "1"); refresh();
+  });
+  picker.querySelectorAll("button[data-fold]").forEach(btn => btn.onclick = () => {
+    setVisible(folds[btn.dataset.fold].map(b => b.id), btn.dataset.on === "1"); refresh();
+  });
+  picker.querySelectorAll("details[data-class]").forEach(d => d.ontoggle = () => { if (d.open) openClasses.add(d.dataset.class); else openClasses.delete(d.dataset.class); });
+}
+
+// The chart's SVG. The level axis spans only the levels the shown builds cover.
+// opts: W/H (viewBox), font (px in viewBox units), endLabels (names at the line ends),
+// interactive (adds the hover layer's elements).
+function chartSvg(series, metric, opts = {}) {
+  const W = opts.W || 900, H = opts.H || 360, font = opts.font || 12, endLabels = opts.endLabels !== false;
+  // The right margin grows to fit the longest name at a line's end.
+  const endName = b => b.name.replace(/^Template: /, "");
+  const m = { t: 14, r: endLabels ? Math.max(150, 20 + 0.56 * font * Math.max(0, ...series.map(s => endName(s.b).length))) : 16, b: 20 + 1.2 * font, l: 12 + 2.6 * font };
+  const levels = series.flatMap(s => s.rows.map(r => r.level));
+  const lo = levels.length ? Math.min(...levels) : 1, hi = levels.length ? Math.max(...levels) : 20;
+  const vals = series.flatMap(s => s.rows.map(r => metricValue(r, metric)));
+  const yMax = Math.ceil(Math.max(0, ...vals) / 20) * 20 || 20;
+  const x = l => m.l + (hi === lo ? 0.5 : (l - lo) / (hi - lo)) * (W - m.l - m.r);
+  const y = v => m.t + (yMax - v) / yMax * (H - m.t - m.b);
+  const step = yMax > 120 ? 40 : 20;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="DPR by level for each build">`;
+  for (let v = 0; v <= yMax; v += step) {
+    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/>`;
+    svg += `<text x="${m.l - 8}" y="${y(v) + font / 3}" text-anchor="end" font-size="${font}" fill="var(--muted)">${v}</text>`;
+  }
+  const every = hi - lo > 12 ? 2 : 1;
+  for (let l = lo; l <= hi; l++) if ((l - lo) % every === 0 || l === hi) {
+    svg += `<text x="${x(l)}" y="${H - 8}" text-anchor="middle" font-size="${font}" fill="var(--muted)">${l}</text>`;
+  }
+  svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>`;
+  for (const s of series) {
+    const pts = s.rows.map(r => `${x(r.level).toFixed(1)},${y(metricValue(r, metric)).toFixed(1)}`).join(" ");
+    svg += `<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="${font > 12 ? 3 : 2}" stroke-linejoin="round" stroke-linecap="round"${s.dash ? ' stroke-dasharray="6 4"' : ""}/>`;
+  }
+  if (endLabels) {
+    // Direct labels at the line ends, nudged apart so they don't collide.
+    const ends = series.map(s => ({ s, y: y(metricValue(s.rows[s.rows.length - 1], metric)) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
+    for (const e of ends) svg += `<text x="${W - m.r + 8}" y="${e.y + 4}" font-size="${font}" fill="var(--ink-2)">${esc(endName(e.s.b))}</text>`;
+  }
+  if (opts.interactive) {
+    svg += `<line id="xh" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)" opacity="0"/><g id="dots"></g>`;
+    svg += `<rect id="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/>`;
+  }
+  return { svg: svg + "</svg>", W, m, x, y, lo, hi };
+}
+
+function renderChart() {
+  const series = shown().map(b => Object.assign({ b, rows: results[b.id] }, style(b)));
+  const { svg, W, m, x, y, lo, hi } = chartSvg(series, state.metric, { interactive: true });
+  const chart = document.getElementById("chart"), tip = document.getElementById("tip");
+  chart.querySelector("svg")?.remove();
+  chart.insertAdjacentHTML("afterbegin", svg);
+  // The tick boxes above double as the legend; this line only appears when nothing is ticked.
+  document.getElementById("legend").innerHTML = series.length ? "" : `<span class="empty">No builds ticked.</span>`;
+  document.getElementById("chartMode").textContent = state.countOthers
+    ? `Plotting the target plus ${state.others} other creature${state.others === 1 ? "" : "s"}.`
+    : "Plotting the single target only.";
+  const s = chart.querySelector("svg"), xh = s.querySelector("#xh"), dots = s.querySelector("#dots"), hit = s.querySelector("#hit");
+  hit.addEventListener("mousemove", ev => {
+    const pt = s.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    const p = pt.matrixTransform(s.getScreenCTM().inverse());
+    const l = Math.max(lo, Math.min(hi, Math.round(lo + (p.x - m.l) / (W - m.l - m.r) * (hi - lo))));
+    xh.setAttribute("x1", x(l)); xh.setAttribute("x2", x(l)); xh.setAttribute("opacity", 1);
+    // Builds can cover only part of 1-20, so look rows up by level.
+    const here = series.map(se => ({ se, r: se.rows.find(r => r.level === l) })).filter(h => h.r);
+    dots.innerHTML = here.map(({ se, r }) => `<circle cx="${x(l)}" cy="${y(metricValue(r, state.metric))}" r="4" fill="${se.color}" stroke="var(--surface)" stroke-width="2"/>`).join("");
+    const row0 = A.pools[state.pool].byLevel[l - 1];
+    tip.innerHTML = `<b>Level ${l} · CR ${fmtCR(row0.targetCR)} · AC ${row0.ac.toFixed(1)}</b>` +
+      here.sort((a, b) => metricValue(b.r, state.metric) - metricValue(a.r, state.metric))
+        .map(({ se, r }) => `<div class="row"><span><i class="sw" style="background:${se.color}"></i>${esc(se.b.name)}</span><span>${f1(metricValue(r, state.metric))}</span></div>`).join("");
+    const box = chart.getBoundingClientRect(), px = (x(l) / W) * box.width;
+    tip.style.left = (px > box.width / 2 ? px - tip.offsetWidth - 12 : px + 12) + "px";
+    tip.style.top = "8px"; tip.style.opacity = 1;
+  });
+  hit.addEventListener("mouseleave", () => { tip.style.opacity = 0; xh.setAttribute("opacity", 0); dots.innerHTML = ""; });
+}
+
+function renderTabs() {
+  const tabs = document.getElementById("tabs");
+  tabs.innerHTML = shown().map(b => `<button data-id="${esc(b.id)}" aria-pressed="${b.id === state.focus}">${esc(b.name)}</button>`).join("");
+  tabs.querySelectorAll("button").forEach(btn => btn.onclick = () => { state.focus = btn.dataset.id; renderTabs(); renderOptions(); renderDetail(); });
+}
+
+function renderDetail() {
+  const b = shown().find(x => x.id === state.focus);
+  if (!b) {
+    document.getElementById("detail").innerHTML = `<tr><td class="empty">Tick a build above to see its detail.</td></tr>`;
+    document.getElementById("buildNotes").innerHTML = "";
+    return;
+  }
+  const rows = results[b.id];
+  document.getElementById("detail").innerHTML =
+    `<tr><th>Lvl</th><th>CR</th><th>AC</th><th>Atk</th><th>DC</th><th>Hit %</th><th>At-will</th><th>Nova</th><th>First fight</th><th>Day avg</th><th>+ others / day</th><th class="l">Nova turn</th></tr>` +
+    rows.map(r => `<tr data-level="${r.level}" class="${r.level === state.optLevel ? "sel" : ""}"><td>${r.level}</td><td class="dim">${fmtCR(r.targetCR)}</td><td class="dim">${r.ac.toFixed(1)}</td>
+      <td title="${String(r.atkName || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">${r.atk == null ? "–" : `+${r.atk}`}</td><td>${r.dc}</td><td>${r.hitPct == null ? "–" : (100 * r.hitPct).toFixed(0)}</td>
+      <td>${f1(r.atWill)}</td><td>${f1(r.nova)}</td><td>${f1(r.fight1)}</td><td class="key">${f1(r.day)}</td>
+      <td class="dim">${r.dayOther ? "+" + f1(r.dayOther) : "–"}</td><td class="l dim">${esc(r.novaLabel)}</td></tr>`).join("");
+  document.getElementById("buildNotes").innerHTML = [b.summary, ...(b.notes || [])].map(n => `<li>${esc(n)}</li>`).join("");
+}
+
+function costText(cost) {
+  const kinds = { slot: "slot", pact: "pact slot", extra: "bonus slot" };
+  const parts = Object.entries(cost).map(([r, n]) => {
+    const m = /^(slot|pact|extra)(\d)$/.exec(r);
+    return m ? `L${m[2]} ${kinds[m[1]]}` : `${n} ${r}`;
+  });
+  return parts.length ? parts.join(", ") : "at will";
+}
+
+function checkText(ch) {
+  if (ch.kind === "hit") return `${ch.count > 1 ? ch.count + " attacks, " : ""}${(100 * ch.pct).toFixed(0)}% to hit`;
+  if (ch.kind === "save") return `${ch.onHit ? "on a hit, " : ""}${ch.ability.toUpperCase()} save DC ${ch.dc}: ${(100 * ch.pct).toFixed(0)}% fail${ch.onSave === "half" ? ", half on a save" : ", nothing on a save"}`;
+  if (ch.kind === "leap") return ch.max ? `leaps to up to ${ch.max} other creature${ch.max === 1 ? "" : "s"} on a repeated die` : "can't leap: no other creatures";
+  if (ch.kind === "buff") return `starts ${ch.name} for the rest of the fight (shown active)`;
+  if (ch.kind === "area") return `area: also catches ${ch.caught} other creature${ch.caught === 1 ? "" : "s"}`;
+  return "always hits";
+}
+
+const TOP_OPTIONS = 5;
+let optionsAll = false;
+function renderOptions() {
+  const b = shown().find(x => x.id === state.focus);
+  if (!b) { document.getElementById("options").innerHTML = ""; document.getElementById("optLevel").innerHTML = ""; return; }
+  const levels = results[b.id].map(r => r.level);
+  if (!levels.includes(state.optLevel)) state.optLevel = Math.min(Math.max(state.optLevel, levels[0]), levels[levels.length - 1]);
+  const sel = document.getElementById("optLevel");
+  sel.innerHTML = results[b.id].map(r => `<option value="${r.level}"${r.level === state.optLevel ? " selected" : ""}>${r.level}</option>`).join("");
+  const rows = DPR.optionBreakdown(b, state.optLevel, ctxNow());
+  const best = rows[0], list = optionsAll ? rows : rows.slice(0, TOP_OPTIONS);
+  const more = document.getElementById("optMore");
+  more.hidden = rows.length <= TOP_OPTIONS;
+  more.textContent = optionsAll ? `Show the top ${TOP_OPTIONS}` : `Show all ${rows.length} options`;
+  document.getElementById("options").innerHTML =
+    `<tr><th class="l">Option</th><th class="l">Uses</th><th>On paper</th><th>Expected</th><th>Lands</th><th>Other creatures</th><th class="l">Why</th></tr>` +
+    list.map(r => `<tr><td class="l${r === best ? " key" : ""}">${esc(r.label)}</td><td class="l dim">${costText(r.cost)}</td>
+      <td class="dim">${f1(r.paper)}</td><td class="${r === best ? "best" : ""}">${f1(r.expected)}</td>
+      <td>${r.paper ? (100 * r.expected / r.paper).toFixed(0) + "%" : "–"}</td>
+      <td class="dim">${r.other ? "+" + f1(r.other) : "–"}</td>
+      <td class="l dim">${[...new Set(r.checks.map(checkText))].join("; ")}</td></tr>`).join("");
+}
+
+// A copy of the ticked builds' results with no JavaScript in it, for viewers that don't run
+// scripts (WhatsApp's file preview, the iPhone's Quick Look). Charts and tables are baked in.
+function staticCopy() {
+  const date = new Date().toISOString().slice(0, 10);
+  const builds = shown();
+  // A phone-sized day-average chart: bigger text, legend above instead of end labels.
+  const series = builds.map(b => Object.assign({ b, rows: results[b.id] }, style(b)));
+  const chart = chartSvg(series, "day", { W: 480, H: 320, font: 15, endLabels: false }).svg;
+
+  const levels = [...new Set(builds.flatMap(b => results[b.id].map(r => r.level)))].sort((a, b) => a - b);
+  const at = (b, l) => results[b.id].find(r => r.level === l);
+  const settings = `${state.pool === "monsterBooks" ? "Monster books" : "All official"} monsters; Magic Resistance ${state.mr ? "on" : "off"}; ` +
+    `the day: ${DPR_DAY.label()}, ${DPR_DAY.current().rounds} rounds a fight; ` +
+    (state.countOthers ? `includes damage to ${state.others} other creatures.` : "single target only.");
+  const legend = builds.map(b => { const s = style(b); return `<span><i class="sw${s.dash ? " dash" : ""}" style="--c:${s.color}"></i>${esc(b.name)}</span>`; }).join("");
+  const side = `<tr><th>Lvl</th>${builds.map(b => `<th>${esc(shortName(b))}</th>`).join("")}</tr>` +
+    levels.map(l => `<tr><td>${l}</td>${builds.map(b => { const r = at(b, l); return `<td>${r ? f1(metricValue(r, "day")) : "–"}</td>`; }).join("")}</tr>`).join("");
+  const perBuild = builds.map(b => `<section><h2>${esc(b.name)}</h2><p class="sub">${esc(b.summary)}</p>
+    <div class="scroll"><table><tr><th>Lvl</th><th>CR</th><th>AC</th><th>Hit %</th><th>At-will</th><th>Nova</th><th>First fight</th><th>Day avg</th><th class="l">Nova turn</th></tr>` +
+    results[b.id].map(r => `<tr><td>${r.level}</td><td class="dim">${fmtCR(r.targetCR)}</td><td class="dim">${r.ac.toFixed(1)}</td>
+      <td>${r.hitPct == null ? "–" : (100 * r.hitPct).toFixed(0)}</td><td>${f1(r.atWill)}</td><td>${f1(r.nova)}</td><td>${f1(r.fight1)}</td>
+      <td class="key">${f1(metricValue(r, "day"))}</td><td class="l dim">${esc(r.novaLabel)}</td></tr>`).join("") +
+    `</table></div><ul class="notes">${(b.notes || []).map(n => `<li>${esc(n)}</li>`).join("")}</ul></section>`).join("");
+  const rules = A.rules;
+  const assumptions = [rules.targetCR, A.encounter.source, rules.character, `Magic Resistance ${rules.magicResistance}`, rules.hit, `Monsters: ${rules.pool}.`];
+
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DPR Calculator (static, ${date})</title><style>${document.querySelector("style").textContent}</style></head><body><main>
+<h1>DPR Calculator</h1>
+<p class="lede"><b>Snapshot from ${date}.</b> Expected damage per round from level ${levels[0]} to ${levels[levels.length - 1]} against benchmark monsters at each level, with resources spread over an adventuring day. This copy is fixed: nothing on it changes.</p>
+<section><h2>Day average by level</h2><p class="sub">${esc(settings)}</p><div class="static-legend">${legend}</div><div class="chart">${chart}</div></section>
+<section><h2>Side by side: day average</h2><div class="scroll"><table>${side}</table></div></section>
+${perBuild}
+<section><h2>How these are worked out</h2><p class="sub"><b>Day average</b>: all damage over the day divided by the rounds. <b>Nova</b>: round 1 with everything available. <b>First fight</b>: the average round of the day's first fight. <b>At-will</b>: spending nothing.</p>
+<ul class="notes">${assumptions.map(a => `<li>${esc(a)}</li>`).join("")}</ul></section>
+</main></body></html>`;
+}
+
+document.getElementById("saveStatic").onclick = () => {
+  const blob = new Blob([staticCopy()], { type: "text/html" });
+  const a = Object.assign(document.createElement("a"), {
+    href: URL.createObjectURL(blob),
+    download: `DPR-Calculator-static-${new Date().toISOString().slice(0, 10)}.html`,
+  });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+function seg(id, key, after) {
+  document.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener("click", () => {
+    state[key] = b.dataset.v;
+    document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute("aria-pressed", x === b));
+    after();
+  }));
+}
+seg("pool", "pool", compute);
+seg("metric", "metric", renderChart);
+document.getElementById("detail").onclick = e => {
+  const tr = e.target.closest("tr[data-level]");
+  if (tr) { state.optLevel = Number(tr.dataset.level); renderDetail(); renderOptions(); }
+};
+document.getElementById("optMore").onclick = () => { optionsAll = !optionsAll; renderOptions(); };
+document.getElementById("optLevel").onchange = e => { state.optLevel = Number(e.target.value); renderDetail(); renderOptions(); };
+document.getElementById("mr").onchange = e => { state.mr = e.target.checked; compute(); };
+document.getElementById("countOthers").onchange = e => { state.countOthers = e.target.checked; compute(); };
+document.getElementById("daySum").textContent = `${DPR_DAY.label()}; ${DPR_DAY.current().rounds} rounds a fight`;
+for (const [id, key] of [["others", "others"]]) {
+  const elx = document.getElementById(id);
+  elx.value = state[key];
+  elx.oninput = () => { const v = parseInt(elx.value, 10); if (v >= 0) { state[key] = v; compute(); } };
+}
+compute();
+</script>
+</body>
+</html>

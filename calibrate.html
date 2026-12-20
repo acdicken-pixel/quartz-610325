@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibration Sweep</title>
+<style>
+:root { --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --ring: #dddad2; --card: #fff;
+  --in: #1baf7a; --safe: #2a78d6; --harsh: #e34948; --inBg: #e3f5ec; --safeBg: #e4eefb; --harshBg: #fbe6e6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161615; --fg: #ecebe6; --muted: #a3a19a; --ring: #34332f; --card: #1f1e1c;
+  --inBg: #12372a; --safeBg: #15283f; --harshBg: #3d1a1a; } }
+:root[data-theme="dark"] { --bg: #161615; --fg: #ecebe6; --muted: #a3a19a; --ring: #34332f; --card: #1f1e1c; --inBg: #12372a; --safeBg: #15283f; --harshBg: #3d1a1a; }
+body { background: var(--bg); color: var(--fg); font: 14px/1.45 system-ui, sans-serif; margin: 0; padding: 16px; }
+h1 { font-size: 20px; margin: 0 0 4px; } .muted { color: var(--muted); }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--ring); background: var(--card); color: var(--fg); cursor: pointer; }
+button.primary { background: #2a78d6; color: #fff; border-color: #2a78d6; }
+table { border-collapse: collapse; margin: 8px 0 20px; font-size: 13px; background: var(--card); }
+th, td { border: 1px solid var(--ring); padding: 4px 8px; text-align: right; white-space: nowrap; } th { color: var(--muted); font-weight: 600; } td.l, th.l { text-align: left; }
+th:not(:first-child) { white-space: normal; vertical-align: bottom; min-width: 3.5em; max-width: 8.5em; line-height: 1.25; }   /* P9, 5 Dec 2026 */
+td.in { background: var(--inBg); } td.safe { background: var(--safeBg); } td.harsh { background: var(--harshBg); }
+.wrap { overflow-x: auto; } .key span { padding: 2px 8px; border-radius: 6px; margin-right: 6px; }
+</style>
+</head>
+<body>
+<h1>Calibration sweep</h1>
+<p class="muted">Package 8 (OPEN_QUESTIONS.md). Each party plays the default day (Mixed) and the 15 heatmap cells at each level. Cells show average / worst % down at the end of the fight. Colours judge only Mixed against the bands: <span id="bands"></span></p>
+<p class="key"><span class="in" style="background:var(--inBg)">in its band</span><span style="background:var(--safeBg)">too safe</span><span style="background:var(--harshBg)">too harsh</span></p>
+<div class="bar">
+  <span>Parties:</span><span id="partyBoxes"></span>
+  <label>Levels <input id="levels" size="34"></label>
+  <button class="primary" id="run">Run the sweep</button>
+  <button id="download" disabled>Download JSON</button>
+  <span id="status" class="muted"></span>
+</div>
+<p id="dayNote" class="muted"></p>
+<div id="out"></div>
+
+<script src="data/assumptions.js"></script>
+<script src="data/spells_generated.js"></script>
+<script src="day.js"></script>
+<!-- scripts:plan -->
+<script src="plan/core.js"></script>
+<script src="plan/dice.js"></script>
+<script src="plan/spells.js"></script>
+<script src="plan/build.js"></script>
+<script src="plan/turn.js"></script>
+<script src="plan/day.js"></script>
+<script src="plan/index.js"></script>
+<!-- /scripts:plan -->
+<script src="builds/reference.js"></script>
+<script src="builds/party.js"></script>
+<script src="data/spell_rows.js"></script>
+<script src="data/subclasses.js"></script>
+<script src="builds/classes.js"></script>
+<script src="builds/subclasses.js"></script>
+<script src="data/feats.js"></script>
+<script src="builds/feats.js"></script>
+<script src="builds/choices.js"></script>
+<script src="builds/sheets.js"></script>
+<script src="builds/imported_nat1gaming.js"></script>
+<script src="builds/imported_treantmonk.js"></script>
+<script src="builds/imported_d4deepdive.js"></script>
+<script src="builds/custom_library.js"></script>
+<script src="builds/party_sheets.js"></script>
+<script src="builds/saved_sheets.js"></script>
+<script src="builds/saved_parties.js"></script>
+<script src="sim/assumptions.js"></script>
+<script src="sim/encounter.js"></script>
+<script src="sim/enemies.js"></script>
+<script src="sim/spells.js"></script>
+<!-- scripts:fight -->
+<script src="sim/fight/core.js"></script>
+<script src="sim/fight/pricing.js"></script>
+<script src="sim/fight/setup.js"></script>
+<script src="sim/fight/state.js"></script>
+<script src="sim/fight/transform.js"></script>
+<script src="sim/fight/creature_spells.js"></script>
+<script src="sim/fight/turns_party.js"></script>
+<script src="sim/fight/turns_enemy.js"></script>
+<script src="sim/fight/rounds.js"></script>
+<script src="sim/fight/rescues.js"></script>
+<script src="sim/fight/hp.js"></script>
+<script src="sim/fight/reactions.js"></script>
+<script src="sim/fight/choices.js"></script>
+<script src="sim/fight/day.js"></script>
+<script src="sim/fight/run.js"></script>
+<script src="sim/fight/index.js"></script>
+<!-- /scripts:fight -->
+<script src="sim/scenarios.js"></script>
+<script src="sim/engine_files.js"></script>
+<script src="sim/pool.js"></script>
+<script src="sim/calibration.js"></script>
+<script>
+"use strict";
+const C = window.DPR_CALIBRATION, $ = id => document.getElementById(id);
+const DIFFS = ["low", "moderate", "high"], TEMPLATES = ["mixed", "solo", "matched", "leader", "horde"];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+$("bands").textContent = Object.entries(C.BANDS).map(([d, b]) => `${d} ${b.avg.join("–")} / ≤ ${b.worst[1]}${b.worst[0] ? ` (≥ ${b.worst[0]})` : ""}`).join("; ");
+$("levels").value = C.LEVELS.join(", ");
+$("partyBoxes").innerHTML = Object.entries(C.PARTIES).map(([k, p]) => `<label><input type="checkbox" data-party="${k}"${p.size ? "" : " checked"}> ${esc(p.name)}</label>`).join(" ");
+const day = DPR_DAY.current();
+$("dayNote").textContent = `Day: ${day.fights.join(", ")}; ${day.restsAfter.length ? `short rest after fight ${day.restsAfter.join(", ")}` : "no short rest"}; ${day.rounds} rounds a fight.`;
+
+// The settings the party page uses by default (cfgFor), for a party, level and fight.
+const cfgOf = (seats, level, difficulty, template) => ({ party: seats, level, difficulty, template, theme: "generic", mode: "sustained", rounds: day.rounds,
+  kill: "sequential", targeting: "roles", focus: "efficient", typeMix: "measured", interactions: true, autoSpells: true, fullHp: true, spendBudget: true, dayShape: "weighted",
+  // window.CAL_EXTRA: settings added for a comparison run (8 Dec 2026: the old enemies, { enemyPool: "xmm", roleStats: false }).
+  ...(window.CAL_EXTRA || {}) });
+const downs = r => { const R = r.cfg.rounds, d = r.chars.map(c => c.downByRound[R - 1] || 0); return { removed: 100 * r.removedPct, avg: 100 * d.reduce((s, v) => s + v, 0) / d.length, worst: 100 * Math.max(...d) }; };
+const levelOk = (seats, L) => seats.every(id => { const b = DPR_BUILDS.find(x => x.id === id); const r = (b && b.levelRange) || [1, 20]; return L >= r[0] && L <= r[1]; });
+
+window.CAL = null;
+async function sweep() {
+  const parties = [...document.querySelectorAll("[data-party]:checked")].map(x => x.dataset.party);
+  const levels = $("levels").value.split(/[ ,]+/).map(Number).filter(n => n >= 1 && n <= 20);
+  const out = { when: new Date().toISOString(), day, bands: C.BANDS, results: {} };
+  window.CAL = out;
+  $("run").disabled = true; $("download").disabled = true;
+  const t0 = performance.now();
+  if (!(await SIM_POOL.prepare())) { $("status").textContent = "Workers can't start here."; return; }
+  // Every (party, level) is a job; a few run at once so no level waits for the slowest fight of the one before
+  // (a day's second passes go one by one, which would leave most workers idle). One job per worker (5 Dec 2026; one per two before: see compare.html).
+  const jobs = [];
+  for (const pk of parties) { out.results[pk] = {}; for (const L of levels) if (levelOk(C.PARTIES[pk].seats, L)) jobs.push([pk, L]); }
+  let finished = 0;
+  const total = jobs.length;
+  const status = () => { $("status").textContent = `${finished} of ${total} party levels done… (${((performance.now() - t0) / 60000).toFixed(1)} min)`; };
+  status();
+  const lane = async () => {
+    while (jobs.length) {
+      const [pk, L] = jobs.shift(), p = C.PARTIES[pk];
+      const cells = [];
+      for (const d of DIFFS) for (const t of TEMPLATES) cells.push(SIM_POOL.run("cell", cfgOf(p.seats, L, d, t)).then(r => ({ d, t, label: r.encounter.roleLabel || r.encounter.label, ...downs(r) })));
+      const fights = [];
+      const dayP = SIM_POOL.runDay(cfgOf(p.seats, L, "low", "mixed"), f => fights.push(f));
+      const [cellRes, dayRes] = await Promise.all([Promise.all(cells), dayP]);
+      out.results[pk][L] = {
+        day: fights.map((f, i) => { const x = downs(f); return { fight: i + 1, difficulty: f.cfg.difficulty, label: f.encounter.roleLabel || f.encounter.label, ...x, verdict: C.verdict(f.cfg.difficulty, x.avg, x.worst) }; }),
+        anyDown: dayRes.anyDown.map(v => 100 * v),
+        cells: cellRes.map(c => Object.assign(c, { verdict: c.t === "mixed" ? C.verdict(c.d, c.avg, c.worst) : null })),
+      };
+      finished++; status();
+      render();
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(2, Math.min(jobs.length, SIM_POOL.size)) }, lane));
+  out.minutes = (performance.now() - t0) / 60000;
+  $("status").textContent = `Done in ${out.minutes.toFixed(1)} min.`;
+  $("run").disabled = false; $("download").disabled = false;
+}
+
+const f1 = v => (v < 0.05 ? "0" : v < 10 ? v.toFixed(1) : v.toFixed(0));
+function cell(x) { return `<td class="${x.verdict ? x.verdict.call : ""}" title="${esc(x.label || "")} · ${f1(x.removed)}% removed">${f1(x.avg)} / ${f1(x.worst)}</td>`; }
+function render() {
+  const R = window.CAL.results;
+  $("out").innerHTML = Object.entries(R).map(([pk, byL]) => {
+    const p = C.PARTIES[pk], Ls = Object.keys(byL).map(Number).sort((a, b) => a - b);
+    if (!Ls.length) return "";
+    const dayHead = (byL[Ls[0]].day || []).map(f => `<th>${f.fight}. ${f.difficulty}</th>`).join("");
+    const dayRows = Ls.map(L => `<tr><td class="l">${L}</td>${byL[L].day.map(cell).join("")}<td>${byL[L].anyDown.map(v => v.toFixed(0)).join(", ")}</td></tr>`).join("");
+    const cellRows = Ls.map(L => `<tr><td class="l">${L}</td>${TEMPLATES.map(t => DIFFS.map(d => cell(byL[L].cells.find(c => c.t === t && c.d === d))).join("")).join("")}</tr>`).join("");
+    return `<h2>${esc(p.name)} <span class="muted">(${p.seats.length}: ${p.seats.map(id => esc((DPR_BUILDS.find(b => b.id === id) || { name: id }).name)).join(", ")})</span></h2>
+      <div class="wrap"><table><tr><th class="l">Level</th>${dayHead}<th>Down at some point, by seat (%)</th></tr>${dayRows}</table></div>
+      <p class="muted">Standalone cells (full HP, the difficulty's share of the day): Low / Moderate / High for each enemy type.</p>
+      <div class="wrap"><table><tr><th class="l" rowspan="2">Level</th>${TEMPLATES.map(t => `<th colspan="3">${t}</th>`).join("")}</tr>
+      <tr>${TEMPLATES.map(() => DIFFS.map(d => `<th>${d[0].toUpperCase()}</th>`).join("")).join("")}</tr>${cellRows}</table></div>`;
+  }).join("");
+}
+$("run").addEventListener("click", sweep);
+$("download").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(window.CAL, null, 1)], { type: "application/json" }));
+  a.download = `calibration-${window.CAL.when.slice(0, 10)}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+</script>
+</body>
+</html>

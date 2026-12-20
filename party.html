@@ -1,0 +1,1667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Party Simulator</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10); --accent: #2a78d6; --wash: rgba(42,120,214,0.08);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
+  --heat0: #eef4fc; --heat1: #c6dbf5; --heat2: #8db7ea; --heat3: #4f8fdc; --heat4: #1f63b8; --heat5: #134387;
+  --warn: #b25f00; --heatInkLo: #0b0b0b; --heatInkHi: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5; --wash: rgba(57,135,229,0.14);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+    --heat0: #17202c; --heat1: #1b3150; --heat2: #1f4a7d; --heat3: #2866ad; --heat4: #4d8fdc; --heat5: #8fbdf0;
+    --warn: #e39b45; --heatInkLo: #f0efec; --heatInkHi: #0b0b0b;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5; --wash: rgba(57,135,229,0.14);
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+  --heat0: #17202c; --heat1: #1b3150; --heat2: #1f4a7d; --heat3: #2866ad; --heat4: #4d8fdc; --heat5: #8fbdf0;
+  --warn: #e39b45; --heatInkLo: #f0efec; --heatInkHi: #0b0b0b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 18px; margin: 0 0 4px; }
+h3 { font-size: 15px; margin: 18px 0 4px; }
+a { color: var(--accent); }
+.lede { color: var(--ink-2); margin: 0 0 20px; max-width: 76ch; }
+.sub { color: var(--ink-2); margin: 0 0 12px; font-size: 14px; max-width: 80ch; }
+section, details.section { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px 20px; margin-bottom: 14px; }
+details.section > summary { cursor: pointer; }
+details.section > summary h2 { display: inline; margin: 0; }
+details.more { margin-top: 10px; font-size: 14px; }
+details.more > summary { cursor: pointer; color: var(--ink-2); }
+.dayRow { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 6px 0; color: var(--ink-2); }
+.dayRow b { min-width: 52px; color: var(--ink); }
+.dayRest { display: block; margin: 2px 0 2px 64px; font-size: 13px; color: var(--muted); }
+details.opts { margin-top: 6px; }
+details.opts > summary { cursor: pointer; color: var(--ink-2); }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 8px; border-bottom: 1px solid var(--axis); }
+.tabs button { font: inherit; font-size: 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--ink-2); padding: 6px 10px; cursor: pointer; }
+.tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+.tabs button:focus-visible, details > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; font-size: 14px; color: var(--ink-2); }
+.seg { display: inline-flex; border: 1px solid var(--ring); border-radius: 8px; overflow: hidden; vertical-align: middle; }
+.seg button { border: 0; background: transparent; color: var(--ink-2); padding: 6px 12px; font: inherit; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+input[type=number], select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--ring); border-radius: 6px; padding: 4px 8px; }
+input[type=number] { width: 56px; }
+label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin: 12px 0; }
+.seat { border: 1px solid var(--ring); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+.seat .head { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+.seat .seatX { margin-left: auto; border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer; padding: 0 2px; }
+.seat .seatX:hover { color: var(--fg, inherit); }
+.seatAdd { border: 1px dashed var(--ring); border-radius: 10px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; min-height: 60px; }
+.seat .sw { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
+.seat select { width: 100%; }
+.seat .stats { color: var(--ink-2); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.seat.changed { border-color: var(--accent); }
+.seat .opt { display: flex; align-items: flex-start; gap: 6px; margin-top: 6px; color: var(--ink); }
+.seat .opt input { margin-top: 3px; }
+.seat .maycast { margin-top: 8px; color: var(--muted); font-size: 12px; }
+.seat .maycast + .opt { margin-top: 2px; }
+.seat .maycast ~ .opt { margin-top: 2px; }
+button.run { font: inherit; font-weight: 600; border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 8px; padding: 6px 16px; cursor: pointer; }
+button.run:disabled { opacity: 0.6; cursor: default; }
+button.ghost { font: inherit; font-size: 14px; border: 1px solid var(--ring); background: transparent; color: var(--accent); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+.heat { display: grid; grid-template-columns: 76px repeat(5, minmax(0, 1fr)); gap: 4px; font-size: 13px; }
+.heat .colh, .heat .rowh { color: var(--muted); font-weight: 500; display: flex; align-items: center; }
+.heat .colh { justify-content: center; padding: 4px 0; }
+.heat button.cell { font: inherit; text-align: left; border: 2px solid transparent; border-radius: 8px; padding: 8px 10px; cursor: pointer; min-height: 78px; color: var(--ink); min-width: 0; }
+.heat button.cell[aria-pressed="true"] { border-color: var(--ink); }
+.heat .big { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.heat .small { font-size: 12px; opacity: 0.85; }
+.heat .delta { font-size: 12px; font-weight: 600; }
+.heat button.cell { color: var(--heatInkLo); }
+.heat button.cell.dark { color: var(--heatInkHi); }
+.scale { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 10px; }
+.scale i { display: inline-block; width: 28px; height: 10px; border-radius: 2px; }
+@media (max-width: 760px) {
+  .heat .small, .heat .unit { display: none; }
+  .heat button.cell { min-height: 56px; padding: 8px 6px; text-align: center; }
+}
+@media (max-width: 760px) { .heat { grid-template-columns: 58px repeat(5, minmax(52px, 1fr)); overflow-x: auto; } .heat .big { font-size: 15px; } .heat .unit { display: none; } }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin: 4px 0 6px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chartGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 4px 24px; align-items: start; }
+.chartGrid h3 { margin-top: 10px; font-size: 14px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); opacity: 0; min-width: 170px; z-index: 2; }
+.tip b { display: block; margin-bottom: 4px; }
+.tip .row { display: flex; justify-content: space-between; gap: 12px; }
+.tip .row b { display: inline; margin: 0; font-weight: 600; }
+.tip .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+.tip .note { color: var(--muted); font-size: 11px; margin: -2px 0 4px 14px; max-width: 260px; }
+.tip .detail { color: var(--ink-2); margin-top: 4px; max-width: 280px; }
+.tip { max-width: 320px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; text-align: right; white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--axis); }
+/* P9 (Adam, 5 Dec 2026): a long header over short figures wraps to fit them; the first column stays on one line. */
+th:not(:first-child) { white-space: normal; vertical-align: bottom; min-width: 3.5em; max-width: 8.5em; line-height: 1.25; }
+td { border-bottom: 1px solid var(--grid); }
+th:first-child, td:first-child, td.l, th.l { text-align: left; }
+td.wrap { white-space: normal; text-align: left; min-width: 200px; }
+tr.nob td { border-bottom: 0; padding-bottom: 0; }
+.flag { color: var(--warn); font-size: 14px; margin: 4px 0; }
+#detailBody.working { opacity: .45; transition: opacity .15s; }   /* the fight shown is being worked out again */
+.enc { font-size: 15px; margin: 0 0 6px; }
+details.assume { border-top: 1px solid var(--grid); padding: 8px 0; }
+details.assume summary { cursor: pointer; font-weight: 600; }
+.assume dl { margin: 6px 0 0; font-size: 14px; }
+.assume dt { font-weight: 600; margin-top: 10px; }
+.assume dd { margin: 2px 0 0 0; color: var(--ink-2); }
+.roles table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.roles th, .roles td { padding: 2px 8px; text-align: right; border-bottom: 1px solid var(--grid); }
+.roles th:first-child, .roles td:first-child, .roles .nm { text-align: left; }
+.roles td.gap { color: var(--warn); font-weight: 600; }
+.roles .wide { color: var(--ink-2); }
+.roles .scroll { max-height: 360px; overflow: auto; margin-top: 6px; }
+.roles .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+.assume .src { color: var(--muted); font-size: 13px; }
+.assume ul { margin: 4px 0; padding-left: 18px; }
+.muted { color: var(--muted); }
+/* Outside combat and roles (the skills package, Adam 5 Dec 2026). */
+.bar3 { display: grid; grid-template-columns: 96px minmax(0, 320px) 34px; gap: 8px; align-items: center; font-size: 14px; margin: 4px 0; }
+.bar3 .t { position: relative; height: 8px; background: var(--grid); border-radius: 4px; }
+.bar3 .t i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--accent); }
+.bar3 .t s { position: absolute; left: 50%; top: -3px; bottom: -3px; border-left: 1px dashed var(--muted); }
+.bar3 b { font-variant-numeric: tabular-nums; text-align: right; }
+td.fill { font-weight: 700; color: var(--ink); }
+/* Role scores shaded by band (Adam, 5 Dec 2026: "more granular with the colours"): one hue, light to dark, the number always shown. */
+td.r1 { background: color-mix(in oklab, var(--accent) 10%, transparent); }
+td.r2 { background: color-mix(in oklab, var(--accent) 28%, transparent); }
+td.r3 { background: color-mix(in oklab, var(--accent) 50%, transparent); }
+td.r4 { background: var(--accent); color: #fff; }
+/* The roles table (Adam, 5 Dec 2026): centred, compact. */
+#tbRoles { width: auto; } #tbRoles th, #tbRoles td { text-align: center; padding: 4px 10px; } #tbRoles th:first-child, #tbRoles td:first-child, #tbRoles td:last-child, #tbRoles th:last-child { text-align: left; }
+/* A footnote row across the table wraps, so it doesn't stretch the columns (Creature spellcasting, 5 Dec 2026). */
+td[colspan] { white-space: normal; }
+.bands { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin: 6px 0 0; }
+.bands span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; border: 1px solid var(--ring); background: var(--sw); }
+td.gap { color: var(--warn); }
+/* The party chart (Adam, 5 Dec 2026): this party filled, the last run dashed, 50 the yardstick. */
+.pchart { max-width: 500px; margin: 4px 0 8px; }
+.glanceGrid { display: grid; grid-template-columns: minmax(300px, 460px) minmax(0, 1fr); gap: 8px 28px; align-items: start; }
+@media (max-width: 860px) { .glanceGrid { grid-template-columns: minmax(0, 1fr); } }
+.pchart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pchart .ring { fill: none; stroke: var(--grid); stroke-width: 1; }
+.pchart .ring.avg { stroke: var(--axis); stroke-dasharray: 3 3; }
+.pchart .spoke { stroke: var(--grid); stroke-width: 1; }
+.pchart .now { fill: color-mix(in oklab, var(--accent) 18%, transparent); stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.pchart .prev { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; stroke-linejoin: round; }
+.pchart .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.pchart .lbl { font-size: 13px; fill: var(--ink-2); }
+.pchart .lbl .v { font-weight: 600; fill: var(--ink); }
+.pchart .ax { cursor: help; }
+.choices { display: grid; gap: 8px; }
+.choice { border: 1px solid var(--grid); border-radius: 10px; padding: 8px 12px; font-size: 13px; }
+.ch-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.ch-head > span:nth-child(2) { flex: 1; min-width: 200px; }
+.ch-r { color: var(--muted); font-size: 12px; min-width: 56px; }
+.ch-gain { display: inline-flex; gap: 6px; align-items: center; font-variant-numeric: tabular-nums; }
+.gbar { display: inline-block; width: 70px; height: 8px; border-radius: 999px; background: var(--grid); overflow: hidden; }
+.gbar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; } .gbar.neg i { background: var(--warn); }
+.ch-meta { color: var(--muted); font-size: 12px; margin: 2px 0 0 68px; }
+.ch-alt { margin: 6px 0 0 68px; display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; font-size: 12px; }
+.ch-alt .chip { display: inline-block; border: 1px solid var(--grid); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.ch-alt .chip.neg b { color: var(--muted); font-weight: 500; }
+.ch-alt details { display: inline; } .ch-alt summary { cursor: pointer; color: var(--accent); list-style: none; padding: 1px 4px; }
+.ch-alt details[open] summary { display: none; }
+@media (max-width: 600px) { .ch-meta, .ch-alt { margin-left: 0; } }
+.pips { display: inline-flex; gap: 3px; vertical-align: middle; }
+.pips i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--accent); background: linear-gradient(to right, var(--accent) var(--f), transparent 0); box-sizing: border-box; }
+.um { white-space: nowrap; }
+.rl { display: grid; grid-template-columns: max-content max-content max-content; gap: 3px 10px; align-items: center; font-size: 13px; }
+.rl .rn { font-weight: 600; color: var(--ink); white-space: normal; max-width: 13em; } .rl .rw { font-size: 12px; white-space: normal; max-width: 9em; line-height: 1.2; }
+#tbBurn td { vertical-align: top; padding-top: 8px; padding-bottom: 8px; }
+.ubar { display: inline-block; width: 64px; height: 8px; border-radius: 999px; background: var(--grid); vertical-align: middle; overflow: hidden; }
+.ubar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.dayCharts { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 8px 24px; }
+.pchart .tiny { font-size: 10px; fill: var(--muted); }
+.pchart .legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink-2); margin-top: 6px; }
+.pchart .legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--accent); vertical-align: middle; margin-right: 6px; }
+.pchart .legend i.p { border-top: 1.5px dashed var(--muted); }
+@media (max-width: 520px) { main { padding: 20px 12px 48px; } section { padding: 14px 12px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Party Simulator</h1>
+  <p class="lede">The whole party in a 2024 encounter, round by round, as expected values. <a href="compare.html">Compare parties</a> · <a href="forecast.html">Encounter forecast</a> · <a href="lab.html">Party lab</a> · <a href="builder.html">Character builder</a> · <a href="index.html">DPR calculator</a> · <a href="spells.html">spell review</a> · <a href="tests.html">tests</a> · <a href="#assumptions">assumptions</a></p>
+
+  <section>
+    <h2>Party</h2>
+    <p class="sub"><b>Set as baseline</b> remembers the party; change a seat afterwards and every heatmap cell shows the difference.</p>
+    <div class="seats" id="seats"></div>
+    <div class="controls">
+      <button type="button" class="ghost" id="setBase">Set as baseline</button>
+      <button type="button" class="ghost" id="clearBase">Clear baseline</button>
+      <span id="baseNote" class="muted"></span>
+    </div>
+    <!-- Saved parties in view (Adam, 5 Dec 2026, P1): load, save and import in one row; the list to export or delete folded. -->
+    <div class="controls">
+      <label>Saved party <select id="partyPick"></select></label>
+      <button type="button" class="ghost" id="loadPicked">Load</button>
+      <label>Name <input type="text" id="partyName" maxlength="60"></label>
+      <button type="button" class="ghost" id="saveParty">Save as</button>
+      <button type="button" class="ghost" id="importParty">Import</button>
+      <input type="file" id="importPartyFile" accept=".json,application/json" multiple hidden>
+    </div>
+    <p class="flag" id="partyMsg" role="status" hidden></p>
+    <details class="more" id="partiesBox"><summary>Manage saved parties <span id="partyCount" class="muted"></span></summary>
+      <div class="scroll"><table id="tbParties"></table></div>
+    </details>
+  </section>
+
+  <section>
+    <h2>Scenario</h2>
+    <div class="controls">
+      <label>Level <select id="level"></select></label>
+      <label>Enemies <select id="theme"></select></label>
+      <span>Resources <span class="seg" id="mode"><button data-v="sustained">Sustained</button><button data-v="nova">Nova</button></span></span>
+      <label>Rounds a fight <input type="number" id="rounds" min="1" max="10"></label>
+    </div>
+    <details class="more" id="dayBox"><summary>Adventuring day <span id="daySummary" class="muted"></span></summary>
+      <div id="dayEditor" style="margin-top:8px"></div>
+      <div class="controls" style="margin-top:8px">
+        <button type="button" class="ghost" id="dayAdd">Add a fight</button>
+        <button type="button" class="ghost" id="dayReset">Back to the default day</button>
+      </div>
+      <p class="muted" id="dayXp"></p>
+    </details>
+    <details class="more"><summary>Advanced settings</summary>
+    <div class="controls" style="margin-top:10px">
+      <span>Kill model <span class="seg" id="kill"><button data-v="sequential">Sequential</button><button data-v="pooled">Pooled</button></span></span>
+      <label>Enemy targeting <select id="targeting">
+        <option value="roles">By enemy role</option><option value="random">Even spread</option>
+        <option value="frontline">Front line only</option><option value="lowest_ac">Lowest AC</option><option value="lowest_hp">Lowest HP</option>
+      </select></label>
+      <label>Party focus <select id="focus"><option value="efficient">Most dangerous per HP first</option><option value="leader">Biggest first</option></select></label>
+      <label title="What the characters' automatic choices weigh: enemy HP removed against party HP kept (damage taken, healing, going down). It changes what they choose, not how results are counted.">Choices favour
+        <span class="small">dealing damage</span> <input type="range" id="favour" min="-4" max="4" step="1"> <span class="small">protecting the party</span>
+        <b id="favourLabel"></b></label>
+      <label title="Package AG (Adam, 12 Dec 2026): each fight of a played day is played at dealing damage 2 : 1, equal and protecting the party 1 : 2, and the best kept: fewer downs first, then more damage. Off: every fight at the slider's setting. Single fights (the heatmap) play at the slider's setting either way."><input type="checkbox" id="adaptive"> Adaptive (each fight of the day at its best setting)</label>
+      <span>Enemy damage types <span class="seg" id="typeMix"><button data-v="measured">Measured</button><button data-v="physical">Physical only</button></span></span>
+      <span title="Package T (8 Dec 2026): the monsters the enemies' stats come from. All the monster books by default (the 2024 Monster Manual, the 2014 and Mordenkainen books, and the setting books' bestiaries; newest printing only).">Enemies from <span class="seg" id="enemyPool"><button data-v="books">All monster books</button><button data-v="xmm">2024 Monster Manual</button></span></span>
+      <span title="Package T (8 Dec 2026): each enemy's HP, AC and saves from its role's own monsters (brute, soldier, skirmisher, artillery, solo), and its damage, to-hit and DC as Dunn's for the CR times its role's measured share. Off: every role has the CR's figures (roles only change who it attacks and attack against save).">Enemy stats by role <span class="seg" id="roleStats"><button data-v="on">On</button><button data-v="off">Off</button></span></span>
+      <label><input type="checkbox" id="interactions"> Party interactions</label>
+      <label><input type="checkbox" id="autoSpells"> Automatic spell choice</label>
+      <label><input type="checkbox" id="spendBudget" checked> Spend the whole XP budget</label>
+      <label><input type="checkbox" id="sixFights"> Six identical fights a day (stress test)</label>
+    </div>
+    </details>
+    <div class="controls" style="margin-top:12px">
+      <button type="button" class="run" id="runFights">Run fights</button>
+      <span id="runNote" class="muted" role="status"></span>
+    </div>
+    <!-- The deep dive, moved here from Compare parties (Adam, 5 Dec 2026, C10): for the party in the seats. -->
+    <details class="more" id="deepBox"><summary>Deep dive report <span class="muted">· every level, each kind of enemy, what every character did</span></summary>
+      <p class="sub">Plays every level this party has, adds each kind of enemy on its own at each level and what every character did each round, and writes a report meant to be read by a language model (or by you). About a minute and a half a level, with the adventuring day above and Choices favour; first a sweep of the yardstick party to set it against, when there isn't one for this day and engine. The sweeps it plays are kept for <a href="compare.html">Compare parties</a>. While it runs, the fights here wait.</p>
+      <div class="controls">
+        <button type="button" class="ghost" id="deep">Deep dive of this party…</button>
+        <button type="button" class="ghost" id="deepFromFile">Report from a deep dive data file…</button>
+        <input type="file" id="deepFile" accept=".json,application/json" hidden>
+      </div>
+      <p class="muted" id="deepMsg" role="status"></p>
+      <p class="sub" id="deepOut" hidden><b>Deep dive of <span id="deepName"></span>:</b> <button type="button" class="ghost" id="deepMd">Download the report (Markdown)</button> <button type="button" class="ghost" id="deepJson">Download the data (JSON)</button> <span class="muted" id="deepSize"></span></p>
+    </details>
+  </section>
+
+  <section id="glanceSec">
+    <h2>The party at a glance</h2>
+    <p class="sub" style="margin-top:0">Eight scores out of 100, 50 is the yardstick party at this level played with the same settings. The combat five come from the day <b>Run fights</b> plays; Social, Exploration and Knowledge (not simulated: a weighted score of the party's skills, spells and senses) from the sheets. Swap a member and run again: the last run stays as a dashed outline.</p>
+    <!-- Adam, 5 Dec 2026: the radar with the roles beside it; the outside bars gone (the radar has them); skills by character below. -->
+    <div class="glanceGrid">
+      <div id="pcBox">
+        <div class="pchart" id="partyChart"></div>
+        <p class="muted" id="partyChartNote"></p>
+      </div>
+      <div id="outsideSec">
+        <h3 style="margin-top:0">Roles</h3>
+        <div class="scroll"><table id="tbRoles"></table></div>
+        <div class="bands" id="rolesBands"></div>
+        <p class="muted" id="rolesNote"></p>
+        <div id="outsideScores"></div>
+      </div>
+    </div>
+    <details class="more" id="skillsBox"><summary>Skills by character</summary><p class="muted">A skill counts the best member, with a quarter for the next best as a backup; Stealth counts the worst member, since one noisy character gives the party away.</p><div class="scroll"><table id="tbSkills"></table></div><p class="muted" id="skillsNote"></p></details>
+  </section>
+
+  <section>
+    <h2>Which fights the party handles</h2>
+    <p class="sub">How long the party takes to bring every enemy down (counting turns within the last round), or the share of the enemies' total HP removed by the end of round <span class="nR"></span>. Rounds past <span class="nR"></span> repeat the average of rounds 2 on. Click a cell for the round-by-round detail.</p>
+    <div class="controls" style="margin-bottom:10px"><span class="seg" id="heatMetric"><button data-v="clear">Rounds to clear</button><button data-v="removed">HP removed by round <span class="nR"></span></button></span></div>
+    <div class="heat" id="heat"></div>
+    <div class="scale" id="scale"></div>
+  </section>
+
+  <section id="detail">
+    <h2 id="detailTitle"></h2>
+    <p class="enc" id="encLabel"></p>
+    <div id="flags"></div>
+    <p class="sub" id="encNote"></p>
+
+    <div id="detailBody">
+    <div class="tabs" id="detailTabs" role="group" aria-label="Fight detail"><button data-tab="overview">Overview</button><button data-tab="turns">Turns and resources</button><button data-tab="taken">Damage taken</button><button data-tab="choices">Choices and reactions</button><button data-tab="whatif">What moves the result</button></div>
+    <div class="panel" data-panel="overview" hidden>
+    <!-- Adam, 5 Dec 2026: the charts side by side, less scrolling. -->
+    <div class="chartGrid">
+    <div><h3>Damage by round</h3>
+    <div class="legend" id="lgDealt"></div>
+    <div class="chart" id="chDealt"></div></div>
+
+    <div><h3>Enemy HP remaining</h3>
+    <div class="chart" id="chHp"></div></div>
+
+    <div><h3>Party survival</h3>
+    <div class="legend" id="lgSurv"></div>
+    <div class="chart" id="chSurv"></div></div>
+    </div>
+    <p class="muted" id="survNote"></p>
+
+    <h3>Per character</h3>
+    <div class="scroll"><table id="tbChars"></table></div>
+
+    </div>
+    <div class="panel" data-panel="turns" hidden>
+    <h3>What each character does (first fight of the day)</h3>
+    <div class="scroll"><table id="tbTurns"></table></div>
+
+    <h3>Spell slots and resources used</h3>
+    <p class="sub" id="burnNote"></p>
+    <div class="scroll"><table id="tbBurn"></table></div>
+
+    </div>
+    <div class="panel" data-panel="taken" hidden>
+    <div class="chartGrid">
+    <div><h3>HP lost over <span class="nR"></span> rounds, % of max HP</h3>
+    <div class="chart" id="chTaken"></div></div>
+
+    <div><h3>Share of damage dealt vs taken</h3>
+    <div class="legend"><span style="--c:var(--s1)">Dealt</span><span style="--c:var(--s2)">Taken</span></div>
+    <div class="chart" id="chShare"></div></div>
+
+    <div><h3>Damage taken by type</h3>
+    <div class="legend" id="lgTypes"></div>
+    <div class="chart" id="chTypes"></div></div>
+    </div>
+    <p class="muted">HP lost: after temporary hit points and healing; a character who goes down stops losing HP (and stops being attacked). Hover a bar for the damage aimed at them.</p>
+
+    <h3>Damage prevented by each defence</h3>
+    <p class="sub">Over <span class="nR"></span> rounds. Negative means the feature costs damage (Reckless Attack gives enemies advantage).</p>
+    <div class="scroll"><table id="tbPrevent"></table></div>
+
+    <h3>Conditions on the party</h3>
+    <p class="sub">What the enemies' abilities did to each character over <span class="nR"></span> rounds, at the rates measured for these monsters: each figure is how many times it landed (0.25 = a 25% chance of once). Stunned, paralyzed, incapacitated, unconscious and petrified cost the turn; prone, restrained, blinded and stunned give enemies Advantage; poisoned, frightened, restrained and blinded give the character Disadvantage; a charmed character won't attack its charmer.</p>
+    <div class="scroll"><table id="tbConds"></table></div>
+
+    <h3>Creature spellcasting</h3>
+    <p class="sub" id="csNote"></p>
+    <div class="scroll"><table id="tbCs"></table></div>
+
+    </div>
+    <div class="panel" data-panel="choices" hidden>
+    <h3>Spells and effects the party chose</h3>
+    <p class="sub">On each caster's turn the fight is played out once per option and the best is taken. <b>Gain</b> is how much better the fight went than the usual damage turn, in points of (enemy HP removed − party damage taken), each as a % of that side's HP, by the end of round <span class="nR"></span>. A slot a choice takes counts against it at what the caster's own damage plan would have done with it over the day (<b>Slot's worth to own plan</b>, in damage).</p>
+    <div id="tbSpells" class="choices"></div>
+
+    <h3>Rescues and reactions used</h3>
+    <p class="sub">Features that change one d20 roll (Guided Strike, Lucky, Bardic Inspiration, Silvery Barbs, Fortune from the Many, Heroic Inspiration, Precision Attack) and reactions (Shield, Absorb Elements, Hellish Rebuke, Uncanny Dodge, Sentinel, Retaliation, Riposte; one a round each). Each round a character spends its share of this fight's uses where it's worth most to the party; <b>Uses</b> is how many over <span class="nR"></span> rounds. Their damage shows in the tooltips above; damage they prevented, in the defence table.</p>
+    <div class="scroll"><table id="tbRescues"></table></div>
+
+    <div id="petsWrap">
+      <h3>Pets and summons</h3>
+      <p class="sub">Bodies on the party's side: enemies target them by the same role rules as characters, so every attack on them is one not on the party. Their damage counts as their owner's, only while they're there and standing. Their HP don't count in the party's choices.</p>
+      <div class="scroll"><table id="tbPets"></table></div>
+    </div>
+
+    </div>
+    <div class="panel" data-panel="whatif" hidden>
+    <p class="sub">For the selected fight: how far each input swings the result from its base value.</p>
+    <div class="controls" style="margin-bottom:10px">
+      <span class="seg" id="tornadoMetric"><button data-v="clear">Rounds to clear</button><button data-v="removed">Enemy HP removed</button><button data-v="taken">Damage taken (% of party HP)</button></span>
+    </div>
+    <div class="chart" id="chTornado"></div>
+    </div>
+    <div class="controls" style="margin-top:14px">
+      <button type="button" class="ghost" id="dlCell">Download this fight as CSV</button>
+      <button type="button" class="ghost" id="dlSweep">Download sweep CSV (levels × difficulty × template)</button>
+    </div>
+    </div>
+  </section>
+
+  <section id="playDay">
+    <h2>The adventuring day</h2>
+    <p class="sub">The day played in order: <span id="playDesc"></span>. Each fight starts from what the one before it left, with healing between fights and Hit Dice at the short rest, and gets its share of the day's long-rest resources by its XP. Each fight's enemies are as set in the Adventuring day settings above (Mixed by default). The heatmap above plays each kind of fight on its own instead, from full HP.</p>
+    <div class="scroll"><table id="tbPlayFights"></table></div>
+    <!-- P6 (Adam, 5 Dec 2026): charts first; the full tables folded. -->
+    <div class="legend" id="lgPlayHp" style="margin-top:12px"></div>
+    <div class="dayCharts">
+      <div><h3>HP across the day</h3><div class="chart" id="chPlayHp"></div></div>
+      <div><h3>Resources left across the day</h3><div class="chart" id="chPlayRes"></div></div>
+    </div>
+    <p class="muted" id="playChartNote"></p>
+    <details class="more" id="playTables"><summary>The full tables</summary>
+    <h3>Each character across the day</h3>
+    <div class="scroll"><table id="tbPlayChars"></table></div>
+    <p class="muted" id="playNote"></p>
+    <h3>Resources spent across the day</h3>
+    <div class="scroll"><table id="tbPlayRes"></table></div>
+    <p class="muted" id="playResNote"></p>
+    <div class="scroll"><table id="tbPlayHeal"></table></div>
+    </details>
+    <p class="sub" id="playSaved" role="status"></p>
+  </section>
+
+  <details class="section" id="assumptions">
+    <summary><h2>Assumptions</h2></summary>
+    <p class="sub">Every rule the simulator uses, with its source. Generated from <code>sim/assumptions.js</code>, which the code reads, so this list is always current.</p>
+    <div id="assumeList"></div>
+    <details class="assume roles" id="rolesBlock"><summary>Monster roles</summary><div id="rolesBody"></div></details>
+  </details>
+</main>
+
+<script src="data/assumptions.js"></script>
+<script src="data/spells_generated.js"></script>
+<script src="day.js"></script>
+<!-- scripts:plan -->
+<script src="plan/core.js"></script>
+<script src="plan/dice.js"></script>
+<script src="plan/spells.js"></script>
+<script src="plan/build.js"></script>
+<script src="plan/turn.js"></script>
+<script src="plan/day.js"></script>
+<script src="plan/index.js"></script>
+<!-- /scripts:plan -->
+<script src="builds/reference.js"></script>
+<script src="builds/party.js"></script>
+<script src="data/spell_rows.js"></script>
+<script src="data/subclasses.js"></script>
+<script src="builds/classes.js"></script>
+<script src="builds/subclasses.js"></script>
+<script src="data/feats.js"></script>
+<script src="builds/feats.js"></script>
+<script src="builds/choices.js"></script>
+<script src="builds/sheets.js"></script>
+<script src="builds/imported_nat1gaming.js"></script>
+<script src="builds/imported_treantmonk.js"></script>
+<script src="builds/imported_d4deepdive.js"></script>
+<script src="builds/custom_library.js"></script>
+<script src="builds/party_sheets.js"></script>
+<script src="builds/saved_sheets.js"></script>
+<script src="builds/saved_parties.js"></script>
+<script src="sim/assumptions.js"></script>
+<script src="sim/encounter.js"></script>
+<script src="sim/enemies.js"></script>
+<script src="sim/spells.js"></script>
+<!-- scripts:fight -->
+<script src="sim/fight/core.js"></script>
+<script src="sim/fight/pricing.js"></script>
+<script src="sim/fight/setup.js"></script>
+<script src="sim/fight/state.js"></script>
+<script src="sim/fight/transform.js"></script>
+<script src="sim/fight/creature_spells.js"></script>
+<script src="sim/fight/turns_party.js"></script>
+<script src="sim/fight/turns_enemy.js"></script>
+<script src="sim/fight/rounds.js"></script>
+<script src="sim/fight/rescues.js"></script>
+<script src="sim/fight/hp.js"></script>
+<script src="sim/fight/reactions.js"></script>
+<script src="sim/fight/choices.js"></script>
+<script src="sim/fight/day.js"></script>
+<script src="sim/fight/run.js"></script>
+<script src="sim/fight/index.js"></script>
+<!-- /scripts:fight -->
+<script src="sim/charts.js"></script>
+<script src="sim/scenarios.js"></script>
+<script src="sim/engine_files.js"></script>
+<script src="sim/pool.js"></script>
+<script src="sim/progress_dock.js"></script>
+<script src="sim/engine_log.js"></script>
+<script src="builds/saved_sweeps.js"></script>
+<script src="builds/sweep_record.js"></script>
+<script src="builds/deep_dive.js"></script>
+<script src="builds/sweep_runner.js"></script>
+<script src="data/profile_baseline.js"></script>
+<script src="builds/combat_profile.js"></script>
+<script src="data/role_lines.js"></script>
+<script src="data/skills.js"></script>
+<script src="builds/skills.js"></script>
+<script src="sim/calibration.js"></script>
+<script src="builds/party_profile.js"></script>
+<script>
+"use strict";
+const { esc } = SIM.charts;
+const $ = id => document.getElementById(id);
+const DIFFS = ["low", "moderate", "high"], TEMPLATES = ["mixed", "solo", "matched", "leader", "horde"];
+const TEMPLATE_NAME = { solo: "Solo", matched: "Matched", leader: "Leader + minions", horde: "Horde", mixed: "Mixed" };
+const DIFF_NAME = { low: "Low", moderate: "Moderate", high: "High" };
+const build = id => DPR_BUILDS.find(b => b.id === id);
+// Each seat keeps its colour whoever sits in it, so five templates still read as five characters.
+const SEAT_COLORS = [1, 7, 4, 8, 3, 5];
+const pct = v => `${Math.round(v * 100)}%`;
+const f1 = v => (Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(1));
+// Uses as pips (P7, Adam, 5 Dec 2026): one dot a use, filled as far as used (a part-filled dot for a fraction); past 12 uses,
+// a bar. The figures follow, and sit in the tooltip.
+// The rule (Adam, 5 Dec 2026: "when charges or uses are over 5 use a bar and if lower use dots"): up to 5 uses, dots, which
+// are the count, so no figures beside them (they're in the tooltip); more, a bar with its figures.
+function useMark(used, max) {
+  const u = Math.max(0, Math.min(max, used || 0)), fig = `${f1(u)} of ${Math.round(max * 10) / 10}`;
+  if (!(max > 0)) return "";
+  if (max <= 5 && Math.abs(max - Math.round(max)) < 0.01)
+    return `<span class="pips" title="${fig} used">${Array.from({ length: Math.round(max) }, (_, k) => `<i style="--f:${Math.round(Math.max(0, Math.min(1, u - k)) * 100)}%"></i>`).join("")}</span>`;
+  return `<span class="um"><span class="ubar" title="${fig} used"><i style="width:${(100 * u / max).toFixed(0)}%"></i></span> <span class="muted">${fig}</span></span>`;
+}
+
+// ---------- state (seats and settings remembered per browser) ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("partySim." + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("partySim." + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
+};
+const state = Object.assign({
+  seats: SIM.SEATS.slice(0, 5).map(s => s.options[0]), level: 8, theme: "generic", mode: "sustained", rounds: SIM.A.rounds.value,
+  kill: "sequential", targeting: "roles", focus: "efficient", typeMix: "measured", enemyPool: "books", roleStats: "on",
+  sel: { difficulty: "moderate", template: "mixed" }, tornadoMetric: "clear", heatMetric: "clear", tab: "overview",
+  support: {}, spells: {}, interactions: true, autoSpells: true, fullHp: false, spendBudget: true, sixFights: false,
+  favour: 0,   // "Choices favour": -4 (dealing damage, 4 : 1) … 0 (equal) … 4 (protecting the party, 1 : 4)
+  adaptive: true,   // package AG: a played day's fights each at their best setting (SIM.adaptiveSettings); off: all at favour
+}, store.get("state", {}), { mode: "sustained" });   // P4 (Adam, 5 Dec 2026): Resources always opens on Sustained
+// "Choices favour" as the choices' weights { removed, taken } (Adam, 7 Nov 2026: one slider).
+const FAVOUR = [4, 3, 2, 1.5, 1, 1 / 1.5, 1 / 2, 1 / 3, 1 / 4];
+const favourRatio = v => FAVOUR[Math.max(-4, Math.min(4, Number(v) || 0)) + 4];
+const favourWeights = v => { const r = favourRatio(v); return r >= 1 ? { removed: r, taken: 1 } : { removed: 1, taken: 1 / r }; };
+const favourText = v => { const w = favourWeights(v), f = x => String(Math.round(x * 10) / 10); return Number(v) === 0 ? "equal (1 : 1)" : `${f(w.removed)} : ${f(w.taken)}`; };
+// Baseline: { seats, support, spells } (older saves stored just the seats).
+let baseline = store.get("baseline", null);
+if (Array.isArray(baseline)) baseline = { seats: baseline, support: {} };
+if (baseline && !baseline.spells) baseline.spells = {};
+if (baseline && baseline.seats.some(id => !build(id))) baseline = null;   // a saved character that's since been deleted
+// A party of 2 to 6 (Adam, 7 Nov 2026): as many seats as the saved page had, within those limits.
+{
+  const n = Math.max(SIM.MIN_SEATS, Math.min(SIM.SEATS.length, Array.isArray(state.seats) ? state.seats.length : 5));
+  state.seats = SIM.SEATS.slice(0, n).map((s, i) => (s.options.includes(state.seats[i]) ? state.seats[i] : s.options[0]));
+}
+// The four-fight day (5 Nov 2026) brought 4 rounds: an older saved page moves from 3 once.
+// Rounds a fight belong to the day (DPR_DAY), which every page reads.
+state.rounds = DPR_DAY.current().rounds;
+// When a seat's default changes (a stand-in replaced by the real character), a seat still on the
+// old default moves to the new one.
+{
+  const defaults = SIM.SEATS.map(s => s.options[0]), oldDefaults = store.get("seatDefaults", null);
+  if (oldDefaults) state.seats = state.seats.map((id, i) => (oldDefaults[i] && oldDefaults[i] !== defaults[i] && id === oldDefaults[i] ? defaults[i] : id));
+  else if (state.seats[3] === "ref-warlock") state.seats[3] = defaults[3];   // saves from before seat defaults were tracked
+  store.set("seatDefaults", defaults);
+}
+
+const minLevel = () => Math.max(...state.seats.map(id => (build(id).levelRange || [1, 20])[0]));
+const maxLevel = () => Math.min(...state.seats.map(id => (build(id).levelRange || [1, 20])[1]));
+
+function cfgFor(diff, tmpl, seats = state.seats, extra = {}, support = state.support, spells = state.spells) {
+  return Object.assign({
+    party: seats, level: state.level, difficulty: diff, template: tmpl, theme: state.theme, mode: state.mode,
+    rounds: state.rounds, kill: state.kill, targeting: state.targeting, focus: state.focus, typeMix: state.typeMix,
+    enemyPool: state.enemyPool, roleStats: state.roleStats !== "off",
+    support, spells, interactions: state.interactions, autoSpells: state.autoSpells,
+    // Each heatmap fight on its own: full HP, its difficulty's XP share of the day (stage 2, 5 Nov 2026).
+    // The six identical fights stress test still carries HP from fight to fight. The day played in order is "The adventuring day".
+    fullHp: !state.sixFights, spendBudget: state.spendBudget, dayShape: state.sixFights ? "six" : "weighted",
+    choiceWeights: favourWeights(state.favour),
+    // Package AG (AG12): with Adaptive on, a played day's fights try the adaptive settings (the engine reads adaptive with choiceWeights
+    // dropped by dayCfg below); single fights keep the slider's.
+  }, extra);
+}
+const baseCfg = (d, t) => cfgFor(d, t, baseline.seats, {}, baseline.support, baseline.spells);
+// The played day's settings (package AG): with Adaptive on, no fixed choice weights, so each fight tries the adaptive settings.
+const dayCfg = () => { const c = cfgFor("low", "mixed"); if (state.adaptive !== false) delete c.choiceWeights; return c; };
+const sameAsBaseline = () => baseline && baseline.seats.join() === state.seats.join() &&
+  JSON.stringify(baseline.support) === JSON.stringify(state.support) && JSON.stringify(baseline.spells) === JSON.stringify(state.spells);
+// Whether a support option is on for a build (the page's choice, else the build's default).
+const supportPicked = (b, s) => { const p = (state.support[b.id] || {})[s.id]; return p === undefined ? !!s.default : p; };
+// Whether a build may cast a spell (all on unless unticked).
+const spellAllowed = (b, id) => (state.spells[b.id] || {})[id] !== false;
+
+// ---------- controls ----------
+let lastRes = null, lastResKey = null, tornadoFor = null, tornadoTicket = 0;
+// Nothing runs until Run fights is pressed. Changing an input clears the results, so they never show a party or scenario they weren't run for.
+let ready = false, hasRun = false;
+function seg(id, key, after = update) {
+  const el = $(id);
+  const paint = () => el.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === state[key])));
+  el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state[key] = b.dataset.v; paint(); after(); });
+  paint();
+}
+function sel(id, key) {
+  const el = $(id); el.value = state[key];
+  el.addEventListener("change", () => { state[key] = el.value; update(); });
+}
+seg("mode", "mode"); seg("kill", "kill"); seg("typeMix", "typeMix"); seg("enemyPool", "enemyPool", () => { renderRoles(); update(); }); seg("roleStats", "roleStats"); seg("heatMetric", "heatMetric", refresh);
+$("tornadoMetric").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === state.tornadoMetric)));
+$("tornadoMetric").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.tornadoMetric = b.dataset.v; store.set("state", state);
+  $("tornadoMetric").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  drawTornado();
+});
+// The fight detail's tabs. "What moves the result" re-prices about 20 what-ifs, so it runs only when that tab is open.
+function showTab(tab) {
+  if (!document.querySelector(`#detailTabs [data-tab="${tab}"]`)) tab = "overview";   // "The day" tab is gone (P8, 5 Dec 2026)
+  state.tab = tab; store.set("state", state);
+  $("detailTabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
+  document.querySelectorAll(".panel").forEach(p => { p.hidden = p.dataset.panel !== tab; });
+  if (tab === "whatif" && lastRes && tornadoFor !== lastRes) drawTornado();
+}
+$("detailTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showTab(b.dataset.tab); });
+sel("targeting", "targeting"); sel("focus", "focus");
+{
+  $("adaptive").checked = state.adaptive !== false;
+  $("adaptive").addEventListener("change", () => { state.adaptive = $("adaptive").checked; update(); });
+  const el = $("favour"), paint = () => { $("favourLabel").textContent = favourText(state.favour); };
+  el.value = state.favour; paint();
+  el.addEventListener("input", () => { state.favour = Number(el.value); paint(); });
+  el.addEventListener("change", () => { state.favour = Number(el.value); update(); });
+}
+$("theme").innerHTML = `<option value="generic">Any creature type</option>` +
+  SIM.enemies.themes().map(t => `<option value="${t.id}">${t.id[0].toUpperCase() + t.id.slice(1)} (${t.n} stat blocks)</option>`).join("");
+sel("theme", "theme");
+$("interactions").checked = state.interactions;
+$("interactions").addEventListener("change", () => { state.interactions = $("interactions").checked; update(); });
+$("autoSpells").checked = state.autoSpells;
+$("autoSpells").addEventListener("change", () => { state.autoSpells = $("autoSpells").checked; update(); });
+$("spendBudget").addEventListener("change", () => { state.spendBudget = $("spendBudget").checked; update(); });
+$("sixFights").addEventListener("change", () => { state.sixFights = $("sixFights").checked; update(); });
+$("rounds").value = state.rounds;
+$("rounds").addEventListener("change", () => dayEdit(d => { d.rounds = Number($("rounds").value) || d.rounds; }));
+$("level").addEventListener("change", () => { state.level = Number($("level").value); update(); });
+
+// ---------- saved characters (builds/saved_sheets.js): listed and managed in the Character builder (5 Dec 2026, P1) ----------
+function addSavedToSeats(id) {
+  for (const seat of SIM.SEATS) if (!seat.options.includes(id)) { const t = seat.options.findIndex(x => /^tpl-/.test(x)); seat.options.splice(t < 0 ? seat.options.length : t, 0, id); }
+}
+// ---------- saved parties (builds/saved_parties.js) ----------
+function partyMessage(text) { $("partyMsg").textContent = text; $("partyMsg").hidden = !text; }
+function renderParties() {
+  const list = DPR_PARTIES.list();
+  $("partyCount").textContent = list.length ? `(${list.length})` : "";
+  const was = $("partyPick").value;
+  $("partyPick").innerHTML = list.length ? list.map(p => `<option value="${p.id}"${p.id === was ? " selected" : ""}>${esc(p.name)}</option>`).join("") : `<option value="">(none saved yet)</option>`;
+  $("loadPicked").disabled = !list.length;
+  $("tbParties").innerHTML = list.length
+    ? `<tr><th class="l">Party</th><th class="l">Seats</th><th></th></tr>` + list.map(p => `<tr><td class="l">${esc(p.name)}</td><td class="wrap">${esc(p.seats.map((id, i) => (build(id) ? build(id).name : `${(p.names || [])[i] || id} (missing)`)).join(", "))}</td>
+      <td><button type="button" class="ghost" data-load-party="${p.id}">Load</button> <button type="button" class="ghost" data-export-party="${p.id}">Export</button> <button type="button" class="ghost" data-delete-party="${p.id}">Delete</button></td></tr>`).join("")
+    : `<tr><td class="muted">No saved parties yet. Set up the seats and their options, name the party and save it.</td></tr>`;
+}
+function loadParty(p) {
+  const r = DPR_PARTIES.resolve(p, SIM.SEATS.slice(0, Math.max(SIM.MIN_SEATS, Math.min(SIM.SEATS.length, p.seats.length))));
+  state.seats = r.seats;
+  // Each seated character's options are the party's, so ones left over from earlier don't carry in.
+  const without = map => Object.fromEntries(Object.entries(map).filter(([id]) => !r.seats.includes(id)));
+  state.support = Object.assign(without(state.support), r.support);
+  state.spells = Object.assign(without(state.spells), r.spells);
+  $("partyName").value = p.name;
+  partyMessage(`Loaded ${p.name}.${r.missing.length ? ` Not found here, so their seats went back to the default: ${r.missing.join(", ")}.` : ""} Press Run fights for its results.`);
+  update();
+}
+function partyFile(p) {
+  const url = URL.createObjectURL(new Blob([DPR_PARTIES.fileText(p)], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = `${p.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() || "party"}.party.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$("saveParty").addEventListener("click", () => {
+  const res = DPR_PARTIES.save($("partyName").value, state.seats, state.support, state.spells);
+  if (res.errors.length) return partyMessage(res.errors.join(" "));
+  $("partyName").value = res.party.name;
+  partyMessage(`${res.updated ? "Updated" : "Saved"} ${res.party.name}.${res.stored ? "" : " This browser wouldn't store it, so it will go when the page closes."}`);
+  renderParties();
+});
+$("loadPicked").addEventListener("click", () => { const p = DPR_PARTIES.list().find(x => x.id === $("partyPick").value); if (p) loadParty(p); });
+$("importParty").addEventListener("click", () => $("importPartyFile").click());
+$("importPartyFile").addEventListener("change", async e => {
+  for (const file of e.target.files) {
+    const parsed = DPR_PARTIES.parseFile(await file.text());
+    if (parsed.errors.length) { partyMessage(`${file.name}: ${parsed.errors.join(" ")}`); continue; }
+    const res = DPR_PARTIES.importFile(parsed);
+    res.characters.forEach(s => addSavedToSeats(s.id));
+    partyMessage(`Imported ${res.party.name}${res.characters.length ? `, with ${res.characters.length} saved character${res.characters.length === 1 ? "" : "s"}` : ""}. Press Load to use it.`);
+  }
+  e.target.value = "";
+  renderSeats(); renderParties();
+});
+$("tbParties").addEventListener("click", e => {
+  const load = e.target.closest("[data-load-party]"), ex = e.target.closest("[data-export-party]"), del = e.target.closest("[data-delete-party]");
+  const find = id => DPR_PARTIES.list().find(p => p.id === id);
+  if (load) loadParty(find(load.dataset.loadParty));
+  if (ex) partyFile(find(ex.dataset.exportParty));
+  if (!del) return;
+  if (del.dataset.sure !== "1") { del.dataset.sure = "1"; del.textContent = "Delete: sure?"; return; }
+  DPR_PARTIES.remove(del.dataset.deleteParty);
+  partyMessage("");
+  renderParties();
+});
+
+const openSeats = new Set();   // seats with their options open, kept when the seats redraw
+function renderSeats() {
+  $("seats").innerHTML = state.seats.map((id, i) => {
+    const s = SIM.SEATS[i], b = build(id);
+    const c = SIM_character(b);
+    const changed = baseline && (baseline.seats[i] !== state.seats[i] ||
+      JSON.stringify(baseline.support[b.id] || {}) !== JSON.stringify(state.support[b.id] || {}) ||
+      JSON.stringify(baseline.spells[b.id] || {}) !== JSON.stringify(state.spells[b.id] || {}));
+    // Only the simulator's own choices have a tick box: damage spells are the plan's. Feature uses share this list, so no features.
+    const castable = (b.spells || []).map(s => (typeof s === "string" ? { id: s } : s)).filter(s => SIM.SPELLS[s.id] && !SIM.SPELLS[s.id].reaction && !SIM.SPELLS[s.id].feature && (s.minLevel || 1) <= state.level);
+    // Temporary HP after each rest (Inspiring Leader) is on for any character who has it by this level. The engine reads this box.
+    const restTemp = b.tempHpRest && Number(DPR.fill(String(b.tempHpRest.amount), DPR.buildAtLevel(b, state.level).vars)) > 0 ? [{ id: "tempHpRest", name: `Party starts each fight with ${b.tempHpRest.name}`, default: true }] : [];
+    const support = (b.support || []).concat(restTemp).map(s => `<label class="opt"><input type="checkbox" data-build="${b.id}" data-support="${s.id}"${supportPicked(b, s) ? " checked" : ""}> ${esc(s.name)}</label>`).join("") +
+      (castable.length ? `<div class="maycast">May cast:</div>` + castable.map(s => `<label class="opt"><input type="checkbox" data-build="${b.id}" data-spell="${s.id}"${spellAllowed(b, s.id) ? " checked" : ""}> ${esc(SIM.SPELLS[s.id].name)}${s.seat ? ' <span class="muted">(1/day)</span>' : ""}</label>`).join("") : "");
+    const custom = (b.custom || []).filter(e => e.kind !== "otherBook");
+    const extras = [b.mastery ? (b.mastery === "sap" ? "Sap" : "Topple") : "", (b.defence || {}).lucky ? "Lucky" : "", (b.defence || {}).shield ? "Shield" : "", (b.defence || {}).uncannyDodge ? "Uncanny Dodge" : "",
+      b.guidedStrike ? "Guided Strike" : "", ...(b.rescues || []).concat(b.reactions || []).filter(r => (r.minLevel || 1) <= state.level).map(r => r.name)].filter(Boolean);
+    return `<div class="seat${changed ? " changed" : ""}" style="--c:var(--s${SEAT_COLORS[i]})">
+      <div class="head"><span class="sw"></span>${esc(b.name)}${state.seats.length > SIM.MIN_SEATS ? `<button class="seatX" data-remove="${i}" title="Remove this seat">×</button>` : ""}</div>
+      <select data-seat="${i}">${s.options.filter(id => !SIM.RETIRED.has(id) || id === state.seats[i]).map(id => `<option value="${id}"${id === state.seats[i] ? " selected" : ""}>${esc(build(id).name)}</option>`).join("")}</select>
+      <div class="stats">AC ${c.ac} · HP ${Math.round(c.hp)} · ${c.position}${b.defence ? "" : " · <b>no defence block</b>"}${custom.length ? ` · <span title="${esc(custom.map(e => e.name).join(", "))}">${custom.length} custom</span>` : ""}</div>
+      ${support || extras.length ? `<details class="opts" data-seat="${i}"${openSeats.has(i) ? " open" : ""}><summary>Options and features</summary>${extras.length ? `<div class="stats">${extras.join(" · ")}</div>` : ""}${support}</details>` : ""}
+    </div>`;
+  }).join("") + (state.seats.length < SIM.SEATS.length ? `<button class="seatAdd" id="addSeat">+ Add a seat (${state.seats.length} of ${SIM.SEATS.length})</button>` : "");
+  // Removing a seat closes the gap (any character can sit in any seat); adding one takes the next seat's default.
+  $("seats").querySelectorAll("button[data-remove]").forEach(el => el.addEventListener("click", () => {
+    const i = Number(el.dataset.remove);
+    state.seats = state.seats.filter((_, k) => k !== i);
+    openSeats.clear(); update();
+  }));
+  if ($("addSeat")) $("addSeat").addEventListener("click", () => { state.seats = state.seats.concat(SIM.SEATS[state.seats.length].options[0]); update(); });
+  $("seats").querySelectorAll("select").forEach(el => el.addEventListener("change", () => { state.seats[Number(el.dataset.seat)] = el.value; update(); }));
+  $("seats").querySelectorAll("details.opts").forEach(el => el.addEventListener("toggle", () => { if (el.open) openSeats.add(Number(el.dataset.seat)); else openSeats.delete(Number(el.dataset.seat)); }));
+  $("seats").querySelectorAll("input[data-support]").forEach(el => el.addEventListener("change", () => {
+    const id = el.dataset.build;
+    state.support = Object.assign({}, state.support, { [id]: Object.assign({}, state.support[id], { [el.dataset.support]: el.checked }) });
+    update();
+  }));
+  $("seats").querySelectorAll("input[data-spell]").forEach(el => el.addEventListener("change", () => {
+    const id = el.dataset.build;
+    state.spells = Object.assign({}, state.spells, { [id]: Object.assign({}, state.spells[id], { [el.dataset.spell]: el.checked }) });
+    update();
+  }));
+  $("baseNote").textContent = baseline ? "Baseline: " + baseline.seats.map(id => build(id).name).join(", ") : "No baseline set.";
+}
+// AC / HP / position for a seat card, via the simulator's own reading of the defence block.
+function SIM_character(b) {
+  const d = b.defence || {}, vars = DPR.buildAtLevel(b, state.level).vars;
+  const n = v => (v === undefined ? 0 : Number(DPR.fill(v, vars)));
+  return { ac: n(d.ac || 10), hp: n(d.hp || 1), position: d.position || "front" };
+}
+$("setBase").addEventListener("click", () => { baseline = { seats: state.seats.slice(), support: JSON.parse(JSON.stringify(state.support)), spells: JSON.parse(JSON.stringify(state.spells)) }; store.set("baseline", baseline); update(); });
+$("clearBase").addEventListener("click", () => { baseline = null; store.set("baseline", null); update(); });
+
+// ---------- heatmap ----------
+function heatColor(v) {
+  const k = Math.max(0, Math.min(5, Math.floor(v * 5.999)));
+  return { bg: `var(--heat${k})`, dark: k >= 3 };
+}
+// One heatmap cell's contents, run on the page (when background workers aren't available).
+const cellHtml = (d, t) => cellView(d, t, SIM.run(cfgFor(d, t)), baseline && !sameAsBaseline() ? SIM.run(baseCfg(d, t)) : null);
+// One cell's contents from its fight's result, and the baseline's (b) if one is set. Uses only what
+// the background workers send back (sim/pool.js).
+function cellView(d, t, res, b) {
+  const R = state.rounds;
+  let delta = "";
+  if (b) {
+    const dv = res.removedPct - b.removedPct, dt = Math.min(10, res.clearTime) - Math.min(10, b.clearTime);
+    delta = `<div class="delta">vs baseline: ${dv >= 0 ? "+" : "−"}${Math.abs(Math.round(dv * 100))} pts, ${dt <= 0 ? "−" : "+"}${Math.abs(dt).toFixed(1)} rounds</div>`;
+  }
+  const byClear = state.heatMetric === "clear";
+  // Rounds to clear: 1 round or less is darkest, R + 2 or more is lightest.
+  const h = heatColor(byClear ? Math.max(0, 1 - (Math.min(10, res.clearTime) - 1) / (R + 1)) : res.removedPct);
+  const clear = isFinite(res.clearTime) ? `${res.clearTime.toFixed(1)}<span class="unit"> rounds</span>` : `10+<span class="unit"> rounds</span>`;
+  // Block 7: who is 10% or more likely to be down by the last round.
+  const risk = res.chars.map(c => ({ n: c.name, p: c.downByRound[R - 1] || 0 })).filter(x => x.p >= 0.1).sort((a, b) => b.p - a.p);
+  const riskHtml = risk.length ? `<div class="delta">⚠ ${risk.map(x => `${esc(x.n)} ${pct(x.p)}`).join(", ")} down</div>` : "";
+  return {
+    bg: h.bg, dark: h.dark, title: `${DIFF_NAME[d]} ${TEMPLATE_NAME[t]}: ${res.encounter.roleLabel || res.encounter.label}`,
+    html: `<div class="big">${byClear ? clear : pct(res.removedPct)}</div>
+      <div class="small">${byClear ? `${pct(res.removedPct)} of HP by round ${R}` : `down in ${clear.replace('class="unit"', "")}`}</div>
+      <div class="small">${esc(res.encounter.label)}</div>${riskHtml}${delta}`,
+  };
+}
+// The grid appears at once; cells fill in one at a time so the page stays responsive.
+let heatTicket = 0;
+// deferFill: draw the grid now, fill it when startHeatFill() is called (after the played day).
+let startHeatFill = () => {};
+function renderHeat(deferFill) {
+  const R = state.rounds, ticket = ++heatTicket;
+  let html = `<div></div>` + TEMPLATES.map(t => `<div class="colh">${TEMPLATE_NAME[t]}</div>`).join("");
+  for (const d of DIFFS) {
+    html += `<div class="rowh">${DIFF_NAME[d]}</div>`;
+    for (const t of TEMPLATES) {
+      const on = state.sel.difficulty === d && state.sel.template === t;
+      html += `<button class="cell" style="background:var(--heat0)" aria-pressed="${on}" data-d="${d}" data-t="${t}"><div class="big">—</div><div class="small">${ready ? "Working…" : "Not run yet"}</div></button>`;
+    }
+  }
+  $("heat").innerHTML = html;
+  const cells = [...$("heat").querySelectorAll("button.cell")];
+  // Picking a cell shows that fight; the heatmap's other cells are still right.
+  cells.forEach(b => b.addEventListener("click", () => {
+    state.sel = { difficulty: b.dataset.d, template: b.dataset.t }; store.set("state", state);
+    cells.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    if (ready) { showFight(); $("detail").scrollIntoView({ behavior: "smooth", block: "start" }); }   // P5: the detail sits under the heatmap
+  }));
+  const paint = (b, c) => { b.style.background = c.bg; b.classList.toggle("dark", c.dark); b.title = c.title; b.innerHTML = c.html; };
+  // On the page: one cell at a time, so the page stays responsive.
+  const fill = k => {
+    if (ticket !== heatTicket || k >= cells.length) return;
+    paint(cells[k], cellHtml(cells[k].dataset.d, cells[k].dataset.t));
+    setTimeout(() => fill(k + 1), 0);
+  };
+  // In background workers, several at once; a cell whose worker fails is run on the page.
+  const fillPool = () => cells.forEach(b => {
+    const { d, t } = b.dataset, withBase = baseline && !sameAsBaseline();
+    Promise.all([SIM_POOL.run("cell", cfgFor(d, t)), withBase ? SIM_POOL.run("cell", baseCfg(d, t)) : null])
+      .then(([res, base]) => { if (ticket === heatTicket) paint(b, cellView(d, t, res, base)); })
+      .catch(() => { if (ticket === heatTicket) paint(b, cellHtml(d, t)); });
+  });
+  startHeatFill = () => {
+    if (!ready) return;
+    SIM_POOL.prepare().then(ok => { if (ticket !== heatTicket) return; if (ok) fillPool(); else setTimeout(() => fill(0), 0); });
+  };
+  if (!deferFill) startHeatFill();
+  const sw = [0, 1, 2, 3, 4, 5].map(k => `<i style="background:var(--heat${k})"></i>`).join("");
+  $("scale").innerHTML = state.heatMetric === "clear"
+    ? `${R + 2}+ rounds ${sw} 1 round to bring every enemy down`
+    : `0% ${sw} 100% of enemy HP removed by round ${R}`;
+}
+
+// ---------- the day editor (stage 3, 5 Nov 2026) ----------
+// Edits DPR_DAY's saved day: every page reads it. A change clears the cached pricing and marks the
+// results out of date, like any other setting.
+function dayEdit(change) {
+  const d = JSON.parse(JSON.stringify(DPR_DAY.current()));
+  change(d);
+  const saved = DPR_DAY.set(d);
+  if (saved) state.rounds = saved.rounds;
+  $("rounds").value = state.rounds;
+  SIM.clearCache();
+  update();
+}
+function renderDayEditor() {
+  const d = DPR_DAY.current(), n = d.fights.length, L = state.level;
+  const xp = DPR_DAY.weights(L, d), total = xp.reduce((s, x) => s + x, 0);
+  $("daySummary").textContent = `· ${DPR_DAY.label(d, DIFF_NAME)}; ${d.rounds} rounds a fight${DPR_DAY.isDefault(d) ? " (the default)" : ""}`;
+  const opts = (list, names, v) => list.map(x => `<option value="${x}"${x === v ? " selected" : ""}>${names[x]}</option>`).join("");
+  $("dayEditor").innerHTML = d.fights.map((diff, f) => `<div class="dayRow"><b>Fight ${f + 1}</b>
+      <select data-f="${f}" data-k="fights" aria-label="Fight ${f + 1} difficulty">${opts(DPR_DAY.DIFFS, DIFF_NAME, diff)}</select>
+      <select data-f="${f}" data-k="enemies" aria-label="Fight ${f + 1} enemies">${opts(DPR_DAY.ENEMIES, TEMPLATE_NAME, d.enemies[f])}</select>
+      <span class="muted">${xp[f].toLocaleString()} XP a character, ${pct(xp[f] / total)} of the day's long-rest resources</span>
+      <button type="button" class="ghost" data-del="${f}"${n <= 1 ? " disabled" : ""}>Remove</button></div>` +
+    (f < n - 1 ? `<label class="dayRest"><input type="checkbox" data-rest="${f + 1}"${d.restsAfter.includes(f + 1) ? " checked" : ""}> Short rest after fight ${f + 1}</label>` : "")).join("");
+  $("dayAdd").disabled = n >= DPR_DAY.LIMITS.fights[1];
+  const B = DPR_DAY.XP[L];
+  $("dayXp").textContent = `${total.toLocaleString()} XP a character over the day at level ${L} (2024 DMG budgets: Low ${B[0].toLocaleString()}, Moderate ${B[1].toLocaleString()}, High ${B[2].toLocaleString()}). ` +
+    `Each fight gets its share of the day's long-rest resources by its XP. The heatmap plays each difficulty on its own with that share; The adventuring day below plays these fights in order. The DPR page uses this day too.`;
+  $("dayEditor").querySelectorAll("select").forEach(s => s.addEventListener("change", () => dayEdit(x => { x[s.dataset.k][Number(s.dataset.f)] = s.value; })));
+  $("dayEditor").querySelectorAll("[data-rest]").forEach(c => c.addEventListener("change", () => dayEdit(x => {
+    const r = Number(c.dataset.rest);
+    x.restsAfter = c.checked ? x.restsAfter.concat(r) : x.restsAfter.filter(y => y !== r);
+  })));
+  $("dayEditor").querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => dayEdit(x => {
+    const f = Number(b.dataset.del);
+    x.fights.splice(f, 1); x.enemies.splice(f, 1);
+    // A rest after the removed fight goes with it; later rests move up one.
+    x.restsAfter = x.restsAfter.filter(r => r !== f + 1).map(r => (r > f + 1 ? r - 1 : r));
+  })));
+}
+$("dayAdd").addEventListener("click", () => dayEdit(x => { x.fights.push("moderate"); x.enemies.push("mixed"); }));
+$("dayReset").addEventListener("click", () => { DPR_DAY.reset(); state.rounds = DPR_DAY.current().rounds; $("rounds").value = state.rounds; SIM.clearCache(); update(); });
+
+// ---------- the adventuring day, played in order (stage 2, 5 Nov 2026) ----------
+// One fight at a time (SIM.dayStepper), so the page stays responsive; onDone runs when the day is played.
+let dayTicket = 0;
+function renderPlayDay(onDone) {
+  const ticket = ++dayTicket, day = DPR_DAY.current(), R = state.rounds, n = day.fights.length;
+  const restAfter = f => day.restsAfter.includes(f + 1) && f < n - 1;
+  $("playDesc").textContent = day.fights.map((d, f) => `${DIFF_NAME[d]}${restAfter(f) ? ", short rest" : ""}`).join(", ") + `; ${R} rounds a fight`;
+  const fightName = f => `${f + 1}. ${DIFF_NAME[day.fights[f]]} ${TEMPLATE_NAME[day.enemies[f]] || ""}${f > 0 && restAfter(f - 1) ? " (after a rest)" : ""}`;
+  const done = () => { if (onDone) onDone(); };
+  if (!ready || state.mode === "nova") {
+    $("tbPlayFights").innerHTML = `<tr><td class="muted">${!ready ? "Press Run fights to play the day." : "Nova is one fight with everything: there's no day to play."}</td></tr>`;
+    $("tbPlayChars").innerHTML = ""; $("playNote").textContent = "";
+    $("tbPlayRes").innerHTML = ""; $("playResNote").textContent = ""; $("playSaved").textContent = "";
+    $("chPlayHp").innerHTML = ""; $("chPlayRes").innerHTML = ""; $("lgPlayHp").innerHTML = ""; $("playChartNote").textContent = ""; $("tbPlayHeal").innerHTML = "";
+    done(); return;
+  }
+  // F: the fights played so far; any: the chance of being down at some point, once the day is done.
+  const draw = (F, any) => {
+    const chars = (F[0] || { chars: [] }).chars;
+    const downAt = (r, ci) => r.chars[ci].downByRound[R - 1] || 0;
+    // AG13: the setting each fight was kept at (Adaptive), and what decided it over the next best.
+    const STRAT_KEY = { down: "fewer downs", removed: "more enemy HP removed", kill: "fewer rounds", left: "more slots left" };
+    const stratOf = r => { const st = r.strategy; if (!st) return "–"; const nm = st.favour === 0 ? "equal" : st.favour < 0 ? `damage ${favourText(st.favour)}` : `protect ${favourText(st.favour)}`;
+      return `${esc(nm)}<div class="muted">${st.key ? `${STRAT_KEY[st.key]} by ${st.margin.toFixed(st.key === "kill" ? 1 : 0)}${st.key === "kill" ? "" : " points"}` : "a tie: nearest to equal"}</div>`; };
+    $("tbPlayFights").innerHTML = `<tr><th class="l">Fight</th><th class="l">Enemies</th><th>HP removed by round ${R}</th><th>Rounds to clear</th><th>Average down</th><th>Worst down</th><th class="l">Strategy</th></tr>` +
+      day.fights.map((d, f) => {
+        const r = F[f];
+        if (!r) return `<tr><td class="l">${fightName(f)}</td><td class="l muted" colspan="6">${f === F.length ? "Playing…" : "Waiting"}</td></tr>`;
+        const downs = r.chars.map((_, ci) => downAt(r, ci));
+        return `<tr><td class="l">${fightName(f)}</td><td class="l">${esc(r.encounter.roleLabel || r.encounter.label)}</td><td>${pct(r.removedPct)}</td><td>${isFinite(r.clearTime) ? r.clearTime.toFixed(1) : "10+"}</td>` +
+          `<td>${pct(downs.reduce((s, v) => s + v, 0) / downs.length)}</td><td>${pct(Math.max(...downs))}</td><td class="l">${stratOf(r)}</td></tr>`;
+      }).join("");
+    if (!chars.length) { $("tbPlayChars").innerHTML = ""; $("tbPlayRes").innerHTML = ""; $("playResNote").textContent = ""; return; }
+    drawResources(F, any, chars, fightName);
+    drawDayCharts(F, any, chars);
+    $("tbPlayChars").innerHTML = `<tr><th class="l">Character</th>${day.fights.map((d, f) => `<th>${fightName(f)}</th>`).join("")}<th>Down at some point</th></tr>` +
+      chars.map((c, ci) => `<tr><td class="l">${esc(c.name)}</td>${day.fights.map((d, f) => {
+        const r = F[f];
+        if (!r) return `<td class="muted">–</td>`;
+        const start = r.day ? r.day.startShare[ci][r.day.startShare[ci].length - 1] : 1;
+        return `<td>${pct(start)} HP<div class="muted">${pct(downAt(r, ci))} down</div></td>`;
+      }).join("")}<td>${any ? pct(any[ci]) : "–"}</td></tr>`).join("");
+    $("playNote").textContent = `Each cell: expected HP at the start of the fight, as a share of max HP, and the chance of being down at the end of it (a character down is stabilised at 1 HP afterwards). Down at some point treats the fights as independent.`;
+  };
+  $("playSaved").textContent = "";
+  draw([], null);
+  // On the page: one fight at a time (the heatmap waits for it).
+  const onPage = () => {
+    const st = SIM.dayStepper(dayCfg());
+    const step = () => {
+      if (ticket !== dayTicket) return;
+      if (!st.next()) { draw(st.fights, st.anyDown()); keepDay(st.fights, st.anyDown(), ticket).then(() => { if (ticket === dayTicket) onDayDone(st.fights, st.anyDown()); }); done(); return; }
+      draw(st.fights, null);
+      setTimeout(step, 0);
+    };
+    setTimeout(step, 0);
+  };
+  // In a background worker, alongside the heatmap's cells.
+  SIM_POOL.prepare().then(ok => {
+    if (ticket !== dayTicket) return;
+    if (!ok) { onPage(); return; }
+    const fights = [];
+    SIM_POOL.runDay(dayCfg(), f => { if (ticket === dayTicket) { fights.push(f); draw(fights, null); } })
+      .then(out => { if (ticket === dayTicket) { draw(fights, out.anyDown); keepDay(fights, out.anyDown, ticket).then(() => { if (ticket === dayTicket) onDayDone(fights, out.anyDown); }); } })
+      .catch(() => { if (ticket === dayTicket) onPage(); });
+    done();
+  });
+}
+
+// The day as charts (P6, 5 Dec 2026): each character's HP at the start of each fight, and the share of its spell slots and
+// limited features still left, fight by fight and at the day's end; fights not played yet are left off.
+function drawDayCharts(F, any, chars) {
+  const REC = DPR_SWEEP_RECORD, day = DPR_DAY.current(), n = day.fights.length, rows = F.map(REC.fightRow), whole = F.length === n && !!any;
+  const restAfter = f => day.restsAfter.includes(f + 1) && f < n - 1;
+  const xs = day.fights.map((d, f) => `${f + 1}. ${DIFF_NAME[d]}${f > 0 && restAfter(f - 1) ? " (rested)" : ""}`);
+  // The day's fights come back from the workers cut down, without the colour: the seat's build has it.
+  const color = (c, ci) => `var(--s${c.color || (build(c.id) || build(state.seats[ci]) || {}).color || ci + 1})`;
+  $("lgPlayHp").innerHTML = chars.map((c, ci) => `<span style="--c:${color(c, ci)}">${esc(c.name)}</span>`).join("");
+  const hpAt = (f, ci) => { const r = F[f]; return r ? (r.day ? r.day.startShare[ci][r.day.startShare[ci].length - 1] : 1) * 100 : null; };
+  SIM.charts.lines($("chPlayHp"), { xs, series: chars.map((c, ci) => ({ name: c.name, color: color(c, ci), values: xs.map((_, f) => hpAt(f, ci)) })) },
+    { max: 100, format: v => `${Math.round(v)}%`, label: "Expected HP at the start of each fight, as a share of max HP" });
+  // Left at the start of each fight (and at the day's end): slots and features together, each counting the same.
+  const left = (ci, upto, wholeDay) => {
+    if (!upto) return 100;
+    const s = REC.slotsOf(rows.slice(0, upto), ci, wholeDay), share = REC.featShare(REC.featsOf(rows.slice(0, upto), ci, wholeDay));
+    const parts = [s && s.day > 0 ? s.spent / s.day : null, share].filter(v => v !== null);
+    return parts.length ? 100 * (1 - parts.reduce((a, b) => a + b, 0) / parts.length) : null;
+  };
+  const xr = xs.concat("Day's end"), has = ci => rows.length && (left(ci, 1, false) !== null);
+  SIM.charts.lines($("chPlayRes"), { xs: xr, series: chars.map((c, ci) => ({ name: c.name, color: color(c, ci),
+    values: xr.map((_, f) => (!has(ci) ? null : f < n ? (f <= rows.length ? left(ci, f, false) : null) : whole ? left(ci, n, true) : null)) })).filter((x, ci) => has(ci)) },
+    { max: 100, format: v => `${Math.round(v)}%`, label: "Spell slots and limited features left, as a share of the day's" });
+  $("playChartNote").textContent = `HP: expected HP going into each fight (healing between fights and Hit Dice at a short rest included). Resources: what's left of the character's spell slots and other limited features (Rage, Channel Divinity, Lay on Hands and the like), the slots and the features each counting half; the day's end adds what went on healing between fights.${chars.some((c, ci) => !has(ci)) ? ` ${chars.filter((c, ci) => !has(ci)).map(c => c.name).join(", ")}: no slots or limited features.` : ""}`;
+  // Healing between fights, by source (from the old "The day" tab).
+  const last = F[F.length - 1], src = whole && last && last.day && last.day.bySource ? Object.entries(last.day.bySource).filter(([, v]) => v >= 0.5).sort((a, b) => b[1] - a[1]) : [];
+  $("tbPlayHeal").innerHTML = src.length ? `<tr><th class="l">Healing between fights</th><th>HP over the day</th></tr>` + src.map(([k, v]) => `<tr><td class="l">${esc(k)}</td><td>${f1(v)}</td></tr>`).join("") : "";
+}
+// What each character spent across the day (15 Nov 2026): spell slots and its other limited features, fight by fight,
+// and by the day's end with the healing between fights and the Hit Dice. The same record a sweep keeps
+// (builds/sweep_record.js), so these are the Compare page's numbers for this level.
+function drawResources(F, any, chars, fightName) {
+  const REC = DPR_SWEEP_RECORD, rows = F.map(REC.fightRow), n = DPR_DAY.current().fights.length, whole = F.length === n && !!any;
+  const r2 = v => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1));
+  const featTitle = list => esc(list.map(x => `${x.name} ${r2(x.used)} of ${r2(x.day)}`).join(", "));
+  $("tbPlayRes").innerHTML = `<tr><th class="l">Character</th>${Array.from({ length: n }, (_, f) => `<th>${fightName(f)}</th>`).join("")}<th>By the day's end</th></tr>` +
+    chars.map((c, ci) => `<tr><td class="l">${esc(c.name)}</td>${Array.from({ length: n }, (_, f) => {
+      if (!rows[f]) return `<td class="muted">–</td>`;
+      const s = REC.slotsOf([rows[f]], ci, false), list = REC.featsOf([rows[f]], ci, false), share = REC.featShare(list);
+      return `<td class="l">${s && s.day > 0 ? `${useMark(s.spent, s.day)}` : `<span class="muted">no slots</span>`}<div class="muted"${share !== null ? ` title="${featTitle(list)}"` : ""}>${share !== null ? `${pct(share)} of its features` : "no limited features"}</div></td>`;
+    }).join("")}<td>${(() => {
+      if (!whole) return `<span class="muted">–</span>`;
+      const s = REC.slotsOf(rows, ci, true), list = REC.featsOf(rows, ci, true), share = REC.featShare(list), dice = rows[n - 1].hitDice[ci] || 0;
+      return `${s && s.day > 0 ? `${useMark(s.spent, s.day)} slots` : `<span class="muted">no slots</span>`}` +
+        `<div${share !== null ? ` title="${featTitle(list)}"` : ""}>${share !== null ? `${pct(share)} of ${list.length} feature${list.length === 1 ? "" : "s"}` : `<span class="muted">no limited features</span>`}</div><div class="muted">${r2(dice)} Hit Dice</div>`;
+    })()}</td></tr>`).join("");
+  $("playResNote").textContent = "Each cell: spell slots spent in the fight (the damage plan's and the fight's choices together) and the share of the character's other limited features spent in it: Rage, Channel Divinity, Sorcery Points, Lay on Hands and the like, each feature counted the same; hover to see them. By the day's end adds the slots and Lay on Hands used on healing between fights, and the Hit Dice spent at short rests. Free casts of spells aren't counted. An upper estimate: where a choice took the place of a plan turn that also used a slot, both are counted.";
+}
+// The day just played, kept as a sweep for the Compare page (Adam, 15 Nov 2026) when it was played with a sweep's settings.
+async function keepDay(fights, anyDown, ticket) {
+  const note = $("playSaved"), REC = DPR_SWEEP_RECORD;
+  const why = REC.differences(cfgFor("low", "mixed"));
+  if (why.length) { note.textContent = `Not kept for the Compare page: this day wasn't played with a sweep's settings (${why.join(", ")}).`; return; }
+  try {
+    const engine = await SIM_POOL.engineVersion();
+    if (ticket !== dayTicket) return;
+    const saved = DPR_PARTIES.list().find(x => x.seats.join() === state.seats.join());
+    const name = saved ? saved.name : state.seats.join() === SIM.SEATS.slice(0, 5).map(s => s.options[0]).join() ? "Real party" : state.seats.map(id => build(id).name).join(", ");
+    const r = REC.saveFromPartyPage({ name, seats: state.seats, support: state.support, spells: state.spells, level: state.level, fights, anyDown, favour: state.adaptive !== false ? "adaptive" : state.favour, engine });
+    note.innerHTML = r.errors.length ? `Not kept for the Compare page: ${esc(r.errors.join(" "))}`
+      : `Kept for <a href="compare.html">Compare parties</a> as <b>${esc(r.sweep.name)}</b>, which now has level${r.levels.length === 1 ? "" : "s"} ${r.levels.join(", ")}.${r.stored ? "" : " This browser wouldn't store it, so it will go when the page closes."}`;
+  } catch (e) { note.textContent = "Not kept for the Compare page: the engine's version couldn't be read here."; }
+}
+
+// ---------- detail ----------
+const TYPE_COLORS = { physical: "var(--s1)", fire: "var(--s2)", necrotic: "var(--s7)", poison: "var(--s3)", psychic: "var(--s5)", force: "var(--s4)", cold: "var(--s6)", other: "var(--s8)" };
+const typeGroup = t => (["bludgeoning", "piercing", "slashing"].includes(t) ? "physical" : TYPE_COLORS[t] ? t : "other");
+
+function renderDetail(res) {
+  const R = state.rounds;
+  const { cfg, encounter: enc } = res;
+  $("detailTitle").textContent = `${DIFF_NAME[cfg.difficulty]} · ${TEMPLATE_NAME[cfg.template]} · level ${cfg.level}`;
+  $("encLabel").innerHTML = `<b>${esc(enc.roleLabel || enc.label)}</b> · ${enc.spent.toLocaleString()} of ${enc.budget.toLocaleString()} XP · ${Math.round(res.totalHp)} HP in total · area damage catches up to ${res.cap} other creature${res.cap === 1 ? "" : "s"}`;
+  const downFlags = res.chars.filter(c => (c.downByRound[R - 1] || 0) >= 0.1)
+    .map(c => `${c.name} has a ${pct(c.downByRound[R - 1])} chance of being down by round ${R}.`);
+  $("flags").innerHTML = enc.flags.concat(downFlags).map(f => `<p class="flag">⚠ ${esc(f)}</p>`).join("")
+    // Alert's Initiative Swap: who swapped with whom, and the scores (10 + initiative) they act on.
+    + (res.initSwap || []).map(x => `<p class="small">Alert: ${esc(x.holderName)} swapped initiative with ${esc(x.allyName)} (${esc(x.holderName)} now acts at ${Math.round(x.to)}, ${esc(x.allyName)} at ${Math.round(x.from)}; the swap that played out best).</p>`).join("");
+  const profs = Object.values(res.profiles);
+  $("encNote").textContent = profs.map(p => `CR ${SIM.encounter.crLabel(p.cr)}: priced against ${p.n} stat blocks, ${Math.round(p.hp)} HP each; hits at +${p.attackBonus.toFixed(1)}, DC ${p.saveDC.toFixed(1)}, ${p.dpr.toFixed(0)} nominal damage a round`).join(". ") + ".";
+
+  const rounds = Array.from({ length: R }, (_, i) => i + 1);
+  const val = (m, f) => res.rows.filter(r => r.metric === m && f(r)).reduce((s, r) => s + r.value, 0);
+
+  // Damage by round, stacked by character (damage that landed, after overkill). Each segment's
+  // tooltip says where it came from; the column's tooltip says why a character shows zero.
+  const tipRow = (name, v) => `<div class="row"><span>${esc(name)}</span><b>${f1(v)}</b></div>`;
+  const series = res.chars.map((c, ci) => {
+    const values = [], notes = [], details = [];
+    for (const r of rounds) {
+      const mine = x => x.actor === c.id && x.round === r;
+      const acted = res.rows.some(x => x.metric === "dealt" && mine(x));
+      const landed = val("dealt", mine), onTarget = val("dealtPriced", mine), area = val("dealtPricedOther", mine);
+      const guided = res.rows.filter(x => x.metric.startsWith("rescueAtk:") && x.target === c.id && x.round === r && x.value > 0.005);
+      const cast = (res.decisions || []).find(d => d.ci === ci && d.round === r && d.kind !== "effect");
+      const used = (res.decisions || []).find(d => d.ci === ci && d.round === r && d.kind === "effect");
+      const earlierConc = (res.decisions || []).find(d => d.ci === ci && d.round < r && d.concentration);
+      // Help, bonus-action spells (or Quickened ones) and heals that aren't spells (Lay on Hands, Second
+      // Wind) keep the attack, but not the plan's own bonus action or slot (a smite).
+      const featureHeal = cast && cast.kind === "heal" && !SIM.SPELLS[cast.spell];
+      const minor = cast && (cast.kind === "help" || featureHeal || (SIM.SPELLS[cast.spell] || {}).bonusAction || /^Quickened /.test(cast.name));
+      // What the character's plan does this round, across the day's fights: without its bonus action
+      // and slot when a bonus-action choice took them (the engine's limited turn).
+      const roundTurns = (minor && (c.limitedTurns || {})[r]) || c.turns.map(f => f[r - 1]);
+      const counts = {};
+      for (const t of roundTurns) if (t) counts[t] = (counts[t] || 0) + 1;
+      const plan = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      const planText = plan.map(([t, n]) => (roundTurns.length > 1 ? `${t} (${n} of ${roundTurns.length} fights)` : t)).join("; ");
+      values.push(landed);
+      // noAction (Beguiling Magic, Inspiring Smite): it rides on the turn, which goes on as planned.
+      const riding = cast && (SIM.SPELLS[cast.spell] || {}).noAction;
+      if (riding) notes.push(`${SIM.SPELLS[cast.spell].feature ? "used" : "cast"} ${cast.name}${cast.ally ? ` on ${cast.ally}` : ""} as well as their turn${plan[0] ? `: ${plan[0][0]}` : ""}`);
+      else if (cast && minor) notes.push(`${cast.kind === "help" || featureHeal ? `used ${cast.name}${cast.ally ? ` on ${cast.ally}` : ""}` : `cast ${cast.name}${cast.ally ? ` on ${cast.ally}` : ""}`} with their bonus action, then ${plan[0] ? plan[0][0] : "attacked"}`);
+      else if (cast) notes.push(`cast ${cast.name}: their action, no damage`);
+      else if (used) notes.push(`chose ${used.name} for the party`);
+      else if (!acted) notes.push("didn't act: the enemies were down before their turn");
+      else if (landed < 0.05) notes.push("no damage landed");
+      else notes.push(plan[0] ? plan[0][0] : "");
+      let d = `<div class="detail">${esc(planText)}${earlierConc ? `<br>Without their concentration spell after casting ${esc(earlierConc.name)} in round ${earlierConc.round}.` : ""}</div>`;
+      const reacted = res.rows.filter(x => x.metric.startsWith("reaction:") && x.actor === c.id && x.round === r && x.value > 0.005);
+      d += tipRow("On the target", onTarget - guided.reduce((s, x) => s + x.value, 0) - reacted.reduce((s, x) => s + x.value, 0));
+      // A free cast and a slotted one are the same reaction, so they share a row.
+      const byReaction = {};
+      for (const x of reacted) { const k = x.metric.slice(9).replace(/ \(free\)$/, ""); byReaction[k] = (byReaction[k] || 0) + x.value; }
+      for (const [k, v] of Object.entries(byReaction)) d += tipRow(`${k} (reaction)`, v);
+      if (reacted.length) d += `<div class="detail">Reactions are averages over the ways the round can go: each gets a share of one reaction, and the shares never add up to more than one.</div>`;
+      // Block 7: healing given this round, and the chance they were still standing at their turn.
+      for (const x of res.rows.filter(x => x.metric.startsWith("healed:") && x.actor === c.id && x.round === r && x.value > 0.05)) {
+        d += tipRow(`${x.metric.slice(7)} → ${(res.chars.find(y => y.id === x.target) || {}).name || x.target} (HP healed)`, x.value);
+      }
+      const upRow = res.rows.find(x => x.metric === "up" && x.actor === c.id && x.round === r);
+      if (upRow && upRow.value < 0.995) d += `<div class="detail">Standing at their turn: ${pct(upRow.value)} (down otherwise, so their turn counts that much)</div>`;
+      const lostRow = res.rows.find(x => x.metric === "turnLostCond" && x.actor === c.id && x.round === r);
+      if (lostRow && lostRow.value >= 0.005) d += `<div class="detail">Turn lost to a condition (stunned, paralyzed, ...): ${pct(lostRow.value)}</div>`;
+      if (area > 0.05) d += tipRow("Area / other creatures", area);
+      for (const g of guided) d += tipRow(`${g.metric.slice(10)}${g.actor === c.id ? "" : ` (${res.chars.find(x => x.id === g.actor).name})`}`, g.value);
+      if (onTarget + area - landed > 0.05) d += tipRow("Lost to overkill", -(onTarget + area - landed));
+      details.push(d);
+    }
+    return { name: c.name, color: `var(--s${c.color})`, values, notes, details };
+  });
+  $("lgDealt").innerHTML = series.map(s => `<span style="--c:${s.color}">${esc(s.name)}</span>`).join("");
+  SIM.charts.stackedColumns($("chDealt"), { categories: rounds.map(r => `Round ${r}`), series }, { label: "Damage dealt by round, stacked by character" });
+
+  // Enemy HP remaining (a fight that ends early has none left in the rounds after).
+  SIM.charts.lines($("chHp"), {
+    xs: ["Start", ...rounds.map(r => `Round ${r}`)],
+    series: [{ name: "Enemy HP left", color: "var(--s1)", values: [res.totalHp, ...rounds.map((_, k) => res.enemyHpByRound[k] ?? 0)] }],
+  }, { label: "Enemy HP remaining by round" });
+
+  // Party survival (block 7): each character's chance of being down at the end of each round.
+  const survOn = res.chars.some(c => c.downByRound.some(v => v > 0));
+  const atRisk = res.chars.map(c => ({ c, end: c.downByRound[R - 1] || 0 })).sort((a, b) => b.end - a.end);
+  $("survNote").textContent = !state.interactions ? "Interactions are off: nobody goes down."
+    : atRisk[0].end >= 0.005
+      ? `Chance each character is down (at 0 HP) at the end of each round. Most at risk: ${atRisk.filter(x => x.end >= 0.05).map(x => `${x.c.name} ${pct(x.end)}`).join(", ") || `${atRisk[0].c.name} ${pct(atRisk[0].end)}`} by round ${R}. Going down counts in the party's choices as losing that character's max HP, so heals and protections go where they keep people standing.`
+      : `Nobody is likely to go down in this fight (under 0.5% each by round ${R}).`;
+  $("lgSurv").innerHTML = res.chars.map(c => `<span style="--c:var(--s${c.color})">${esc(c.name)}</span>`).join("");
+  // Pets and summons (block 8) as dashed lines in their owner's colour: chance destroyed, given they came out.
+  const pets = res.bodies || [];
+  $("lgSurv").innerHTML += pets.map(b => `<span style="--c:var(--s${b.ownerColor})">${esc(b.name)} (${esc(b.owner)}'s, dashed)</span>`).join("");
+  const survSeries = res.chars.map(c => ({ name: c.name, color: `var(--s${c.color})`, values: [0, ...c.downByRound.map(v => v * 100)] }))
+    .concat(pets.map(b => ({ name: `${b.name} destroyed`, color: `var(--s${b.ownerColor})`, dash: true, values: [0, ...b.downByRound.map(v => v * 100)] })));
+  const survMax = Math.max(...survSeries.flatMap(s => s.values));
+  SIM.charts.lines($("chSurv"), {
+    xs: ["Start", ...rounds.map(r => `Round ${r}`)],
+    series: survSeries,
+  }, { max: survMax > 0 ? Math.min(100, Math.max(10, SIM.charts.niceMax(survMax * 1.05))) : 10, format: v => `${Math.round(v)}%`, label: "Chance each character is down, by round" });
+  $("petsWrap").style.display = pets.length ? "" : "none";
+  $("tbPets").innerHTML = `<tr><th class="l">Pet or summon</th><th class="l">Owner</th><th>AC</th><th>HP</th>${rounds.map(r => `<th>There in round ${r}</th>`).join("")}<th>Aimed at it</th><th>HP lost</th><th>Destroyed by round ${R}</th></tr>` +
+    pets.map(b => `<tr><td class="l">${esc(b.name)}${b.material ? ` <span class="muted">(${b.material === "metal" ? "Metal" : "Clay"})</span>` : ""}</td><td class="l">${esc(b.owner)}</td><td>${b.ac}</td><td>${Math.round(b.hp)}</td>${b.hereByRound.map(v => `<td>${pct(v)}</td>`).join("")}<td>${f1(b.aimed)}</td><td>${f1(b.lost)}</td><td>${pct(b.downByRound[R - 1] || 0)}</td></tr>`).join("") +
+    `<tr><td class="muted" colspan="${7 + R}">There = chance it's out and on the field that round: a pet if summoned before the fight (its tick box) or during it; a summon in the share of the day's fights whose plan has cast it by then, while its owner keeps concentration. Destroyed = given it came out.</td></tr>`;
+
+  // Conditions on the party (block 9).
+  const condKeys = [...new Set(res.chars.flatMap(c => Object.keys(c.conditions || {})))].filter(k => res.chars.some(c => (c.conditions[k] || 0) >= 0.005))
+    .sort((a, b) => res.chars.reduce((s, c) => s + (c.conditions[b] || 0), 0) - res.chars.reduce((s, c) => s + (c.conditions[a] || 0), 0));
+  $("tbConds").innerHTML = condKeys.length
+    ? `<tr><th class="l">Character</th><th>Turns lost</th>${condKeys.map(k => `<th>${esc(k[0].toUpperCase() + k.slice(1))}</th>`).join("")}</tr>` +
+      res.chars.map(c => `<tr><td>${esc(c.name)}</td><td><b>${c.turnsLostCond >= 0.005 ? c.turnsLostCond.toFixed(2) : "–"}</b></td>${condKeys.map(k => `<td>${(c.conditions[k] || 0) >= 0.005 ? c.conditions[k].toFixed(2) : "–"}</td>`).join("")}</tr>`).join("")
+    : `<tr><td class="muted">${state.interactions ? "No conditions landed in this fight." : "Interactions are off."}</td></tr>`;
+
+  // Creature spellcasting: what the creatures' Counterspell, Dispel Magic and Shield cost each
+  // character, and the spell-cast conditions their concentration losses ended.
+  const sc = Object.values(res.profiles).map(p => p.spellcasting || {});
+  const scPct = k => Math.max(...sc.map(x => x[k] || 0));
+  const shieldCast = val("shieldCast", () => true);
+  $("csNote").textContent = !state.interactions ? "Interactions are off."
+    : `Of these creatures' kind, ${pct(scPct("any"))} cast spells: ${pct(scPct("counterspell"))} have Counterspell, ${pct(scPct("dispelMagic"))} Dispel Magic, ${pct(scPct("shield"))} Shield (each once a fight). ` +
+      (shieldCast >= 0.005 ? `They cast Shield ${shieldCast.toFixed(2)} times over ${R} rounds. ` : "") +
+      "Silence (Blu, Dem) stops all three in its area.";
+  const csAny = res.chars.some(c => c.countered + c.dispelled + c.shieldLost + c.concBroken >= 0.005);
+  $("tbCs").innerHTML = csAny
+    ? `<tr><th class="l">Character</th><th>Spells countered</th><th>Concentration dispelled</th><th>Damage lost to Shield</th><th>Conditions ended by breaking a creature's concentration</th></tr>` +
+      res.chars.map(c => `<tr><td>${esc(c.name)}</td><td>${c.countered >= 0.005 ? c.countered.toFixed(2) : "–"}</td><td>${c.dispelled >= 0.005 ? pct(c.dispelled) : "–"}</td><td>${c.shieldLost >= 0.05 ? f1(c.shieldLost) : "–"}</td><td>${c.concBroken >= 0.005 ? c.concBroken.toFixed(2) : "–"}</td></tr>`).join("") +
+      `<tr><td class="muted" colspan="5">Countered: expected spells lost to Counterspell (a failed CON save). Dispelled: chance their concentration spell was ended by Dispel Magic. Conditions ended: expected conditions on them removed when a creature holding them lost concentration or went down.</td></tr>`
+    : `<tr><td class="muted">${state.interactions ? "No creature spellcasting touched the party in this fight." : "Interactions are off."}</td></tr>`;
+
+  // HP lost as % of max HP (after temporary HP and healing), with what was aimed at them.
+  SIM.charts.hbars($("chTaken"), {
+    rows: res.chars.map(c => {
+      const net = Math.max(0, c.hpLost - c.healedIn);
+      return { label: c.name, segs: [{ name: "HP lost", color: `var(--s${c.color})`, value: 100 * net / c.maxHp }],
+        note: `${f1(net)} of ${Math.round(c.maxHp)} HP lost` + (c.healedIn > 0.05 ? `, ${f1(c.healedIn)} healed` : "") + (c.tempSoaked > 0.05 ? `, ${f1(c.tempSoaked)} soaked by temporary HP` : "") + `; ${f1(c.taken)} aimed at them` };
+    }),
+  }, { ref: { value: 100, label: "max HP" }, format: v => `${Math.round(v)}%`, label: "HP lost as a share of max HP" });
+
+  // Dealt share vs taken share.
+  const dealtAll = res.chars.reduce((s, c) => s + c.dealt, 0) || 1, takenAll = res.chars.reduce((s, c) => s + c.taken, 0) || 1;
+  SIM.charts.hbars($("chShare"), {
+    rows: res.chars.flatMap(c => [
+      { label: c.name, tipLabel: `${c.name}: share of the party's damage dealt`, segs: [{ name: "Dealt", color: "var(--s1)", value: 100 * c.dealt / dealtAll }] },
+      { label: "", tipLabel: `${c.name}: share of the damage the party took`, segs: [{ name: "Taken", color: "var(--s2)", value: 100 * c.taken / takenAll }] },
+    ]),
+  }, { format: v => `${Math.round(v)}%`, max: 100, groupSize: 2, label: "Share of party damage dealt and taken" });
+
+  // Damage taken by type.
+  const groups = Object.keys(TYPE_COLORS);
+  const byType = res.chars.map(c => {
+    const g = Object.fromEntries(groups.map(k => [k, 0]));
+    for (const r of res.rows) if (r.target === c.id && r.metric.startsWith("takenType:")) g[typeGroup(r.metric.slice(10))] += r.value;
+    return g;
+  });
+  const used = groups.filter(k => byType.some(g => g[k] > 0.05));
+  $("lgTypes").innerHTML = used.map(k => `<span style="--c:${TYPE_COLORS[k]}">${k === "physical" ? "Physical (B/P/S)" : k[0].toUpperCase() + k.slice(1)}</span>`).join("");
+  SIM.charts.hbars($("chTypes"), {
+    rows: res.chars.map((c, i) => ({ label: c.name, segs: used.map(k => ({ name: k === "physical" ? "Physical" : k, color: TYPE_COLORS[k], value: byType[i][k] })) })),
+  }, { label: "Damage taken by damage type" });
+
+  // Damage prevented.
+  const prevKeys = [...new Set(res.rows.filter(r => r.metric.startsWith("prevented:")).map(r => r.metric.slice(10)))];
+  const prev = res.chars.map(c => prevKeys.map(k => val("prevented:" + k, x => x.target === c.id)));
+  $("tbPrevent").innerHTML = prevKeys.length
+    ? `<tr><th class="l">Character</th>${prevKeys.map(k => `<th>${esc(k)}</th>`).join("")}<th>Net</th></tr>` +
+      res.chars.map((c, i) => `<tr><td>${esc(c.name)}</td>${prev[i].map(v => `<td>${Math.abs(v) < 0.05 ? "–" : f1(v)}</td>`).join("")}<td><b>${f1(prev[i].reduce((s, v) => s + v, 0))}</b></td></tr>`).join("")
+    : `<tr><td class="muted">No defences in play.</td></tr>`;
+
+  // Per character.
+  $("tbChars").innerHTML = `<tr><th class="l">Character</th><th>AC</th><th>HP</th><th class="l">Position</th><th>Dealt</th><th>Priced</th><th>Aimed at</th><th>Temp HP took</th><th>HP lost</th><th>Healed</th><th>Healing given</th><th>Down by round ${R}</th><th>Concentration held</th></tr>` +
+    res.chars.map(c => `<tr${c.roles.length ? ' class="nob"' : ""}><td>${esc(c.name)}</td><td>${c.ac}</td><td>${Math.round(c.maxHp)}${c.maxHp > c.hp ? ' <span class="muted">(Aid)</span>' : ""}</td><td class="l">${c.position}</td><td>${f1(c.dealt)}</td><td>${f1(c.dealtPriced)}</td><td>${f1(c.taken)}</td><td>${c.tempSoaked > 0.05 ? f1(c.tempSoaked) : "–"}</td><td>${f1(c.hpLost)}</td><td>${c.healedIn > 0.05 ? f1(c.healedIn) : "–"}</td><td>${c.healedOut > 0.05 ? f1(c.healedOut) : "–"}</td><td>${(c.downByRound[R - 1] || 0) >= 0.0005 ? pct(c.downByRound[R - 1]) : "–"}</td><td>${c.concentration === null ? "–" : pct(c.concentration)}</td></tr>` +
+      (c.roles.length ? `<tr><td class="wrap" colspan="13"><span class="muted">Teamwork:</span> ${esc(c.roles.join(", "))}</td></tr>` : "")).join("") +
+    `<tr><td class="muted wrap" colspan="13">Dealt = damage that landed (overkill lost, fight may end early); Priced = what their turns are worth against these monsters, after teamwork. Aimed at = the enemies' damage on them after defences; Temp HP took = the part temporary hit points absorbed; HP lost = what got past them (and stops once they're down). Down by round ${R} = chance they're at 0 HP then. Concentration held = chance their concentration spell (or Bless) survives to the end of round ${R}.</td></tr>`;
+
+  // Spells chosen.
+  const sp = res.decisions || [];
+  const pts = v => `${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(1)}`;
+  // P10 (Adam, 5 Dec 2026): a row a choice, its gain as a bar; the details in small text; the three best alternatives as chips,
+  // the rest folded; versions of one option (Command at levels 2-5, "+ Silvery Barbs (Adam)") collapsed to their best.
+  const baseOf = n => String(n).replace(/\s*\(level \d+[^)]*\)/, "").replace(/ \+ [^()]*(\([^)]*\))?$/, "").trim();
+  const nameOf = x => x.name || (SIM.SPELLS[x.spell] || {}).name || x.spell;
+  const top = Math.max(0.001, ...sp.map(d => Math.abs(d.gain)));
+  const chip = x => `<span class="chip${x.gain < 0 ? " neg" : ""}">${esc(nameOf(x))} <b>${pts(x.gain)}</b></span>`;
+  $("tbSpells").innerHTML = sp.length
+    ? sp.map(d => {
+      const best = new Map();
+      for (const x of d.tried) { const k = baseOf(nameOf(x)); if (k === baseOf(d.name)) continue; if (!best.has(k) || x.gain > best.get(k).gain) best.set(k, x); }
+      const alts = [...best.values()].sort((a, b) => b.gain - a.gain), shown = alts.slice(0, 3), rest = alts.slice(3);
+      const meta = [`${d.targets} target${d.targets === 1 ? "" : "s"}`, `${d.affected.toFixed(2)} expected affected`, d.slot > 0 ? `${pct(d.slot)} of a slot` : "no slot", d.slotCost > 0.05 ? `the slot's worth to the party ${f1(d.slotCost)}` : ""].filter(Boolean).join(" · ");
+      return `<div class="choice"><div class="ch-head"><span class="ch-r">Round ${d.round}</span><span><b>${esc(d.caster)}</b>: ${esc(d.name)}${d.ally ? ` → ${esc(d.ally)}` : ""}</span>
+          <span class="ch-gain" title="Gain: points of (enemy HP removed − party damage taken) over the usual damage turn"><span class="gbar${d.gain < 0 ? " neg" : ""}"><i style="width:${Math.round(100 * Math.min(1, Math.abs(d.gain) / top))}%"></i></span><b>${pts(d.gain)}</b></span></div>
+        <div class="ch-meta">${meta}</div>
+        ${alts.length ? `<div class="ch-alt"><span class="muted">Also considered:</span> ${shown.map(chip).join("")}${rest.length ? `<details><summary>+${rest.length} more</summary>${rest.map(chip).join("")}</details>` : ""}</div>` : ""}</div>`;
+    }).join("")
+    : `<p class="muted">${!state.interactions || !state.autoSpells ? "Automatic spell choice is off." : "No spell beat the usual damage turns in this fight."}</p>`;
+
+  // Rescues used (block 3).
+  const rs = (res.rescues || []).filter(x => x.uses > 0.005);
+  const usedOn = x => {
+    const own = x.on === x.holderName;
+    if (x.use === "enemy save") return "an enemy's save against a party spell";
+    if (x.use === "reaction") return "their reaction";
+    if (x.use === "condition save") return `${own ? "their own" : `${x.on}'s`} failed save against a condition`;
+    if (x.use === "defence") return own ? "an attack on themself" : `an attack on ${x.on}`;
+    return `${own ? "their own" : `${x.on}'s`} ${x.use === "attack" ? "missed attack" : "failed save"}`;
+  };
+  $("tbRescues").innerHTML = rs.length
+    ? `<tr><th class="l">Who</th><th class="l">Rescue</th><th class="l">Used on</th><th>Uses</th></tr>` +
+      rs.map(x => `<tr><td class="l">${esc(x.holderName)}</td><td class="l">${esc(x.name)}</td><td class="l">${esc(usedOn(x))}</td><td>${x.uses.toFixed(2)}</td></tr>`).join("")
+    : `<tr><td class="muted">${state.interactions ? "No rescues used in this fight." : "Interactions are off."}</td></tr>`;
+
+  // Turns, first fight.
+  $("tbTurns").innerHTML = `<tr><th class="l">Character</th>${rounds.map(r => `<th class="l">Round ${r}</th>`).join("")}</tr>` +
+    res.chars.map(c => `<tr><td>${esc(c.name)}</td>${rounds.map(r => `<td class="wrap">${esc((c.turns[0] || [])[r - 1] || "")}</td>`).join("")}</tr>`).join("");
+
+  // Spell slots and other resources: average used per fight, against what the character has.
+  const nFights = state.mode === "nova" ? 1 : state.sixFights ? SIM.A.sustained.value.fights : DPR_DAY.current().fights.length;
+  $("burnNote").textContent = state.mode === "nova"
+    ? "Nova: one fight with everything available. Each figure is what the character's damage plan uses in it, out of what they have."
+    : `${state.sixFights ? `Average used per fight over the ${nFights} fights of the day` : "Used in this fight"}: 0.5 means used in about half the fights. Up to 5 uses show as dots, one a use, filled as far as it's used (a part-filled dot: used in part of the fights; hover for the figures); more as a bar with its figures. The last column is the whole day's. Spells the simulator chooses (Bless, Hold Person, ...) come from their own share and aren't counted here.`;
+  const ORD = ["", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"];
+  const refreshText = p => (p.refresh === "long" ? "a day" : p.refresh === "short" ? "per short rest"
+    : typeof p.refresh === "number" ? `a day, +${p.refresh} per short rest`
+    : typeof p.refresh === "object" && p.refresh.short > 0 ? `a day, +${p.refresh.short} on one short rest` : "a day");
+  // A list in three aligned columns: the name, the mark, when it comes back (or a note).
+  const resList = rows => (rows.length ? `<div class="rl">${rows.map(([name, used, max, note]) => `<span class="rn">${name}</span><span class="rm">${useMark(used, max)}</span><span class="muted rw">${note || ""}</span>`).join("")}</div>` : '<span class="muted">none</span>');
+  const humanize = k => k.replace(/([A-Z])/g, " $1").replace(/^./, x => x.toUpperCase());
+  const r2 = v => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1));
+  // With the fight's choices (15 Nov 2026): the slots they took on top of the plan's, and every limited feature's use.
+  const inAll = c => {
+    if (c.slotsDay === undefined || !c.features) return '<span class="muted">–</span>';
+    const plan = Object.entries(c.spend || {}).reduce((s, [k, n]) => s + (/^(slot|pact|extra)\d$/.test(k) ? n : 0), 0);
+    return resList((c.slotsDay > 0 ? [[`<span title="The damage plan's ${f1(plan)} and the fight's choices' ${f1(c.slotsChosen)}">Slots</span>`, plan + c.slotsChosen, c.slotsDay, ""]] : [])
+      .concat(c.features.map(x => [esc(x.name), x.used, x.day, ""])));
+  };
+  $("tbBurn").innerHTML = `<tr><th class="l">Character</th><th class="l">Spell slots (the plan)</th><th class="l">Other resources (the plan)</th><th class="l">In all, with the fight's choices</th></tr>` +
+    res.chars.map(c => {
+      const slots = [], other = [];
+      for (const [k, p] of Object.entries(c.pools)) {
+        const m = /^(slot|pact|extra)(\d)$/.exec(k);
+        if (m) slots.push({ kind: m[1], lvl: Number(m[2]), row: [null, c.spend[k] || 0, p.max, refreshText(p)] });
+        else other.push([esc(p.label || humanize(k)), c.spend[k] || 0, p.max, refreshText(p)]);
+      }
+      const KIND = { slot: "", pact: "Pact ", extra: "Bonus " };
+      slots.sort((a, b) => (a.kind === b.kind ? a.lvl - b.lvl : "slot pact extra".indexOf(a.kind) - "slot pact extra".indexOf(b.kind)));
+      const slotRows = slots.map(s => [`${KIND[s.kind]}${ORD[s.lvl]}`].concat(s.row.slice(1)));
+      return `<tr><td>${esc(c.name)}</td><td class="l">${resList(slotRows)}</td><td class="l">${resList(other)}</td><td class="l">${inAll(c)}</td></tr>`;
+    }).join("");
+}
+
+// ---------- tornado ----------
+async function renderTornado(baseRes, ticket) {
+  const { difficulty: d, template: t } = state.sel;
+  const metric = r => (state.tornadoMetric === "clear" ? Math.min(10, r.clearTime)
+    : state.tornadoMetric === "removed" ? r.removedPct * 100
+    : 100 * r.chars.reduce((s, c) => s + c.taken, 0) / r.chars.reduce((s, c) => s + c.hp, 0));
+  const unit = state.tornadoMetric === "clear" ? v => `${v.toFixed(2)} rds` : v => `${v.toFixed(0)}%`;
+  const base = metric(baseRes);
+  const alt = (k, v) => ({ [k]: v });
+  // Each what-if is a fight of its own. With background workers they run several at once and the page stays
+  // responsive (12 Nov 2026); without, on the page as before. run() gives a promise either way.
+  const usePool = SIM_POOL.ok() && await SIM_POOL.prepare();
+  if (ticket !== tornadoTicket) return;
+  const run = extra => (usePool ? SIM_POOL.run("cell", cfgFor(d, t, state.seats, extra), null, true).then(metric) : Promise.resolve().then(() => metric(SIM.run(cfgFor(d, t, state.seats, extra)))));
+  const items = [
+    { label: "Enemy AC", low: run({ acShift: -2 }), high: run({ acShift: 2 }), lowLabel: "−2", highLabel: "+2" },
+    { label: "Enemy save bonuses", low: run({ saveShift: -2 }), high: run({ saveShift: 2 }), lowLabel: "−2", highLabel: "+2" },
+    { label: "Enemy HP", low: run({ hpScale: 0.8 }), high: run({ hpScale: 1.2 }), lowLabel: "−20%", highLabel: "+20%" },
+    { label: "Enemy attack-roll share", low: run({ attackShareShift: -0.15 }), high: run({ attackShareShift: 0.15 }), lowLabel: "−0.15", highLabel: "+0.15" },
+    { label: "Area damage targets", low: run({ areaCap: 0 }), high: run({ areaCap: 99 }), lowLabel: "none", highLabel: "all" },
+    { label: "Enemy targeting", low: run(alt("targeting", state.targeting === "random" ? "roles" : "random")), high: run(alt("targeting", state.targeting === "lowest_ac" ? "frontline" : "lowest_ac")), lowLabel: state.targeting === "random" ? "by role" : "even", highLabel: state.targeting === "lowest_ac" ? "front line" : "lowest AC" },
+    { label: "Resources", low: run(alt("mode", state.mode === "nova" ? "sustained" : "nova")), high: base, lowLabel: state.mode === "nova" ? "sustained" : "nova", highLabel: "" },
+    { label: "Enemy damage types", low: run(alt("typeMix", state.typeMix === "physical" ? "measured" : "physical")), high: base, lowLabel: state.typeMix === "physical" ? "measured" : "physical only", highLabel: "" },
+    { label: "Kill model", low: run(alt("kill", state.kill === "pooled" ? "sequential" : "pooled")), high: base, lowLabel: state.kill === "pooled" ? "sequential" : "pooled", highLabel: "" },
+    { label: "Party interactions", low: run(alt("interactions", !state.interactions)), high: base, lowLabel: state.interactions ? "off" : "on", highLabel: "" },
+    { label: "Automatic spell choice", low: run(alt("autoSpells", !state.autoSpells)), high: base, lowLabel: state.autoSpells ? "off" : "on", highLabel: "" },
+    { label: "Starting HP", low: run(alt("fullHp", state.sixFights)), high: base, lowLabel: state.sixFights ? "full HP" : "after the day's earlier fights", highLabel: "" },
+    { label: "Creature spellcasting", low: run({ creatureSpells: false }), high: base, lowLabel: "off", highLabel: "" },
+  ];
+  for (const it of items) { it.low = await it.low; it.high = await it.high; }
+  if (ticket !== tornadoTicket) return;   // another fight was picked, or the settings changed, while these ran
+  SIM.charts.tornado($("chTornado"), items, { base, format: unit, label: "Sensitivity of the selected fight" });
+}
+
+// ---------- CSV ----------
+function download(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const csvRow = xs => xs.map(x => (typeof x === "number" ? +x.toFixed(4) : `"${String(x).replace(/"/g, '""')}"`)).join(",");
+$("dlCell").addEventListener("click", () => {
+  const { difficulty: d, template: t } = state.sel, cfg = cfgFor(d, t);
+  const res = lastRes && lastResKey === JSON.stringify(cfg) ? lastRes : SIM.run(cfg);
+  const scen = `L${state.level}-${d}-${t}`;
+  const lines = [csvRow(["scenario", "run", "round", "actor", "target", "metric", "value"]), ...res.rows.map(r => csvRow([scen, 1, r.round, r.actor, r.target, r.metric, r.value]))];
+  download(`party-sim-${scen}.csv`, lines.join("\n"));
+});
+// A sweep download in hand is dropped when the settings change (the workers are stopped then, and its fights would never finish).
+let cancelSweepCsv = null;
+$("dlSweep").addEventListener("click", async () => {
+  const btn = $("dlSweep"), label = btn.textContent;
+  const jobs = [];
+  for (let L = minLevel(); L <= maxLevel(); L++) for (const d of DIFFS) for (const t of TEMPLATES) jobs.push({ L, d, t, cfg: Object.assign(cfgFor(d, t), { level: L }) });
+  btn.disabled = true;
+  let done = 0;
+  const tick = () => { btn.textContent = `Working out the sweep: ${done} of ${jobs.length} fights…`; };
+  tick();
+  try {
+    const pooled = await SIM_POOL.prepare();
+    // Without workers the fights run on the page, one at a time, with a pause between so the page can redraw.
+    const one = cfg => (pooled ? SIM_POOL.run("cell", cfg) : new Promise(res => setTimeout(() => res(SIM.run(cfg)), 0)));
+    const stopped = new Promise((_, no) => { cancelSweepCsv = () => no(new Error("stopped")); });
+    let results;
+    try { results = await Promise.race([Promise.all(jobs.map(j => one(j.cfg).then(r => { done++; tick(); return r; }))), stopped]); }
+    catch (e) { if (e.message === "stopped") return; throw e; }
+    const lines = [csvRow(["level", "difficulty", "template", "encounter", "removedPct", "roundsToClear", "partyDealt", "partyTaken", "partyTakenPctHp"])];
+    jobs.forEach(({ L, d, t }, i) => {
+      const r = results[i];
+      const dealt = r.chars.reduce((s, c) => s + c.dealt, 0), taken = r.chars.reduce((s, c) => s + c.taken, 0), hp = r.chars.reduce((s, c) => s + c.hp, 0);
+      lines.push(csvRow([L, d, t, r.encounter.label, r.removedPct, isFinite(r.clearTime) ? r.clearTime : "", dealt, taken, taken / hp]));
+    });
+    download(`party-sim-sweep-${state.mode}-${state.theme}.csv`, lines.join("\n"));
+  } finally { cancelSweepCsv = null; btn.disabled = false; btn.textContent = label; }
+});
+
+// ---------- assumptions panel ----------
+function renderAssumptions() {
+  const groups = {};
+  for (const [k, a] of Object.entries(SIM.A)) (groups[a.group] = groups[a.group] || []).push([k, a]);
+  const show = v => {
+    if (typeof v === "string" || typeof v === "number") return esc(v);
+    if (Array.isArray(v)) return esc(v.map(x => (Array.isArray(x) ? `from CR ${x[0]}: ${x[1]}` : x)).join("; "));
+    const entries = Object.entries(v);
+    if (entries.length > 8) return `<details><summary>${entries.length} values</summary>${esc(entries.map(([k, x]) => `${k}: ${Array.isArray(x) ? x.join(" / ") : x}`).join(" · "))}</details>`;
+    return `<ul>${entries.map(([k, x]) => `<li><b>${esc(k)}</b>: ${esc(Array.isArray(x) ? x.join(", ") : typeof x === "object" ? Object.entries(x).map(([a, b]) => `${a} ${b}`).join(", ") : x)}</li>`).join("")}</ul>`;
+  };
+  $("assumeList").innerHTML = Object.entries(groups).map(([g, list], i) => `<details class="assume"${i === 0 ? " open" : ""}><summary>${esc(g)}</summary><dl>` +
+    list.map(([, a]) => `<dt>${esc(a.label)}</dt><dd>${show(a.value)}</dd><dd>${esc(a.why)}</dd><dd class="src">Source: ${esc(a.source)}</dd>`).join("") + `</dl></details>`).join("");
+}
+
+// Every stat block's role (package T, R1; Adam, 8 Dec 2026: "We should add the monster role to the assumptions"), for the pool the
+// Scenario's "Enemies from" picks: how many each role has at each CR (gaps marked) and the list, searchable.
+const ROLE_NAMES = { brute: "Brute", soldier: "Soldier", skirmisher: "Skirmisher", artillery: "Artillery", solo: "Solo" };
+function renderRoles() {
+  const P = DPR_ASSUMPTIONS[state.enemyPool === "xmm" ? "simXmm" : "sim"] || DPR_ASSUMPTIONS.sim, R = P.roles || [], list = P.roleList || [];
+  const crText = cr => SIM.encounter.crLabel ? SIM.encounter.crLabel(cr) : String(cr);
+  const head = `<tr><th>CR</th><th>Stat blocks</th>${R.map(r => `<th>${ROLE_NAMES[r] || r}</th>`).join("")}</tr>`;
+  const body = P.byCR.map(e => {
+    const at = R.map((r, i) => list.filter(x => x[2] === e.cr && x[3] === i).length);
+    return `<tr><td>${crText(e.cr)}</td><td>${at.reduce((s, x) => s + x, 0)}</td>` + R.map((r, i) => {
+      const st = (e.roles || {})[r];
+      if (!st) return `<td class="gap" title="Fewer than 5 ${r} stat blocks within 3 CR: a ${r} here uses the CR's monsters (no legendary ones unless it's the solo) and the CR's own damage, to-hit and DC">${at[i] || "—"} gap</td>`;
+      return `<td title="${at[i]} at this CR; its figures from ${st.n} within ${st.span} CR (HP ${st.hp}, damage × ${st.dprRatio}, to-hit ${st.hitDiff >= 0 ? "+" : ""}${st.hitDiff}, DC ${st.dcDiff >= 0 ? "+" : ""}${st.dcDiff})">${at[i]}${st.span > 1 ? ` <span class="wide">(${st.n} within ${st.span})</span>` : ""}</td>`;
+    }).join("") + `</tr>`;
+  }).join("");
+  $("rolesBody").innerHTML = `<p class="sub">${esc(P.name)}: ${list.length} stat blocks. Each is sorted by the build tool from its own stat block: legendary is a solo; damage mostly at range or by saves is artillery; fast (40 ft. or more) or with a mobility trait and not tough for its CR is a skirmisher; AC at least 1 above the CR's median is a soldier; HP at or above the median is a brute. A cell counts the role's stat blocks at that CR; a role's figures pool one CR either side, widening up to 3 when it has fewer than 5 (shown in brackets). <b>Gap</b>: fewer than 5 within 3 CR, so that role there uses the CR's monsters. Hover a cell for its figures.</p>
+    <div class="scroll"><table>${head}${body}</table></div>
+    <div class="filters"><label>Find <input type="search" id="roleFind" placeholder="Name or book"></label><label>Role <select id="roleOnly"><option value="">Any</option>${R.map((r, i) => `<option value="${i}">${ROLE_NAMES[r] || r}</option>`).join("")}</select></label><span class="sub" id="roleCount"></span></div>
+    <div class="scroll"><table id="roleList"></table></div>`;
+  const draw = () => {
+    const q = ($("roleFind").value || "").trim().toLowerCase(), only = $("roleOnly").value;
+    const rows = list.filter(x => (!q || x[0].toLowerCase().includes(q) || x[1].toLowerCase() === q) && (only === "" || x[3] === Number(only)));
+    $("roleCount").textContent = `${rows.length} of ${list.length}`;
+    $("roleList").innerHTML = `<tr><th class="nm">Monster</th><th>CR</th><th class="nm">Book</th><th class="nm">Role</th></tr>` +
+      rows.map(x => `<tr><td class="nm">${esc(x[0])}</td><td>${crText(x[2])}</td><td class="nm">${esc(x[1])}</td><td class="nm">${ROLE_NAMES[R[x[3]]] || R[x[3]]}</td></tr>`).join("");
+  };
+  $("roleFind").addEventListener("input", draw); $("roleOnly").addEventListener("change", draw); draw();
+}
+
+// ---------- update ----------
+function update() { ready = false; refresh(); }
+// The selected fight's detail. A failure drawing it is shown there and doesn't stop the heatmap.
+// The fight itself runs in a background worker when there are any (12 Nov 2026: on the page it froze the
+// page for a heavy party), ahead of the heatmap's queued cells; without workers, on the page as before.
+// The detail drawn before stays, dimmed, until the new one is ready.
+let fightTicket = 0;
+function showFight() {
+  const ticket = ++fightTicket, cfg = cfgFor(state.sel.difficulty, state.sel.template);
+  const body = $("detailBody");
+  const draw = res => {
+    if (ticket !== fightTicket) return;   // another fight was picked, or the settings changed, while this one ran
+    body.classList.remove("working");
+    res.chars.forEach((c, i) => { c.color = SEAT_COLORS[i]; });
+    try { renderDetail(res); } catch (e) {
+      console.error(e);
+      $("flags").innerHTML = `<p class="flag">⚠ Part of this fight's detail couldn't be drawn (${esc(e.message)}). The rest of the page is unaffected.</p>`;
+    }
+    lastRes = res; lastResKey = JSON.stringify(cfg);
+    if (state.tab === "whatif") drawTornado();
+  };
+  const onPage = () => setTimeout(() => { if (ticket === fightTicket) draw(SIM.run(cfg)); }, 0);
+  body.classList.add("working");
+  $("detailTitle").textContent = `${DIFF_NAME[cfg.difficulty]} · ${TEMPLATE_NAME[cfg.template]} · level ${cfg.level}`;
+  $("encNote").textContent = "Working out this fight…";
+  SIM_POOL.prepare().then(ok => {
+    if (ticket !== fightTicket) return;
+    if (!ok) { onPage(); return; }
+    SIM_POOL.run("detail", cfg, null, true).then(draw, e => { console.warn("The selected fight runs on the page: its worker failed.", e); if (ticket === fightTicket) onPage(); });
+  });
+}
+function showNotRun() {
+  lastRes = null; tornadoFor = null; tornadoTicket++; fightTicket++;
+  $("detailBody").classList.remove("working");
+  $("detailTitle").textContent = "Fight detail";
+  $("encLabel").textContent = ""; $("flags").innerHTML = "";
+  $("encNote").textContent = "Press Run fights, then click a cell in the table above for its round-by-round detail.";
+}
+// ---------- outside combat and roles (the skills package, Adam 5 Dec 2026; builds/skills.js) ----------
+// The combat roles need each character's combat profile (a second or so each), worked out on request and kept per character and level.
+const combatAxes = new Map();
+const axesKey = (b, L) => `${b.id}|${L}|${JSON.stringify(b.sheet)}`;
+function renderOutside() {
+  const K = window.DPR_SKILL_SCORE, L = state.level, bs = state.seats.map(build).filter(b => b && b.sheet);
+  if (!K || !bs.length) { $("outsideSec").hidden = true; return; }
+  let P;
+  try { P = K.partyScore(bs.map(b => b.sheet), L); } catch (e) { $("outsideScores").innerHTML = `<p class="muted">Can't be worked out: ${esc(e.message)}.</p>`; return; }
+  const pct = x => `${Math.round(100 * x)}%`;
+  $("outsideScores").innerHTML = `<p class="muted" style="margin:4px 0 0">${P.guide ? "Guidance (+2.5 to checks but Stealth) " : ""}${P.guide && P.pwt ? "and " : ""}${P.pwt ? "Pass without Trace (+10 Stealth) " : ""}${P.guide || P.pwt ? "counted. " : ""}Slowest walking speed ${P.slowest} ft.${P.members.some(m => m.auto) ? ` Auto-picked skills: ${esc(bs.filter((b, i) => P.members[i].auto).map(b => b.name).join(", "))} (no skills on the sheet yet).` : ""}</p>`;
+  // Roles: each character's score per role, the main one bold; a role nobody fills is marked.
+  const sk = bs.map(b => K.score(b.sheet, L)), have = bs.map(b => combatAxes.get(axesKey(b, L)) || null);
+  const rows = bs.map((b, i) => K.roles(have[i] ? have[i].axes : [], sk[i], have[i] ? have[i].roles : null));
+  const roleRow = (r, ri) => {
+    const cells = rows.map(rs => rs[ri]), best = Math.max(...cells.map(c => c.score ?? -1)), filled = cells.filter(c => c.on).length;
+    const band = v => (v === null ? "" : v > 90 ? "r4" : v > 75 ? "r3" : v > 60 ? "r2" : v >= 40 ? "r1" : "");
+    const tds = cells.map(c => `<td class="${[c.on ? "fill" : "", c.back ? "" : band(c.score)].filter(Boolean).join(" ")}"${c.back ? ' title="Fights from the back: not a Defender"' : ""}>${c.score === null ? "–" : c.score}${c.back ? "*" : ""}</td>`).join("");
+    const intended = bs.filter(b => b.sheet.intendedRole === r.id).map(b => b.name);
+    return `<tr><td class="l">${esc(r.name)}</td>${tds}<td class="l ${filled ? "" : best < 0 ? "" : "gap"}">${filled ? `${filled} fill${filled === 1 ? "s" : ""} it` : best < 0 ? "not measured yet" : "nobody"}${intended.length ? `; meant: ${esc(intended.join(", "))}` : ""}</td></tr>`;
+  };
+  $("rolesBands").innerHTML = [["transparent", "Under 40: low"], ["color-mix(in oklab, var(--accent) 10%, transparent)", "40-60: on the curve"], ["color-mix(in oklab, var(--accent) 28%, transparent)", "61-75: fills the role"],
+    ["color-mix(in oklab, var(--accent) 50%, transparent)", "76-90: strong"], ["var(--accent)", "Over 90: exceptional"]].map(([c, t]) => `<span style="--sw:${c}">${t}</span>`).join("");
+  $("tbRoles").innerHTML = `<tr><th class="l">Role</th>${bs.map(b => `<th>${esc(b.name)}</th>`).join("")}<th class="l">Filled</th></tr>` + K.ROLES.map(roleRow).join("");
+  const missing = bs.filter((b, i) => !have[i]).length;
+  // Worked out by themselves when the party or level changes (Adam, 5 Dec 2026), a character at a time.
+  if (missing && !rolesBusy) workRoles();
+  $("rolesNote").innerHTML = `A role counts over ${K.STRONG} (bold). The combat roles come from each character's combat profile (as in the builder)${missing ? ` (working them out, a second or so a character…)` : ""}: Healer and Controller what it could heal or hold enemies with in a day; Defender (AC, HP and saves) a front-liner's only (* fights from the back). Face, Scout, Scholar and Utility Caster come from the skills; Utility Caster scores 10 for each of ten groups of utility magic and senses.`;
+  // Skills by character: the bonus (E expertise, A Advantage), the party's chance against the DC, and gaps.
+  const name = id => DPR_SKILLS.skills[id].name;
+  $("tbSkills").innerHTML = `<tr><th class="l">Skill</th>${bs.map(b => `<th>${esc(b.name)}</th>`).join("")}<th>DC</th><th>Party</th><th class="l"></th></tr>` +
+    K.AREAS.map(a => `<tr class="nob"><td class="l" colspan="${bs.length + 4}"><b>${a.name}</b></td></tr>` + K.SKILL_IDS.filter(id => K.SKILL[id][0] === a.id).map(id => {
+      const v = P.bySkill[id], top = v.members[0];
+      const cell = i => { const s = P.members[i].skills[id], r = v.members.find(x => x.i === i); return `<td title="${esc(`${s.prof ? (s.exp ? "Expertise" : "Proficient") : "Not proficient"}${s.adv ? ", Advantage" : ""}${s.reliable ? ", Reliable Talent" : ""}: ${pct(r.chance)} against DC ${v.dc}`)}">${s.bonus >= 0 ? "+" : ""}${s.bonus}${s.exp ? " E" : s.prof ? "" : "·"}${s.adv ? " A" : ""}</td>`; };
+      return `<tr><td class="l">${esc(name(id))}</td>${bs.map((b, i) => cell(i)).join("")}<td>${v.dc}</td><td>${pct(v.chance)}</td><td class="l ${v.covered ? "" : "gap"}">${v.covered ? (id === "stealth" ? "the worst member" : "") : "nobody proficient"}</td></tr>`;
+    }).join("")).join("");
+  $("skillsNote").textContent = `Bonuses at level ${L} from the sheet (the party's chance adds Guidance and Pass without Trace where the party has them); · not proficient, E expertise, A Advantage (a tool with the skill, Remarkable Athlete). DC: Moderate 15 to level 10, Hard 20 from 11; social checks the 2024 Influence DC.`;
+}
+let rolesBusy = false;
+function workRoles() {
+  rolesBusy = true;
+  const L = state.level, bs = state.seats.map(build).filter(b => b && b.sheet && !combatAxes.has(axesKey(b, L)));
+  const A = DPR_ASSUMPTIONS, ctx = Object.assign({ assumptions: A, pool: "monsterBooks", mr: true, others: A.encounter.otherCreatures, countOthers: false }, DPR_DAY.ctx());
+  const btn = $("workRoles"); if (btn) { btn.disabled = true; btn.textContent = "Working…"; }
+  const step = () => {
+    const b = bs.shift();
+    if (!b) { rolesBusy = false; renderOutside(); return; }
+    try { const raw = DPR_PROFILE.measure(b.sheet, L, ctx); combatAxes.set(axesKey(b, L), { axes: DPR_PROFILE.score(raw), roles: DPR_PROFILE.roleScores(raw) }); } catch (e) { combatAxes.set(axesKey(b, L), { axes: [], roles: null }); console.warn("Combat profile:", b.id, e); }
+    setTimeout(step, 0);
+  };
+  setTimeout(step, 30);
+}
+// ---------- the party chart (Adam, 5 Dec 2026; builds/party_profile.js) ----------
+// pcMine: the combat measures of the last day played, with the settings it was played on; yardDays: the yardstick's day for a set of
+// settings, played once in the background and kept for this visit; pcLast / pcPrev: the last full shape and the one before it.
+// The yardstick's day starts after the party's day is kept for the Compare page: keeping it changes the saved data, which gives the
+// workers a fresh start and drops whatever they were playing (sim/pool.js: its promises never settle). A run dropped some other way
+// (a settings change stops the workers) is started again after 3 minutes, or at once by the next Run.
+let pcMine = null, pcLast = null, pcPrev = null;
+const yardDays = new Map();
+const yardSeats = () => ((window.DPR_CALIBRATION || {}).PARTIES || {}).yardstick ? DPR_CALIBRATION.PARTIES.yardstick.seats : [];
+const dayKey = () => JSON.stringify(dayCfg());
+const yardCfg = () => { const c = cfgFor("low", "mixed", yardSeats(), {}, {}, {}); if (state.adaptive !== false) delete c.choiceWeights; return c; };   // as the played day (package AG)
+function onDayDone(fights, anyDown) {
+  pcMine = { key: dayKey(), raw: DPR_PARTY_PROFILE.combat(fights, anyDown) };
+  const yk = JSON.stringify(yardCfg());
+  if (state.seats.join() === yardSeats().join()) yardDays.set(yk, pcMine.raw);
+  const was = yardDays.get(yk);
+  if (was && was.running && performance.now() - was.at > 180000) yardDays.delete(yk);
+  if (!yardDays.has(yk) && yardSeats().length) {
+    const mark = { running: true, at: performance.now() };
+    yardDays.set(yk, mark);
+    const got = [];
+    SIM_POOL.prepare().then(ok => (ok ? SIM_POOL.runDay(yardCfg(), f => got.push(f)) : Promise.reject(new Error("no workers"))))
+      .then(out => { if (yardDays.get(yk) === mark) yardDays.set(yk, DPR_PARTY_PROFILE.combat(got, out.anyDown)); renderPartyChart(); })
+      .catch(() => { if (yardDays.get(yk) === mark) yardDays.delete(yk); renderPartyChart(); });
+  }
+  renderPartyChart();
+}
+function renderPartyChart() {
+  const K = window.DPR_SKILL_SCORE, P = window.DPR_PARTY_PROFILE, L = state.level, bs = state.seats.map(build).filter(b => b && b.sheet);
+  if (!K || !P || !bs.length) { $("pcBox").hidden = true; return; }
+  let sk = null;
+  try { sk = K.partyScore(bs.map(b => b.sheet), L); } catch (e) { /* none */ }
+  const key = dayKey(), mine = pcMine && pcMine.key === key ? pcMine.raw : null;
+  const yv = yardDays.get(JSON.stringify(yardCfg())), base = yv && !yv.running ? yv : null;
+  const axes = P.score(mine, base, sk), label = `${bs.map(b => b.name).join(", ")} at ${L}`;
+  if (mine && base) { if (pcLast && pcLast.key !== key) pcPrev = pcLast; pcLast = { key, axes, label }; }
+  const prev = pcPrev && pcPrev.key !== key ? pcPrev : null;
+  $("partyChart").innerHTML = partyChartSvg(axes, prev ? prev.axes : null) +
+    `<div class="legend"><span><i></i>This party</span>${prev ? `<span><i class="p"></i>Last run: ${esc(prev.label)}</span>` : ""}</div>`;
+  const size = bs.length, sizeNote = size !== 5 ? ` Social, Exploration and Knowledge are set against a ${Math.max(2, Math.min(6, size))}-character yardstick, the party's own size (a bigger party covers more skills); the combat five against the five-character yardstick, as encounters are sized to the party.` : "";
+  $("partyChartNote").textContent = (!ready ? "Press Run fights for the five combat scores." : !mine ? "Playing the day…" : !base ? (yv && yv.running ? "Playing the yardstick party's day at this level (once, kept for this visit)…" : "The yardstick party's day couldn't be played here.") : "") + sizeNote;
+}
+// The chart: rings at 25/50/75/100 (50 dashed: the yardstick), one spoke an axis, this party as a filled shape, the last run dashed.
+function partyChartSvg(axes, prevAxes) {
+  const Wd = 340, cx = Wd / 2, cy = 160, R = 100, n = axes.length, f = x => x.toFixed(1);
+  const pt = (i, r) => { const a = (2 * Math.PI * i) / n; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+  const shape = list => list.map((a, i) => pt(i, R * Math.max(0, a.score || 0) / 100).map(f).join(",")).join(" ");
+  let g = [25, 50, 75, 100].map(v => `<circle class="ring${v === 50 ? " avg" : ""}" cx="${cx}" cy="${cy}" r="${f(R * v / 100)}"/>`).join("");
+  g += `<text class="tiny" x="${f(cx + 3)}" y="${f(cy - R / 2 - 3)}">Yardstick</text>`;
+  g += axes.map((a, i) => { const [x, y] = pt(i, R); return `<line class="spoke" x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}"/>`; }).join("");
+  if (prevAxes) g += `<polygon class="prev" points="${shape(prevAxes)}"/>`;
+  g += `<polygon class="now" points="${shape(axes)}"/>`;
+  g += axes.map((a, i) => {
+    const [x, y] = pt(i, R * Math.max(0, a.score || 0) / 100), [lx, ly] = pt(i, R + 16), s = Math.sin((2 * Math.PI * i) / n), c = -Math.cos((2 * Math.PI * i) / n);
+    const anchor = s > 0.3 ? "start" : s < -0.3 ? "end" : "middle", dy = c < -0.5 ? -14 : c > 0.5 ? 10 : -3;
+    // P2 (5 Dec 2026): the tooltip leads with the score the chart plots; what the axis means; the raw measure last.
+    return `<g class="ax"><title>${esc(`${a.name}: ${a.score === null ? "not worked out yet" : `${a.score} on the chart (50 is the yardstick)`}\n${a.hint || ""}\nMeasured: ${a.metric || "–"}`)}</title>${a.score === null ? "" : `<circle class="dot" cx="${f(x)}" cy="${f(y)}" r="4"/>`}
+      <circle cx="${f(lx)}" cy="${f(ly)}" r="16" fill="transparent"/><text class="lbl" x="${f(lx)}" y="${f(ly + dy)}" text-anchor="${anchor}">${esc(a.name)}<tspan class="v" x="${f(lx)}" dy="14">${a.score === null ? "–" : a.score}</tspan></text></g>`;
+  }).join("");
+  return `<svg viewBox="-60 20 ${Wd + 120} ${Wd - 20}" role="img" aria-label="${esc(`The party at a glance: ${axes.map(a => `${a.name} ${a.score === null ? "not worked out" : a.score}`).join(", ")}; 50 is the yardstick party.`)}">${g}</svg>`;
+}
+function refresh() {
+  const lo = minLevel(), hi = maxLevel();
+  state.level = Math.max(lo, Math.min(hi, state.level));
+  // The levels every seated build covers, as a dropdown.
+  $("level").innerHTML = Array.from({ length: hi - lo + 1 }, (_, k) => lo + k).map(L => `<option value="${L}"${L === state.level ? " selected" : ""}>${L}</option>`).join("");
+  document.querySelectorAll(".nR").forEach(n => { n.textContent = state.rounds; });
+  store.set("state", state);
+  renderSeats();
+  renderParties();
+  renderDayEditor();
+  renderOutside();
+  renderPartyChart();
+  $("detailBody").hidden = !ready;
+  $("runNote").textContent = ready ? "" : hasRun ? "Settings changed. Press Run fights to see the new results." : "Nothing has run yet.";
+  // Work in hand is dropped. The day and the heatmap's cells go to background workers first, so
+  // they run while the selected fight is drawn on the page (without workers: the day, then the cells).
+  // A deep dive has the workers (C10): the fights here wait for it.
+  if (deepRun) { $("runNote").textContent = "A deep dive is running: the fights here wait for it to finish, or for Stop in the corner."; return; }
+  if (cancelSweepCsv) cancelSweepCsv();
+  SIM_POOL.stop();
+  for (const [k, v] of yardDays) if (v && v.running) yardDays.delete(k);   // stopped with the rest
+  renderHeat(true);
+  renderPlayDay(() => startHeatFill());
+  if (ready) showFight(); else showNotRun();
+}
+// ---------- the deep dive (moved from Compare parties, 5 Dec 2026, C10; the playing is builds/sweep_runner.js) ----------
+let deepRun = false, deepTicket = 0, lastDeep = null;
+const RUNNER = DPR_SWEEP_RUNNER;
+const deepName = () => { const saved = DPR_PARTIES.list().find(x => x.seats.join() === state.seats.join()); return saved ? saved.name : state.seats.join() === SIM.SEATS.slice(0, 5).map(s => s.options[0]).join() ? "Real party" : state.seats.map(id => build(id).name).join(", "); };
+function showDeepOut(md, note) {
+  $("deepOut").hidden = false; $("deepName").textContent = lastDeep.sweep.name;
+  $("deepSize").textContent = `${Math.round(md.length / 1000)} thousand characters${note}`;
+}
+function endDeep(msg) {
+  deepTicket++; deepRun = false; DPR_DOCK.set(null);
+  $("deep").disabled = false; $("runFights").disabled = false;
+  if (msg !== undefined) $("deepMsg").textContent = msg;
+  refresh();
+}
+async function runDeep() {
+  const seats = state.seats.slice(), [lo, hi] = RUNNER.rangeOf(seats), levels = Array.from({ length: hi - lo + 1 }, (_, k) => lo + k);
+  const scenario = { enemies: "day", favour: Number(state.favour) || 0 }, engine = await SIM_POOL.engineVersion().catch(() => null);
+  const YARD = RUNNER.YARDSTICK(), needYard = seats.join() !== YARD.join() && !RUNNER.yardstickFor(scenario, engine);
+  const name = deepName();
+  if (!confirm(`Deep dive of ${name}: every level from ${lo} to ${hi} (${levels.length} levels), about ${Math.ceil(levels.length * 1.5)} minutes${needYard ? `, after a sweep of the yardstick party to set it against (about ${levels.length} minutes more, once)` : ""}. Go ahead?`)) return;
+  const ticket = ++deepTicket, alive = () => ticket === deepTicket;
+  deepRun = true; ready = false; $("deep").disabled = true; $("runFights").disabled = true; $("deepMsg").textContent = ""; $("deepOut").hidden = true;
+  if (cancelSweepCsv) cancelSweepCsv();
+  SIM_POOL.stop(); refresh();
+  try {
+    if (!(await SIM_POOL.prepare())) return endDeep("Background workers can't start in this browser, so a deep dive can't run here.");
+    const [ya, yb] = RUNNER.rangeOf(YARD), jobs = [];
+    if (needYard) jobs.push({ name: "Yardstick", partyName: "Yardstick", seats: YARD.slice(), support: {}, spells: {}, levels: levels.filter(L => L >= ya && L <= yb), scenario });
+    jobs.push({ name, partyName: name, seats, support: state.support, spells: state.spells, levels, scenario, deep: true });
+    for (const [k, job] of jobs.entries()) {
+      const r = await RUNNER.play(job, { alive, onLevel: (f, t, m) => DPR_DOCK.set({ title: `${job.deep ? "Deep dive" : "Yardstick first"}: ${job.name}`, value: f, max: t,
+        text: `${f} of ${t} levels played · ${m.toFixed(1)} min`, waiting: jobs.slice(k + 1).map(j => `deep dive of ${j.name}`), onStop: () => { SIM_POOL.stop(); endDeep("Stopped: the deep dive wasn't finished."); } }) });
+      if (!r || !alive()) return;
+      const kept = DPR_SWEEPS.save(r.out);
+      if (kept.errors.length) return endDeep(kept.errors.join(" "));
+      if (job.deep) {
+        lastDeep = RUNNER.deepReport(kept.sweep, r.deep, engine);
+        showDeepOut(DPR_DEEP_DIVE.markdown(lastDeep), `${lastDeep.yardstick ? "" : lastDeep.isYard ? "" : "; no yardstick sweep to set it against"}. Kept until this page is closed or another deep dive finishes; the sweep itself is kept for Compare parties.`);
+      }
+    }
+    endDeep(`Finished in ${((performance.now() - t0deep) / 60000).toFixed(1)} min.`);
+  } catch (e) { if (alive()) endDeep(`The deep dive failed (${(e && e.message) || e}).`); }
+}
+let t0deep = 0;
+$("deep").addEventListener("click", () => { t0deep = performance.now(); runDeep(); });
+const saveText = (name, text, type) => { const url = URL.createObjectURL(new Blob([text], { type })), a = document.createElement("a"); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+const deepFile = () => `deep-dive-${lastDeep.sweep.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${String(lastDeep.sweep.when).slice(0, 10)}-${lastDeep.sweep.engine.id}`;
+$("deepMd").addEventListener("click", () => { if (lastDeep) saveText(`${deepFile()}.md`, DPR_DEEP_DIVE.markdown(lastDeep), "text/markdown"); });
+$("deepJson").addEventListener("click", () => { if (lastDeep) saveText(`${deepFile()}.json`, DPR_DEEP_DIVE.json(lastDeep), "application/json"); });
+// A report again from a saved data file (19 Nov 2026). Parts a file's run didn't keep (the damage options) are worked out
+// now, which is only right on the engine the run was made on, so it's refused on another results version.
+$("deepFromFile").addEventListener("click", () => $("deepFile").click());
+$("deepFile").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const parsed = DPR_DEEP_DIVE.parseFile(await file.text());
+  e.target.value = "";
+  if (parsed.errors.length) { $("deepMsg").textContent = parsed.errors.join(" "); return; }
+  const d = parsed.deep, missing = Object.values(d.detail).some(x => !x.options), engine = await SIM_POOL.engineVersion().catch(() => null);
+  if (missing && !RUNNER.engineSame(d.sweep, engine)) { $("deepMsg").textContent = `This run was made on engine ${d.sweep.engine.id}, which doesn't give the same numbers as this copy's (${engine ? engine.id : "unknown"}): its damage options can't be worked out here. Run the deep dive again.`; return; }
+  if (missing) { const gone = d.sweep.party.seats.filter(id => !build(id)); if (gone.length) { $("deepMsg").textContent = `Its characters aren't all in this browser (${gone.join(", ")}): restore them from the sweep on Compare parties first.`; return; } }
+  lastDeep = DPR_DEEP_DIVE.addOptions(Object.assign({ othersCaught: DPR_ASSUMPTIONS.encounter.otherCreatures }, d, { day: Object.assign({ fights: Object.values(d.sweep.levels)[0].fights.length }, d.day) }));
+  showDeepOut(DPR_DEEP_DIVE.markdown(lastDeep), `, from the file${missing ? "; damage options worked out now, on the same engine" : ""}.`);
+  $("deepMsg").textContent = "";
+});
+
+// The progress panel (P3, 5 Dec 2026): the heatmap's fights and the day as they're played; Stop drops them.
+DPR_DOCK.watchPool("Playing the fights", () => { SIM_POOL.stop(); $("runNote").textContent = "Stopped: some fights weren't played. Press Run fights to play them again."; });
+$("runFights").addEventListener("click", () => {
+  const button = $("runFights");
+  ready = hasRun = true; button.disabled = true; $("runNote").textContent = "Running…";
+  // A moment for the note to show before the first fight holds up the page.
+  setTimeout(() => { button.disabled = false; refresh(); }, 30);
+});
+// The sensitivity chart re-prices ~20 what-ifs: drawn after the rest of the page is shown.
+function drawTornado() {
+  const ticket = ++tornadoTicket, res = lastRes;
+  tornadoFor = res;
+  $("chTornado").innerHTML = `<p class="muted">Working out the what-ifs…</p>`;
+  setTimeout(() => {
+    if (ticket !== tornadoTicket) return;
+    renderTornado(res, ticket).catch(e => { console.error(e); if (ticket === tornadoTicket) $("chTornado").innerHTML = `<p class="flag">⚠ The what-ifs couldn't be worked out (${esc(e.message)}).</p>`; });
+  }, 30);
+}
+renderAssumptions(); renderRoles();
+update();
+showTab(state.tab);
+</script>
+</body>
+</html>

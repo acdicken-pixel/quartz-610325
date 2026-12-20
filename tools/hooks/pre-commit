@@ -1,0 +1,8 @@
+#!/bin/sh
+# Before each commit: the quick tests (about 65 s), when code is being committed (Adam, 15 Nov 2026).
+# Set up once per copy of the repository with:  git config core.hooksPath tools/hooks
+# To commit without it (notes only, or when you know why it fails):  git commit --no-verify
+if git diff --cached --name-only | grep -qE '\.(js|html|py)$'; then
+  echo "Running the quick tests before the commit..."
+  python tools/run_tests.py --quick || { echo "The quick tests failed: nothing was committed."; exit 1; }
+fi

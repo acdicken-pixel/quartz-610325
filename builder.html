@@ -1,0 +1,1284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Character Builder</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #807e78;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10); --accent: #2a78d6; --wash: rgba(42,120,214,0.08); --warn: #a35a00; --bad: #b3261e;
+  --c-off: #c4512f; --c-team: #0f8577; --c-def: #3d55c8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5; --wash: rgba(57,135,229,0.14); --warn: #e9a94a; --bad: #f2867d; --c-off: #f08c69; --c-team: #45c2b1; --c-def: #93a6ff;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5; --wash: rgba(57,135,229,0.14); --warn: #e9a94a; --bad: #f2867d; --c-off: #f08c69; --c-team: #45c2b1; --c-def: #93a6ff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 17px; margin: 0 0 8px; }
+a { color: var(--accent); }
+.lede { color: var(--ink-2); margin: 0 0 16px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: start; }
+.side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+section { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; min-width: 0; }
+.fields { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; }
+label.f { display: grid; gap: 2px; font-size: 13px; color: var(--ink-2); }
+label.c { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; cursor: pointer; }
+select, input[type=text], input[type=number], input[type=search] { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--ring); border-radius: 6px; padding: 4px 6px; max-width: 100%; }
+input[type=number] { width: 62px; }
+button.b { font: inherit; font-size: 14px; border: 1px solid var(--ring); background: transparent; color: var(--accent); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+button.b.main { background: var(--accent); color: #fff; border-color: var(--accent); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.row { display: grid; grid-template-columns: 34px 150px minmax(0, 1fr); gap: 8px; padding: 6px 0; border-top: 1px solid var(--grid); align-items: start; }
+.row:first-of-type { border-top: 0; }
+.row .n { font-variant-numeric: tabular-nums; font-weight: 600; padding-top: 4px; }
+.row .gains { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 13px; min-width: 0; }
+.gains .tag { color: var(--muted); }
+.spell { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto auto; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--grid); font-size: 14px; }
+.results { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; max-height: 320px; overflow-y: auto; }
+.results button { font: inherit; font-size: 13px; border: 1px solid var(--ring); border-radius: 6px; background: transparent; color: var(--ink); padding: 2px 8px; cursor: pointer; }
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px 12px; }
+.muted { color: var(--muted); font-size: 13px; }
+.stat { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-variant-numeric: tabular-nums; padding: 1px 0; }
+.stat b { font-weight: 600; }
+.find { font-size: 13px; margin: 6px 0 0; padding-left: 16px; }
+.find .error { color: var(--bad); } .find .warn { color: var(--warn); } .find .books { color: var(--accent); }
+#msg { color: var(--ink-2); font-size: 14px; min-height: 1.4em; margin: 8px 0 0; }
+details > summary { cursor: pointer; font-weight: 600; }
+/* Skills, exploration and social (the skills package, Adam 5 Dec 2026). */
+.skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 4px 18px; }
+.skills h3 { grid-column: 1 / -1; font-size: 14px; margin: 8px 0 0; }
+.sk { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 34px; gap: 8px; align-items: center; font-size: 14px; border-top: 1px solid var(--grid); padding: 2px 0; }
+.sk b { font-variant-numeric: tabular-nums; text-align: right; }
+.bar3 { display: grid; grid-template-columns: 92px minmax(0, 1fr) 30px; gap: 8px; align-items: center; font-size: 13px; margin: 3px 0; }
+.bar3 .t { position: relative; height: 8px; background: var(--grid); border-radius: 4px; }
+.bar3 .t i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--c-team); }
+.bar3 .t s { position: absolute; left: 50%; top: -3px; bottom: -3px; border-left: 1px dashed var(--muted); }
+.bar3 b { font-variant-numeric: tabular-nums; text-align: right; }
+.roles { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 2px; }
+.roles span { font-size: 12px; border: 1px solid var(--ring); border-radius: 10px; padding: 1px 8px; color: var(--ink-2); }
+.roles span.main { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.roles span.want { border-style: dashed; }
+/* Shaded by band, as the Party page's role grid (Adam, 5 Dec 2026): 61-75, 76-90, over 90. */
+.roles span.r2 { background: color-mix(in oklab, var(--accent) 28%, transparent); color: var(--ink); }
+.roles span.r3 { background: color-mix(in oklab, var(--accent) 50%, transparent); color: var(--ink); }
+.roles span.r4 { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* The combat chart (Adam, 26 Nov 2026): eight axes and the DPR track. */
+.profile { position: relative; margin: 12px 0 4px; }
+.profile.busy svg, .panel.busy { opacity: 0.45; transition: opacity 0.2s; }
+.profile svg { display: block; width: 100%; height: auto; overflow: visible; }
+.profile .ring { fill: none; stroke: var(--grid); stroke-width: 1; }
+.profile .ring.avg { stroke: var(--axis); stroke-dasharray: 3 3; }
+.profile .axisline { stroke: var(--grid); stroke-width: 1; }
+.profile .lbl { font-size: 13px; fill: var(--ink-2); }
+.profile .lbl b, .profile .lbl .v { font-weight: 600; fill: var(--ink); }
+.profile .tiny { font-size: 10px; fill: var(--muted); }
+.profile .track .tiny { font-size: 11px; }
+.profile .off { color: var(--c-off); } .profile .team { color: var(--c-team); } .profile .def { color: var(--c-def); }
+.profile .axis { cursor: pointer; outline: none; }
+.profile .axis:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
+.profile .axis.on .spoke { stroke-width: 4.5; }
+.profile .track .bar { stroke: var(--axis); stroke-width: 3; stroke-linecap: round; }
+.profile .track .base { stroke: var(--muted); stroke-width: 1.5; }
+.profile .legend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.profile .legend b { color: var(--ink); font-weight: 600; }
+.profile .note { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+.tip { position: absolute; z-index: 5; left: 0; right: 0; pointer-events: none; background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; padding: 6px 8px; font-size: 12px; line-height: 1.4; box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+.tip .h { font-weight: 600; color: var(--ink); }
+.tip .badge { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 0 6px; margin-left: 6px; border: 1px solid currentColor; }
+.savedTb td { padding: 4px 8px 4px 0; font-size: 13px; vertical-align: middle; } .savedTb .acts { white-space: nowrap; }
+.tip .m { color: var(--ink-2); } .tip .d { color: var(--muted); }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } .side { position: static; max-height: none; } .row { grid-template-columns: 30px minmax(0, 1fr); } .row .gains { grid-column: 2; } .spell { grid-template-columns: minmax(0, 1fr) auto; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Character Builder</h1>
+  <p class="lede">Make the choices level by level, then save the character to use it on the <a href="party.html">party page</a> and the <a href="index.html">DPR page</a>.</p>
+  <div class="layout">
+    <div id="form">
+      <section>
+        <div class="fields">
+          <label class="f">Start from <select id="loadFrom"></select></label>
+          <button type="button" class="b" id="load">Open</button>
+          <button type="button" class="b" id="new">New character</button>
+          <button type="button" class="b main" id="save">Save</button>
+          <button type="button" class="b" id="saveNew">Save as a new character</button>
+          <button type="button" class="b" id="export">Export file</button>
+          <button type="button" class="b" id="import">Import file</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
+        <p id="msg" role="status"></p>
+        <!-- Saved characters live here (Adam, 5 Dec 2026, P1: moved from the party page). -->
+        <details id="savedBox" style="margin-top:8px"><summary style="font-weight:400;font-size:14px">Saved characters <span id="savedCount" class="muted"></span></summary>
+          <div class="scroll"><table id="tbSaved" class="savedTb"></table></div></details>
+      </section>
+      <section><h2>Character</h2><div id="basics"></div></section>
+      <section><h2>Levels</h2><div id="levels"></div></section>
+      <section><h2>Spells</h2><div id="spells"></div></section>
+      <section><h2>Skills</h2><div id="skills"></div></section>
+      <section><h2>Item progression</h2><div id="itemTable"></div></section>
+      <section><details id="itemsBox"><summary>Custom content</summary><p class="muted" style="margin:10px 0 6px">New custom content needs adding to the library. Anything not here comes to Claude.</p><div id="items" class="items"></div></details></section>
+      <section><details id="advBox"><summary>Advanced</summary><div id="advanced" style="margin-top:10px"></div></details></section>
+    </div>
+    <aside class="side">
+      <section id="preview"></section>
+    </aside>
+  </div>
+</main>
+
+<script src="data/assumptions.js"></script>
+<script src="data/spells_generated.js"></script>
+<script src="day.js"></script>
+<!-- scripts:plan -->
+<script src="plan/core.js"></script>
+<script src="plan/dice.js"></script>
+<script src="plan/spells.js"></script>
+<script src="plan/build.js"></script>
+<script src="plan/turn.js"></script>
+<script src="plan/day.js"></script>
+<script src="plan/index.js"></script>
+<!-- /scripts:plan -->
+<script src="builds/reference.js"></script>
+<script src="builds/party.js"></script>
+<script src="data/spell_rows.js"></script>
+<script src="data/subclasses.js"></script>
+<script src="builds/classes.js"></script>
+<script src="builds/subclasses.js"></script>
+<script src="data/feats.js"></script>
+<script src="data/backgrounds.js"></script>
+<script src="builds/feats.js"></script>
+<script src="builds/choices.js"></script>
+<script src="builds/sheets.js"></script>
+<script src="builds/imported_nat1gaming.js"></script>
+<script src="builds/imported_treantmonk.js"></script>
+<script src="builds/imported_d4deepdive.js"></script>
+<script src="builds/custom_library.js"></script>
+<script src="builds/party_sheets.js"></script>
+<script src="builds/saved_sheets.js"></script>
+<script src="sim/assumptions.js"></script>
+<script src="sim/spells.js"></script>
+<script src="sim/engine_log.js"></script>
+<script src="data/profile_baseline.js"></script>
+<script src="builds/combat_profile.js"></script>
+<script src="data/role_lines.js"></script>
+<script src="data/skills.js"></script>
+<script src="builds/skills.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const C = DPR_CLASSES, A = window.DPR_ASSUMPTIONS, ABILS = ["str", "dex", "con", "int", "wis", "cha"];
+// The adventuring day (DPR_DAY), as on the DPR and party pages.
+const ctx = Object.assign({ assumptions: A, pool: "monsterBooks", mr: true, others: A.encounter.otherCreatures, countOthers: false }, DPR_DAY.ctx());
+const DRAFT = "dpr.builderDraft";
+const clone = x => JSON.parse(JSON.stringify(x));
+const opt = (value, text, on) => `<option value="${esc(value)}"${on ? " selected" : ""}>${esc(text)}</option>`;
+const select = (attrs, options, value, blank) => `<select ${attrs}>${blank !== undefined ? opt("", blank, !value) : ""}${options.map(o => opt(o[0], o[1], String(o[0]) === String(value))).join("")}</select>`;
+// A select whose options are [value, text, group]: with two or more groups, each under its heading (in the order given by rank).
+const groupedSelect = (attrs, options, value, blank, rank = () => 0) => {
+  const groups = [...new Set(options.map(o => o[2]))];
+  if (groups.length < 2) return select(attrs, options, value, blank);
+  groups.sort((a, b) => rank(a) - rank(b));
+  return `<select ${attrs}>${blank !== undefined ? opt("", blank, !value) : ""}${groups.map(g => `<optgroup label="${esc(g)}">${options.filter(o => o[2] === g).map(o => opt(o[0], o[1], String(o[0]) === String(value))).join("")}</optgroup>`).join("")}</select>`;
+};
+// Which of a class row's lists a spell comes from (Adam, 24 Nov 2026: headings when there's more than one), and the headings' order:
+// the class's own lists first, then its subclass's spells, then any list (Magical Secrets).
+function spellGroup(row, id) {
+  const g = window.DPR_SPELLS[id] || {}, lists = g.level === 0 ? row.cantripLists : row.lists;
+  const hit = lists.find(c => (g.classes || []).includes(c));
+  if (hit) return `${(C.CLASSES[hit] || { name: hit }).name} list`;
+  if (row.extra.has(id)) { const d = window.DPR_SUBCLASSES[`${row.cls}:${subOf(row.cls)}`]; return `${d ? d.name : "Subclass"} spells`; }
+  return "Any list (Magical Secrets)";
+}
+const groupRank = rows => label => {
+  const names = rows.flatMap(r => r.cantripLists.concat(r.lists)).map(c => `${(C.CLASSES[c] || { name: c }).name} list`);
+  const i = names.indexOf(label);
+  return i >= 0 ? i : /Magical Secrets/.test(label) ? 1000 : 500;
+};
+const BGS = window.DPR_BACKGROUNDS || {};
+const FEATS = Object.entries(window.DPR_FEATS).map(([id, f]) => [id, f.name, f.category]).sort((a, b) => a[1].localeCompare(b[1]));
+const HERO_SUB = { "Death Knight": "deathKnight", "Demon Hunter": "demonHunter" };   // a hero class's own subclasses (Import P 3f-2)
+const SUBS = cls => Object.entries(window.DPR_SUBCLASSES).filter(([key, d]) => key.startsWith(`${cls}:`) && (!HERO_SUB[d.className] || C.variantOf(S, cls) === HERO_SUB[d.className])).map(([key, d]) => [key.split(":")[1], d.name]).sort((a, b) => a[1].localeCompare(b[1]));
+const CLASS_OPTS = C.CLASS_IDS.map(c => [c, C.CLASSES[c].name]);
+// The class picker: World of Warcraft's hero classes as "base@variant" with the book on (Import P 3f, A2), or when the sheet has one.
+const classOpts = cur => CLASS_OPTS.concat(Object.entries(C.VARIANTS).filter(([v]) => C.bookOn(S, "WoW") || cur === `${C.VARIANTS[v].base}@${v}`).map(([v, x]) => [`${x.base}@${v}`, `${x.name} (World of Warcraft)`]));
+const classValue = cls => { const v = C.variantOf(S, cls); return v ? `${cls}@${v}` : cls; };
+// Options from books that are off are hidden; a value already chosen stays, marked (Adam, 24 Nov 2026). src: id → book code.
+const booked = (opts, current, src) => opts.filter(o => C.bookOn(S, src(o[0])) || [].concat(current || []).map(String).includes(String(o[0])))
+  .map(o => (C.bookOn(S, src(o[0])) ? o : [o[0], `${o[1]} (book off)`].concat(o.slice(2))));
+const featSrc = id => C.sourceOf("feat", id), spellSrc = id => C.sourceOf("spell", id);
+let booksOpen = false;
+const AB_OPTS = ABILS.map(a => [a, a.toUpperCase()]);
+
+function blank() {
+  return { name: "New character", classes: Object.fromEntries(Array.from({ length: 20 }, (_, i) => [i + 1, "fighter"])), abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 }, useFeats: true, originFeat: [], weapon: "longsword", armor: "none", spells: [], items: [], asi: {} };
+}
+let S = (() => { try { const d = JSON.parse(localStorage.getItem(DRAFT)); return d && d.classes ? d : blank(); } catch (e) { return blank(); } })();
+const say = text => { $("msg").textContent = text; };
+const lastLevel = () => Math.max(...Object.keys(S.classes).map(Number));
+// Weapon Mastery picks (package R, 7 Dec 2026): the kinds mastered, up to the classes' counts added (+ 1 for Weapon Master); none picked:
+// the sheet's main and off-hand weapons (the default, as before).
+function masteryPicker() {
+  const mc = C.masteryCount(S, lastLevel());
+  if (!mc.total) return "";
+  const def = [S.weapon || "unarmed", S.offhand].filter(Boolean), picks = S.weaponMasteries || def;
+  const list = Object.entries(C.WEAPONS).filter(([id, w]) => w.mastery && id !== "unarmed").sort((a, b) => a[1].name.localeCompare(b[1].name));
+  return `<details style="margin-top:8px"${S.weaponMasteries ? " open" : ""}><summary>Weapon masteries: ${picks.length} of ${mc.total} (${esc(mc.why)})${S.weaponMasteries ? "" : ", the default: its weapons"}</summary>
+    <div class="fields" style="margin-top:6px">${list.map(([id, w]) => `<label class="c"><input type="checkbox" data-mastery="${id}"${picks.includes(id) ? " checked" : ""}> ${esc(w.name)} <span class="muted">${esc(w.mastery)}</span></label>`).join("")}</div>
+    ${S.weaponMasteries ? '<button type="button" class="b" id="masteryDefault" style="margin-top:6px">Back to the default (its weapons)</button>' : ""}</details>`;
+}
+const clsAt = L => String(S.classes[L] || "").split(":")[0];
+const classLevel = L => { let n = 0; for (let l = 1; l <= L; l++) if (clsAt(l) === clsAt(L)) n++; return n; };
+const subOf = cls => { for (const v of Object.values(S.classes)) { const [c, sub] = String(v).split(":"); if (c === cls && sub) return sub; } return ""; };
+
+// ---------- drawing ----------
+function renderBasics() {
+  const sp = S.species || {}, names = Object.keys(C.SPECIES()).filter(n => C.bookOn(S, C.sourceOf("species", n)) || n === sp.name), other = !!sp.custom;   // by book (Import P 3f-4)
+  // Every choice the species has (package Q, 7 Dec 2026: a Simic Hybrid's two enhancements, a metallic Dragonborn's ancestry and second breath).
+  const choices = C.SPECIES()[sp.name] && C.SPECIES()[sp.name].choices ? Object.entries(C.SPECIES()[sp.name].choices) : [];
+  const origins = FEATS.filter(f => f[2] === "O"), human = sp.name === "Human", org = [].concat(S.originFeat || []);
+  // Background (Adam, 24 Nov 2026): with point buy, the standard array or rolled scores; its +2/+1 or +1/+1/+1 among its three abilities,
+  // and its Origin feat (a free choice with "GM or sheet", or for a background that gives any Origin feat).
+  const useBg = S.abilityMethod !== "gm", bg = useBg && S.background ? BGS[S.background.id] : null, plus = (useBg && S.background && S.background.plus) || {};
+  const bgFeat = bg && bg.feat ? `${bg.featName}${bg.featNote ? ` (${bg.featNote})` : ""}${window.DPR_FEATS[bg.feat] ? "" : ", not in the feat library: no effect counted"}` : "";
+  // The chosen pattern is kept on the background: "+2 / +1" with nothing picked yet has no increases to read it from.
+  const pattern = (useBg && S.background && S.background.pattern) || (Object.values(plus).includes(2) ? "21" : Object.keys(plus).length === 3 ? "111" : "");
+  const two = Object.keys(plus).find(a => plus[a] === 2) || "", one = Object.keys(plus).find(a => plus[a] === 1 && pattern === "21") || "";
+  const bgRow = !useBg ? "" : `<div class="fields" style="margin-top:10px">
+    <label class="f">Background ${select('id="background"', booked(Object.entries(BGS).sort((x, y) => x[1].name.localeCompare(y[1].name)).map(([id, b]) => [id, b.name + (b.source === "XPHB" ? "" : ` (${b.source})`)]), (S.background || {}).id, id => C.sourceOf("background", id)), (S.background || {}).id || "", "None")}</label>
+    ${bg ? `<label class="f">Ability scores ${select('id="bgPattern"', [["21", "+2 / +1"], ["111", "+1 / +1 / +1"]], pattern, "Choose")}</label>` : ""}
+    ${bg && pattern === "21" ? `<label class="f">+2 ${select('id="bgTwo"', bg.abilities.map(a => [a, a.toUpperCase()]), two, "Choose")}</label>
+      <label class="f">+1 ${select('id="bgOne"', bg.abilities.filter(a => a !== two).map(a => [a, a.toUpperCase()]), one, "Choose")}</label>` : ""}
+    ${bg && pattern === "111" && bg.older ? [0, 1, 2].map(i => { const mine = Object.keys(plus)[i] || "", others = Object.keys(plus).filter((a, j) => j !== i);
+      return `<label class="f">+1 ${select(`id="bgAny${i}"`, ABILS.filter(a => !others.includes(a)).map(a => [a, a.toUpperCase()]), mine, "Choose")}</label>`; }).join("") : ""}
+    ${bg ? `<span class="muted" style="align-self:end;padding-bottom:6px">${bg.older ? "An older background: any abilities" : esc(bg.abilities.map(a => a.toUpperCase()).join(", "))}; Origin feat: ${esc(bgFeat || "any")}</span>` : ""}
+  </div>`;
+  const imp = S.importedFrom, src = imp && (window.DPR_BUILD_SOURCES || {})[imp.source];
+  $("basics").innerHTML = (imp ? `<p class="muted" style="margin:0 0 8px">Imported from ${esc(src ? src.name : imp.source)}: ${/^https?:\/\//i.test(imp.url || "") ? `<a href="${esc(imp.url)}" target="_blank" rel="noopener">${esc(imp.guide)}</a>` : esc(imp.guide)}${imp.updated ? `, updated ${esc(imp.updated)}` : ""}; read ${esc(imp.read)}. Changes you save keep this note.</p>` : "") + `<div class="fields">
+    <label class="f">Name <input type="text" id="name" value="${esc(S.name)}"></label>
+    <label class="f">Up to level ${select('id="topLevel"', Array.from({ length: 20 }, (_, i) => [i + 1, i + 1]), lastLevel())}</label>
+    <label class="f">Species ${select('id="species"', names.map(n => [n, n]).concat([["__other", "Other (from a sheet)"]]), other ? "__other" : sp.name || "", "None")}</label>
+    ${other ? `<label class="f">Species name <input type="text" id="speciesName" value="${esc(sp.name || "")}"></label>` : ""}
+    ${choices.map((choice, i) => `<label class="f">${esc(choice[0])} ${select(`id="speciesChoice${i}" data-field="${choice[0]}"`, choice[1].map(v => [v, v]), sp[choice[0]] || "", "Default")}</label>`).join("")}
+    ${bgFeat ? `<label class="f">Origin feat <span class="muted" style="padding:6px 0;display:inline-block">${esc(bgFeat)} (from the background)</span></label>`
+      : `<label class="f">Origin feat ${select('id="origin0"', booked(origins, org[0], featSrc), org[0] || "", "None")}</label>`}
+    ${human ? `<label class="f"${org[0] ? "" : ' title="Choose the first Origin feat first"'}>Second Origin feat ${select(`id="origin1"${org[0] ? "" : " disabled"}`, booked(origins, org[1], featSrc), org[1] || "", "None")}</label>` : ""}
+  </div>
+  <div class="fields" style="margin-top:10px">
+    ${ABILS.map(a => `<label class="f">${a.toUpperCase()}${plus[a] ? ` <span class="muted">+${plus[a]} = ${(S.abilities || {})[a]}</span>` : ""} <input type="number" id="ab-${a}" min="1" max="30" value="${((S.abilities || {})[a] ?? 10) - (plus[a] || 0)}"></label>`).join("")}
+    <label class="f">Scores from ${select('id="abilityMethod"', [["pointBuy", "Point buy"], ["standardArray", "Standard array"], ["rolled", "Rolled"], ["gm", "GM or sheet"]], S.abilityMethod || "pointBuy")}</label>
+  </div>
+  ${bgRow}
+  <details id="booksBox" style="margin-top:10px"${booksOpen ? " open" : ""}><summary style="font-weight:400;font-size:14px">Books: ${C.BOOKS.filter(b => C.bookOn(S, b.code)).length} of ${C.BOOKS.length} on</summary>
+    <div class="items" style="margin-top:6px">${C.BOOKS.map(b => `<label class="c"><input type="checkbox" data-book="${b.code}"${C.bookOn(S, b.code) ? " checked" : ""}${b.locked ? " disabled" : ""}> ${esc(b.name)}</label>`).join("")}</div>
+    <p class="muted" style="margin:6px 0 0">A book that's off hides its species, backgrounds, feats, subclasses and spells. Custom content isn't affected.</p>
+  </details>
+  <div class="fields" style="margin-top:10px">
+    <label class="f">Weapon ${select('id="weapon"', Object.entries(C.WEAPONS).map(([id, w]) => [id, w.name]), S.weapon || "unarmed")}</label>
+    <label class="f">Off-hand ${select('id="offhand"', Object.entries(C.WEAPONS).filter(([, w]) => w.props.includes("light")).map(([id, w]) => [id, w.name]), S.offhand || "", "None")}</label>
+    <label class="f">Armour ${select('id="armor"', Object.entries(C.ARMOR).map(([id, a]) => [id, a.name]), S.armor || "none")}</label>
+    <label class="c"><input type="checkbox" id="shield"${S.shield ? " checked" : ""}> Shield</label>
+    <label class="f">Position ${select('id="position"', [["front", "Front line"], ["back", "Back line"], ["backMelee", "Back line, fights in melee"]], (S.defence || {}).melee ? "backMelee" : S.position || "", "Automatic")}</label>
+  </div>
+  ${masteryPicker()}
+  <div id="gearRows">${(S.gear || []).map((r, i) => `<div class="fields" style="margin-top:6px"><label class="f">From level <input type="number" min="2" max="20" data-gear="${i}" data-part="from" value="${r.from || 2}" style="width:4em"></label>
+    ${select(`data-gear="${i}" data-part="weapon"`, Object.entries(C.WEAPONS).map(([id, w]) => [id, w.name]), r.weapon || "", "Same weapon")}
+    ${select(`data-gear="${i}" data-part="offhand"`, [["none", "No off-hand"]].concat(Object.entries(C.WEAPONS).filter(([, w]) => w.props.includes("light")).map(([id, w]) => [id, w.name])), r.offhand === null ? "none" : r.offhand || "", "Same off-hand")}
+    ${select(`data-gear="${i}" data-part="armor"`, Object.entries(C.ARMOR).map(([id, a]) => [id, a.name]), r.armor || "", "Same armour")}
+    ${select(`data-gear="${i}" data-part="shield"`, [["yes", "Shield"], ["no", "No shield"]], r.shield === undefined ? "" : r.shield ? "yes" : "no", "Same shield")}
+    <button type="button" class="b" data-gear-remove="${i}">Remove</button>${Object.keys(r).some(k => k !== "from") ? "" : '<span class="muted">No change chosen yet: this row does nothing.</span>'}</div>`).join("")}</div>
+  <button type="button" class="b" id="gearAdd" style="margin-top:6px">Change gear from a later level</button>
+  <p class="muted" style="margin:4px 0 0">A change counts from its level on (a Glaive once Polearm Master comes, Half Plate once Moderately Armored does); the build check checks each stretch.</p>`;
+}
+function asiControls(L) {
+  const a = (S.asi || {})[L], obj = typeof a === "string" ? { feat: a } : a || {};
+  const abs = Object.keys(obj).filter(x => ABILS.includes(x)), kind = !a ? "" : obj.feat !== undefined ? "feat" : abs.length === 2 ? "split" : "two";
+  // Any feat the character qualifies for, Origin feats included (2024 PHB: the ASI feat "or another feat of your choice"; Tough at 19, Lucky at 12).
+  const pick = FEATS;
+  let html = `<span class="tag">ASI</span>` + select(`data-asi="${L}" data-part="kind"`, [["two", "+2 to one"], ["split", "+1 to two"], ["feat", "Feat"]], kind, "Choose");
+  if (kind === "two") html += select(`data-asi="${L}" data-part="a"`, AB_OPTS, abs[0] || "");
+  if (kind === "split") html += select(`data-asi="${L}" data-part="a"`, AB_OPTS, abs[0] || "") + select(`data-asi="${L}" data-part="b"`, AB_OPTS, abs[1] || "");
+  if (kind === "feat") {
+    // The +1 box offers only the abilities the feat raises (Adam, 24 Nov 2026); a feat that raises none says so.
+    const can = featAbilities(obj.feat);
+    html += select(`data-asi="${L}" data-part="feat"`, booked(pick, obj.feat, featSrc), obj.feat || "", "Choose a feat");
+    if (!obj.feat) { /* the feat first */ }
+    else if (can.length) html += select(`data-asi="${L}" data-part="a"`, AB_OPTS.filter(o => can.includes(o[0]) || o[0] === abs[0]), abs[0] || "", "No +1");
+    else html += `<span class="muted">No ability increase${abs[0] ? ` <span style="color:var(--warn)">(the sheet has +1 ${abs[0].toUpperCase()})</span>` : ""}</span>`;
+  }
+  return html;
+}
+// The abilities a feat can raise (the library's list; a feat missing from it may raise any).
+const featAbilities = id => { const f = window.DPR_FEATS[id]; return f ? [...new Set(f.ability || [])] : ABILS; };
+// Feats that teach spells of the player's choice (builds/choices.js DPR_FEAT_SPELLS): a picker for each, on the feat's level row.
+function featSpellControls(L) {
+  const k = C.levelState(S, L), prev = L > 1 ? new Set(C.levelState(S, L - 1).feats.map(f => f.id)) : new Set();
+  const list = refs();
+  let html = "";
+  for (const f of k.feats) {
+    const spec = (window.DPR_FEAT_SPELLS || {})[f.id];
+    // Each copy of the feat taken at this level (Magic Initiate twice: the second copy's picks on its own row).
+    const now = Math.max(1, featCopies(f.id, L)), was = prev.has(f.id) ? Math.max(1, featCopies(f.id, L - 1)) : 0;
+    if (!spec || now <= was) continue;
+    for (let copy = was; copy < now; copy++) {
+    const listDefault = [].concat((DPR_CHOICES.find(r => r.field === spec.listField) || {}).default || [])[0];
+    const lists = spec.listField ? [(Array.isArray(S[spec.listField]) ? S[spec.listField][copy] : copy ? null : S[spec.listField]) || listDefault] : spec.lists;
+    for (const p of spec.picks) {
+      const mine = list.map((r, i) => i).filter(i => list[i].feat === f.id && spellData(list[i].id).level === p.level).slice(copy * p.n, (copy + 1) * p.n);
+      mine.forEach(i => onRows.add(i));
+      html += `<span class="tag">${esc(window.DPR_FEATS[f.id].name)}${now > 1 ? ` (${copy + 1})` : ""}: ${p.level ? `level ${p.level} spell` : "cantrip"}${p.n > 1 ? "s" : ""}</span>`;
+      for (let i0 = 0; i0 < p.n; i0++) {
+        const i = copy * p.n + i0;
+        const cur = mine[i0] !== undefined ? list[mine[i0]].id : "", taken = new Set(list.map(r => r.id).filter(id => id !== cur));
+        const opts = Object.entries(window.DPR_SPELLS).filter(([id, s]) => s.level === p.level && !taken.has(id) && (C.bookOn(S, spellSrc(id)) || id === cur)
+            && (spec.schools ? spec.schools.includes(s.school) : (s.classes || []).some(c => lists.includes(c))))
+          .sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([id, s]) => [id, `${s.name}${isModelled(id) ? "" : ", no effect"}`]);
+        html += select(`data-fspell="${L}" data-feat="${f.id}" data-lvl="${p.level}" data-idx="${i}"`, opts, cur, "Choose");
+      }
+    }
+    }
+    if (spec.fixed) html += `<span class="muted">Also ${esc(spec.fixed.map(id => spellData(id).name || id).join(" and "))}.</span>`;
+  }
+  return html;
+}
+// A feat's fixed spells (Fey Touched's Misty Step, Shadow Touched's Invisibility) go on the sheet when the feat is picked: the builder
+// only said "Also Misty Step" and the spell was never cast (builder review, 4 Dec 2026). Dropping the feat drops them (dropSpells).
+function addFixedFeatSpells(feat, L) {
+  const spec = (window.DPR_FEAT_SPELLS || {})[feat];
+  if (!spec || !spec.fixed) return;
+  const list = refs();
+  for (const id of spec.fixed) if (!list.some(r => r.id === id && r.feat === feat))
+    list.push(Object.assign({ id, source: "feat", feat }, L > 1 ? { minLevel: L } : {}, spellData(id).level ? { arma: true } : {}));
+  S.spells = list;
+}
+function setFeatSpell(L, feat, level, idx, v) {
+  const list = refs(), at = list.map((r, i) => i).filter(i => list[i].feat === feat && spellData(list[i].id).level === level)[idx];
+  // A level 1 spell has its free cast a day, then slots (arma); a cantrip is just known.
+  const entry = Object.assign({ id: v, source: "feat", feat }, L > 1 ? { minLevel: L } : {}, level ? { arma: true } : {});
+  if (at !== undefined) { if (v) list[at] = entry; else list.splice(at, 1); } else if (v) list.push(entry);
+  S.spells = list;
+}
+// How many times a feat is taken by level L: Origin feats, ASI feats and Lessons of the First Ones (a feat taken twice: Magic Initiate).
+function featCopies(id, L) {
+  let n = [].concat(S.originFeat || []).filter(x => x === id).length;
+  for (const [l, a] of Object.entries(S.asi || {})) if (Number(l) <= L && (typeof a === "string" ? a : (a || {}).feat) === id) n++;
+  const w2 = C.reach(S, "warlock", 2);
+  for (const x of [].concat(S.invocationFeats || [])) { const f = typeof x === "string" ? { id: x } : x; if (f.id === id && (f.level || w2) <= L) n++; }
+  return n;
+}
+// A choice's picks at level L. Two rows stack where the table gives one: a Fighting Style for each class with the feature (and the
+// Champion's at 7), and a Magic Initiate list for each copy of the feat (4 Dec 2026, builder review: imported sheets have both).
+function picksFor(row, L) {
+  if (row.field === "fightingStyle") {
+    const k = C.levelState(S, L);
+    let n = [].concat(row.at).filter(a => (k.n[a.class] || 0) >= (a.level || 1) && (!a.sub || k.sub[a.class] === a.sub)).length;
+    if ((k.n.fighter || 0) >= 7 && k.sub.fighter === "champion") n++;
+    return Math.max(row.picks, n);
+  }
+  if (row.field === "initiateList") return Math.max(row.picks, featCopies("magicInitiate", L));
+  return row.picks;
+}
+const ORIGIN_FEATS = () => FEATS.filter(f => f[2] === "O");
+// Warlock damage cantrips, for Agonizing Blast.
+const AGONIZING = () => Object.entries(window.DPR_SPELLS).filter(([, g]) => g.level === 0 && (g.classes || []).includes("warlock") && g.dpr).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([id, g]) => [id, g.name]);
+// The extra pick an invocation brings, beside its box: Lessons of the First Ones' Origin feat, Agonizing Blast's cantrip.
+function invocationExtra(vals, i, L) {
+  const nth = id => vals.slice(0, i).filter(x => x === id).length;
+  if (vals[i] === "lessonsOfTheFirstOnes") {
+    const j = nth("lessonsOfTheFirstOnes"), cur = [].concat(S.invocationFeats || [])[j], curId = cur ? (typeof cur === "string" ? cur : cur.id) : "";
+    return select(`data-lessons="${j}" data-lvl="${L}"`, booked(ORIGIN_FEATS(), curId, featSrc), curId, "Its Origin feat");
+  }
+  if (vals[i] === "agonizingBlast") {
+    const j = nth("agonizingBlast"), cur = [].concat(S.agonizingCantrips || [])[j] || "";
+    return select(`data-agon="${j}"`, AGONIZING(), cur, j ? "Its cantrip" : "Its cantrip (default Eldritch Blast)");
+  }
+  return "";
+}
+function choiceControls(L) {
+  const had = Object.fromEntries((L > 1 ? C.choicesAt(S, L - 1) : []).map(r => [r.field, picksFor(r, L - 1)]));
+  let html = "";
+  for (const row0 of C.choicesAt(S, L)) {
+    const row = Object.assign({}, row0, { picks: picksFor(row0, L) });
+    const before = had[row.field] || 0;
+    if (before >= row.picks) continue;
+    let opts = row.spells ? spellOptions(row) : row.options.map(o => [o.id, o.name + (o.modelled ? "" : " (no effect here)")]);
+    // Fighting Styles: only those the gear can use (Adam, 29 Nov 2026); a style already picked stays, marked.
+    if (row.field === "fightingStyle" || row.field === "initiateStyle") {
+      let fit = {};
+      try { fit = C.stylesFit(S, L); } catch (e) { fit = {}; }
+      const picked = [].concat(S[row.field] || []);
+      opts = opts.filter(o => fit[o[0]] !== false || picked.includes(o[0])).map(o => (fit[o[0]] === false ? [o[0], `${o[1]} (doesn't suit the gear)`] : o));
+    }
+    if (!row.count && row.picks === 1) {
+      const v = Array.isArray(S[row.field]) ? S[row.field][0] : S[row.field];
+      html += `<span class="tag">${esc(row.name)}</span>` + select(`data-choice="${row.field}"`, opts, v || "", row.default ? `Default: ${[].concat(row.default)[0]}` : "Choose");
+    } else {
+      const vals = [].concat(S[row.field] || []);
+      html += `<span class="tag">${esc(row.name)}</span>`;
+      for (let i = before; i < row.picks; i++) html += select(`data-choice="${row.field}" data-idx="${i}"`, opts, vals[i] || "", "Choose") + (row.field === "invocations" ? invocationExtra(vals, i, L) : "");
+    }
+  }
+  return html;
+}
+// Spell Mastery takes a level 1 then a level 2 Wizard spell; Signature Spells, two level 3.
+function spellOptions(row) {
+  const levels = row.field === "spellMastery" ? [1, 2] : [3];
+  return booked(Object.entries(window.DPR_SPELLS).filter(([, g]) => levels.includes(g.level) && (g.classes || []).includes(row.spells)).map(([id, g]) => [id, g.name]).sort((a, b) => a[1].localeCompare(b[1])), S[row.field], spellSrc);
+}
+// ---------- spells on the level rows (point 4, Adam 24 Nov 2026) ----------
+// A row gets new cantrip / spell pickers when its class's counts rise at that class level, limited to that class's lists and the
+// spell levels it reaches then; picks are saved with minLevel. Bard, Ranger, Sorcerer and Warlock rows also get a swap (one spell,
+// and one cantrip where the class has them): the old spell's maxLevel becomes the level before, the new one's minLevel this level.
+// Classes that change prepared spells any day use "Change a spell" in the Spells section instead.
+const KNOWN = ["bard", "ranger", "sorcerer", "warlock"], ANY_DAY = ["cleric", "druid", "wizard", "paladin", "artificer"];
+const ARCANUM = { 11: 6, 13: 7, 15: 8, 17: 9 };
+const classSpell = r => !r.source && !r.seat && !r.arma && !r.custom;
+const activeAt = (r, L) => (r.minLevel || 1) <= L && (!r.maxLevel || r.maxLevel >= L);
+const kindOf = r => (r.arcanum ? "a" : spellData(r.id).level === 0 ? "c" : "s");
+const pendingSwap = {};
+let onRows = new Set();
+function rowGains(L) {
+  const cls = clsAt(L), n = classLevel(L), access = C.spellAccess(S, L), row = access.rows.find(r => r.cls === cls);
+  if (!row) return null;
+  const prev = L > 1 ? C.spellAccess(S, L - 1).rows.find(r => r.cls === cls) : null;
+  return { cls, n, row, access, c: row.cantripLimit - (prev ? prev.cantripLimit : 0), s: row.preparedLimit - (prev ? prev.preparedLimit : 0), a: cls === "warlock" && ARCANUM[n] ? 1 : 0 };
+}
+// The entries a row shows as its own picks (not swaps): indexes into the spell list.
+const rowEntries = (list, L, kind) => list.map((r, i) => i).filter(i => classSpell(list[i]) && !list[i].replaces && list[i].minLevel === L && kindOf(list[i]) === kind);
+// A row's swaps for one class: tagged with it (swapFor), or, untagged (older sheets, "Change a spell"), the first class whose lists take the spell.
+const swapsIn = (list, L, kind, row, access) => list.map((r, i) => i).filter(i => { const r = list[i];
+  return classSpell(r) && r.replaces && r.minLevel === L && kindOf(r) === kind && (r.swapFor ? r.swapFor === row.cls : (C.spellFits(access, r.id)[0] || {}).cls === row.cls); });
+// What a row's class can take at L: on its lists, a cantrip or a spell level it reaches (Mystic Arcanum: that level), not given by its subclass.
+function rowOptions(g, kind, L, current) {
+  const list = refs(), taken = new Set(list.filter(r => r.id !== current && !(r.maxLevel && r.maxLevel < L)).map(r => r.id));
+  // Nor a spell swapped out on this row.
+  for (const r of list) if (r.replaces && r.minLevel === L) taken.add(r.replaces);
+  return Object.entries(window.DPR_SPELLS).filter(([id, s]) => (kind === "c" ? s.level === 0 : kind === "a" ? s.level === ARCANUM[g.n] && (s.classes || []).includes("warlock") : s.level > 0)
+      && !taken.has(id) && !g.access.prepared.has(id) && (kind === "a" || C.spellFits({ rows: [g.row] }, id).length) && (C.bookOn(S, spellSrc(id)) || id === current))
+    .sort((x, y) => x[1].level - y[1].level || x[1].name.localeCompare(y[1].name))
+    .map(([id, s]) => [id, `${s.name}${kind === "s" ? ` (${s.level})` : ""}${isModelled(id) ? "" : ", no effect"}${C.bookOn(S, spellSrc(id)) ? "" : " (book off)"}`, spellGroup(g.row, id)]);
+}
+function rowSpellControls(L) {
+  const g = rowGains(L), list = refs();
+  let html = "";
+  if (g) {
+    const name = { c: "New cantrips", s: "New spells", a: `Mystic Arcanum (level ${ARCANUM[g.n]})` };
+    for (const kind of ["c", "s", "a"]) {
+      const mine = rowEntries(list, L, kind), n = Math.max(g[kind], mine.length);
+      if (!n) continue;
+      mine.forEach(i => onRows.add(i));
+      html += `<span class="tag">${name[kind]}</span>` + Array.from({ length: n }, (_, i) => { const cur = mine[i] !== undefined ? list[mine[i]].id : "";
+        return groupedSelect(`data-lpick="${L}" data-kind="${kind}" data-idx="${i}"`, rowOptions(g, kind, L, cur), cur, "Choose", groupRank([g.row])); }).join("");
+    }
+  }
+  // Swaps, for each casting class (Adam, 24 Nov 2026: on every level, whichever class it raises). A class that learns spells swaps one
+  // spell (and one cantrip) on its own levels after its first. A class that changes prepared spells after any Long Rest changes as
+  // many as wanted on every level after it's taken (a new box appears when one is used), and a cantrip on its own levels.
+  const access = C.spellAccess(S, L), several = access.rows.length > 1;
+  for (const row of access.rows) {
+    const own = row.cls === clsAt(L), n = levelsIn(row.cls, L), anyDay = ANY_DAY.includes(row.cls);
+    const kinds = (anyDay ? levelsIn(row.cls, L - 1) >= 1 : KNOWN.includes(row.cls) && own && n >= 2) ? ["c", "s"].filter(k => k === "s" || (own && n >= 2 && row.cantripLimit)) : [];
+    const cg = { cls: row.cls, n, row, access }, who = several ? ` ${row.name}` : "";
+    for (const kind of kinds) {
+      const ats = swapsIn(list, L, kind, row, access), many = anyDay && kind === "s", boxes = many ? ats.length + 1 : 1;
+      ats.forEach(i => onRows.add(i));
+      html += `<span class="tag">${many ? `Change${who} spells` : `Swap a${who} ${kind === "c" ? "cantrip" : "spell"}`}</span>`;
+      for (let b = 0; b < boxes; b++) {
+        const cur = ats[b] !== undefined ? list[ats[b]] : null, oldId = cur ? cur.replaces : pendingSwap[`${L}${row.cls}${kind}${b}`] || "";
+        const olds = list.filter(r => classSpell(r) && !r.arcanum && kindOf(r) === kind && (activeAt(r, L - 1) && !(r.replaces && r.minLevel === L) || r.id === oldId) && C.spellFits({ rows: [row] }, r.id).length)
+          .map(r => [r.id, spellData(r.id).name || r.id]);
+        const at = `data-lswap="${L}" data-cls="${row.cls}" data-kind="${kind}" data-idx="${b}"`;
+        html += `<span class="swap">${select(`${at} data-part="old"`, olds, oldId, "None")}`
+          + (oldId ? ` → ${groupedSelect(`${at} data-part="new"`, rowOptions(cg, kind, L, cur ? cur.id : ""), cur ? cur.id : "", "Choose", groupRank([row]))}` : "") + `</span>`;
+      }
+    }
+  }
+  return html;
+}
+// A class's level at character level L.
+const levelsIn = (cls, L) => { let n = 0; for (let l = 1; l <= L; l++) if (clsAt(l) === cls) n++; return n; };
+function setRowPick(L, kind, idx, v) {
+  const list = refs(), at = rowEntries(list, L, kind)[idx];
+  if (at !== undefined) {
+    const was = list[at].id;
+    if (v) list[at] = Object.assign({}, list[at], { id: v }); else list.splice(at, 1);
+    // A later swap of this pick follows it.
+    for (const r of list) if (r.replaces === was && r.minLevel > L) { if (v) r.replaces = v; else delete r.replaces; }
+  } else if (v) list.push(kind === "a" ? { id: v, arcanum: true, minLevel: L } : { id: v, minLevel: L });
+  S.spells = list;
+}
+// Undo a swap-in at index i: its old spell comes back.
+function undoSwap(list, i) {
+  const r = list[i], old = list.find(o => o.id === r.replaces && o.maxLevel === r.minLevel - 1);
+  if (old) delete old.maxLevel;
+  list.splice(i, 1);
+}
+function doSwap(list, L, oldId, newId, cls) {
+  // A feat's spell can be changed too (Magic Initiate: its level 1 spell on a level up); the new one is the feat's as well.
+  const old = list.find(r => r.id === oldId && (classSpell(r) || r.feat) && activeAt(r, L - 1));
+  if (!old) return false;
+  old.maxLevel = L - 1;
+  const own = old.feat ? Object.assign({ source: old.source || "feat", feat: old.feat }, old.arma ? { arma: true } : {}) : {};
+  list.push(Object.assign({ id: newId, minLevel: L, replaces: oldId }, own, cls ? { swapFor: cls } : {}));
+  return true;
+}
+function setRowSwap(L, cls, kind, idx, part, v) {
+  const access = C.spellAccess(S, L), row = access.rows.find(r => r.cls === cls), list = refs().map(r => Object.assign({}, r));
+  const at = swapsIn(list, L, kind, row, access)[idx], cur = at !== undefined ? list[at] : null, key = `${L}${cls}${kind}${idx}`;
+  const oldId = part === "old" ? v : cur ? cur.replaces : pendingSwap[key], newId = part === "new" ? v : cur ? cur.id : "";
+  const was = cur ? Object.assign({}, cur) : null;
+  if (cur) undoSwap(list, at);
+  delete pendingSwap[key];
+  // A finished swap goes to the end of this row's list: an unfinished one keeps its box (the last).
+  if (oldId && newId) doSwap(list, L, oldId, newId, cls); else if (oldId) pendingSwap[`${L}${cls}${kind}${swapsIn(list, L, kind, row, access).length}`] = oldId;
+  // The spell this swap brought in may itself be swapped out later (a chain): that later swap now follows
+  // the new spell (which leaves when the old one did), or goes when this swap brings in nothing.
+  if (was && was.id !== newId) {
+    const later = list.filter(r => r.replaces === was.id && r.minLevel > L);
+    const added = oldId && newId ? list[list.length - 1] : null;
+    if (added && added.id === newId) { for (const r of later) r.replaces = newId; if (was.maxLevel) added.maxLevel = was.maxLevel; }
+    else for (const r of later) list.splice(list.indexOf(r), 1);
+  }
+  S.spells = list;
+}
+// Spells with no level yet (older sheets): each to the earliest row whose class can take it and has room left.
+function placeOnRows() {
+  const list = refs().map(r => Object.assign({}, r)), top = lastLevel(), gains = {};
+  for (let L = 1; L <= top; L++) gains[L] = rowGains(L);
+  // The spells that fit the fewest rows go first (a Paladin-only smite before a spell Divine Soul's Cleric list also reaches),
+  // then the highest spell level, so the easy ones don't take their room; then the sheet's own order (package T, U3, 8 Dec 2026: by name, a
+  // Moon Druid's Druidcraft and Guidance took its two level 1 cantrips and Thorn Whip, its only attack, waited for level 4).
+  const fitsRows = r => Object.values(gains).filter(g => g && g[kindOf(r)] > 0 && C.spellFits({ rows: [g.row] }, r.id).length).length;
+  const todo = list.filter(r => classSpell(r) && !r.arcanum && !r.replaces && !r.minLevel && window.DPR_SPELLS[r.id])
+    .map((r, i) => [r, fitsRows(r), i]).sort((a, b) => a[1] - b[1] || spellData(b[0].id).level - spellData(a[0].id).level || a[2] - b[2]).map(x => x[0]);
+  let placed = 0;
+  // From row 1 even when the sheet starts later (levelFrom): the spells it holds then were chosen on the earlier rows.
+  for (const r of todo) for (let L = 1; L <= top; L++) {
+    const g = gains[L], kind = kindOf(r);
+    // A spell the subclass (or a feature) always prepares from some row: already the character's, so it leaves the list (package T,
+    // U1, 8 Dec 2026; a Fiend Warlock's patron spells, a War Cleric's Spiritual Weapon).
+    if (g && g.access.prepared.has(r.id)) { r.drop = true; placed++; break; }
+    if (!g || g.access.prepared.has(r.id) || rowEntries(list, L, kind).length >= g[kind] || !C.spellFits({ rows: [g.row] }, r.id).length) continue;
+    r.minLevel = L; placed++; break;
+  }
+  S.spells = list.filter(r => !r.drop);
+  return [placed, todo.length - placed];
+}
+// Replicate Magic Item (Artificer 2): the plans in the order taken, each counting from its level (builds/classes.js REPLICATE);
+// Spell-Storing Item (Artificer 11): a 1st-3rd level Artificer spell it casts for free. Builder review, 4 Dec 2026.
+function artificerControls(n) {
+  if (n === 2) {
+    const plans = [].concat(S.replicate || []), opts = Object.entries(C.REPLICATE).map(([id, r]) => [id, r.name]);
+    const boxes = Math.min(Object.keys(C.REPLICATE).length, plans.length + 1);
+    return `<span class="tag">Replicate Magic Item plans</span>` + Array.from({ length: boxes }, (_, i) => select(`data-replicate="${i}"`, opts, plans[i] || "", i < plans.length ? "None" : "Add a plan")).join("") +
+      `<span class="muted">In the order taken: each counts from the level its plan opens, while the item and attunement counts allow.</span>`;
+  }
+  // Any 1st-3rd level spell (an imported build stores Aura of Vitality), the Artificer's list first.
+  const art = g => (g.classes || []).includes("artificer");
+  const opts = Object.entries(window.DPR_SPELLS).filter(([, g]) => g.level >= 1 && g.level <= 3).sort((a, b) => (art(b[1]) - art(a[1])) || a[1].level - b[1].level || a[1].name.localeCompare(b[1].name))
+    .map(([id, g]) => [id, `${g.name} (${g.level})${isModelled(id) ? "" : ", no effect"}`, art(g) ? "Artificer list" : "Other lists"]);
+  return `<span class="tag">Spell-Storing Item</span>` + groupedSelect('id="storedSpell"', opts, S.storedSpell || "", "None");
+}
+function renderLevels() {
+  let html = "";
+  onRows = new Set();
+  for (let L = 1; L <= lastLevel(); L++) {
+    const cls = clsAt(L), n = classLevel(L), parts = [];
+    if (n === 3) parts.push(`<span class="tag">Subclass</span>` + select(`data-sub="${L}"`, booked(SUBS(cls), subOf(cls), sub => C.sourceOf("subclass", `${cls}:${sub}`)), subOf(cls), "Choose")
+      + (subOf(cls) ? "" : `<span style="color:var(--warn)">No subclass yet: its features from here on aren't counted.</span>`));
+    // A level that no longer gives one (its class changed) still shows it, so it can be cleared.
+    if ((C.CLASSES[cls].asi || []).includes(n) || (S.asi || {})[L]) parts.push(asiControls(L));
+    const ch = choiceControls(L) + featSpellControls(L);
+    if (ch) parts.push(ch);
+    const sp = rowSpellControls(L);
+    if (sp) parts.push(sp);
+    if (cls === "artificer" && (n === 2 || n === 11)) parts.push(artificerControls(n));
+    html +=`<div class="row"><div class="n">${L}</div><div>${select(`data-class="${L}"`, classOpts(classValue(cls)), classValue(cls))} <span class="muted">${n}</span></div><div class="gains">${parts.join("")}</div></div>`;
+  }
+  $("levels").innerHTML = html;
+}
+const refs = () => (S.spells || []).map(r => (typeof r === "string" ? { id: r } : r));
+const spellData = id => window.DPR_SPELLS[id] || (window.SIM.SPELLS || {})[id] || {};
+const isModelled = id => C.spellModelled(id);
+// "8", "8–11", "8–11 and 14": the levels a character is over its limits.
+function levelRuns(levels) {
+  const runs = [];
+  for (const l of levels) { const last = runs[runs.length - 1]; if (last && last[1] === l - 1) last[1] = l; else runs.push([l, l]); }
+  const text = runs.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`));
+  return text.length > 1 ? `${text.slice(0, -1).join(", ")} and ${text[text.length - 1]}` : text[0];
+}
+function spellCounts() {
+  const top = lastLevel(), rows = C.spellTally(S, top).rows, over = [];
+  for (let L = S.levelFrom || 1; L <= top; L++) if (C.spellTally(S, L).over) over.push(L);
+  const part = (n, of, word) => { const hi = n > of; return `${hi ? '<span style="color:var(--warn)">' : ""}${n} of ${of} ${word}${hi ? "</span>" : ""}`; };
+  const text = rows.map(r => `${esc(r.name)}: ${[r.cantripLimit ? part(r.cantrips, r.cantripLimit, "cantrips") : "", r.preparedLimit ? part(r.spells, r.preparedLimit, "spells") : ""].filter(Boolean).join(", ")}.`).join(" ");
+  return `${text ? `${text} At level ${top}.` : "This character has no spell list."} Spells from a feat, an item, a species or a subclass don't count.` +
+    (over.length ? ` <span style="color:var(--warn)">Over the limit at level${over.length > 1 ? "s" : ""} ${levelRuns(over)}. Use From to say when a spell joins.</span>` : "");
+}
+// What's wrong with a spell cast with slots: not on a list, or above every slot this character's classes reach on their own.
+function spellFlag(r, access) {
+  const g = window.DPR_SPELLS[r.id];
+  if (!g || r.source || r.seat || r.arma || r.arcanum || r.custom || access.given.has(r.id) || C.spellFits(access, r.id).length) return "";
+  return access.rows.some(row => C.spellFits({ rows: [Object.assign({}, row, { cap: 9, cantripLimit: 1 })] }, r.id).length) ? ", above your spell levels" : ", not on your lists";
+}
+function renderSpells() {
+  const list = refs(), access = C.spellAccess(S, lastLevel());
+  const lists = showAll ? CLASS_OPTS.filter(([c]) => C.CLASSES[c].caster).map(o => o[0]) : [...new Set(access.rows.flatMap(r => (r.any ? CLASS_OPTS.filter(([c]) => C.CLASSES[c].caster).map(o => o[0]) : r.lists)))];
+  if (!lists.includes(lastList)) lastList = "all";
+  // Picks and swaps shown on the level rows aren't repeated here (Adam, 24 Nov 2026).
+  const unplaced = list.filter(r => classSpell(r) && !r.arcanum && !r.replaces && !r.minLevel && window.DPR_SPELLS[r.id]).length;
+  const anyDay = ANY_DAY.filter(c => Object.values(S.classes).some(v => String(v).split(":")[0] === c));
+  const active = list.map((r, i) => i).filter(i => (classSpell(list[i]) || list[i].feat) && !list[i].arcanum);
+  $("spells").innerHTML = `<p class="muted" style="margin:0 0 6px">${spellCounts()} Class spells are picked on the level rows; this list holds the rest.</p>` +
+    (unplaced ? `<p class="muted" style="margin:0 0 6px">${unplaced} class spell${unplaced === 1 ? " isn't" : "s aren't"} on a level row yet. <button type="button" class="b" id="placeRows">Place on level rows</button></p>` : "") +
+    list.map((r, i) => { if (onRows.has(i)) return ""; const flag = spellFlag(r, access);
+      const span = [r.replaces ? `replaces ${spellData(r.replaces).name || r.replaces}` : "", r.maxLevel ? `until level ${r.maxLevel}` : "", classSpell(r) && !r.arcanum && !r.minLevel && !r.replaces ? "not on a level row" : ""].filter(Boolean).map(x => `, ${x}`).join("");
+      return `<div class="spell"><span>${esc(spellData(r.id).name || r.id)} <span class="muted">${spellData(r.id).level === 0 ? "cantrip" : `level ${spellData(r.id).level ?? "?"}`}${isModelled(r.id) ? "" : ", no effect here"}${esc(span)}${flag ? `<span style="color:var(--warn)">${flag}</span>` : ""}</span></span>
+      ${select(`data-spell="${i}" data-part="source"`, [["feat", "Feat"], ["item", "Item"], ["species", "Species"]], r.source || "", "Class")}
+      ${select(`data-spell="${i}" data-part="uses"`, [["arma", "Free once, then slots"], ["seat1", "1 a day, no slots"], ["seat2", "2 a day, no slots"], ["seat3", "3 a day, no slots"], ["arcanum", "Mystic Arcanum"]], r.arcanum ? "arcanum" : r.arma ? "arma" : r.seat ? `seat${r.seat === true ? 1 : r.seat}` : "", "With slots")}
+      <label class="muted">From <input type="number" min="1" max="20" data-spell="${i}" data-part="from" value="${r.minLevel || ""}"></label>
+      <button type="button" class="b" data-spell-remove="${i}">Remove</button></div>`; }).join("") +
+    // Classes that change prepared spells after any Long Rest: a change from a level, not tied to the level rows.
+    `<div class="fields" style="margin-top:10px">${anyDay.length ? `<span class="muted" style="flex-basis:100%">${esc(anyDay.map(c => C.CLASSES[c].name).join(", "))} change${anyDay.length === 1 ? "s" : ""} prepared spells after a Long Rest: use Change spells on ${anyDay.length === 1 ? "its" : "their"} level rows, or this box for any level.</span>` : ""}
+      <label class="f">Change a spell ${select('id="chgOld"', active.map(i => [list[i].id, spellData(list[i].id).name || list[i].id]).filter((o, k, a) => a.findIndex(x => x[0] === o[0]) === k), "", "Choose")}</label>
+      <label class="f">From level <input type="number" id="chgLevel" min="2" max="20" value="${chgLevel}"></label>
+      <label class="f">To ${(() => { const acc = C.spellAccess(S, Math.min(chgLevel, lastLevel()));
+        // Under the heading of the first class whose lists take it.
+        return groupedSelect('id="chgNew"', Object.entries(window.DPR_SPELLS).filter(([id]) => C.bookOn(S, spellSrc(id)) && C.spellFits(acc, id).length).sort((a, b) => a[1].level - b[1].level || a[1].name.localeCompare(b[1].name))
+          .map(([id, g]) => [id, `${g.name} (${g.level || "c"})`, spellGroup(C.spellFits(acc, id)[0], id)]), "", "Choose", groupRank(acc.rows)); })()}</label>
+      <button type="button" class="b" id="chgDo">Change</button>
+      <button type="button" class="b" id="chgDrop" title="Stop preparing it from that level, with no spell in its place">Drop it</button></div>` +
+    `<div class="fields" style="margin-top:8px"><label class="f">Add a spell <input type="search" id="spellSearch" placeholder="Search by name" value="${esc(lastSearch)}"></label>
+      <label class="f">List ${select('id="spellList"', [["all", showAll ? "All spells" : "All your lists"]].concat(CLASS_OPTS.filter(([c]) => lists.includes(c))), lastList)}</label>
+      <label class="f">Spell level ${select('id="spellLevel"', [["all", "Any"], ["0", "Cantrips"]].concat(Array.from({ length: 9 }, (_, i) => [String(i + 1), `Level ${i + 1}`])), lastSpellLevel)}</label>
+      <label class="c"><input type="checkbox" id="spellAll"${showAll ? " checked" : ""}> Show all spells</label></div><div class="results" id="spellResults"></div>`;
+  renderSpellResults();
+}
+let lastList = "all", lastSearch = "", lastSpellLevel = "all", showAll = false, chgLevel = 2;
+function renderSpellResults() {
+  const q = lastSearch.toLowerCase(), have = new Set(refs().map(r => r.id)), access = C.spellAccess(S, lastLevel());
+  const all = Object.entries(window.DPR_SPELLS).map(([id, g]) => [id, g.name, g.level, g.classes || []]).concat(Object.entries(window.SIM.SPELLS).filter(([id, s]) => !window.DPR_SPELLS[id] && s.level !== undefined && !s.feature).map(([id, s]) => [id, s.name, s.level, []]));
+  // Off the tick box: what this character can take at its top level, leaving out what its subclass already gives.
+  // Books that are off stay hidden even with Show all spells (Adam, 24 Nov 2026).
+  const legal = id => C.bookOn(S, spellSrc(id)) && (showAll || (!access.prepared.has(id) && C.spellFits(access, id).length > 0));
+  const hits = all.filter(([id, name, level, cls]) => !have.has(id) && legal(id) && name.toLowerCase().includes(q) && (lastList === "all" || cls.includes(lastList)) && (lastSpellLevel === "all" || level === Number(lastSpellLevel))).sort((a, b) => a[2] - b[2] || a[1].localeCompare(b[1]));
+  $("spellResults").innerHTML = hits.map(([id, name, level]) => `<button type="button" data-add-spell="${id}">${esc(name)} <span class="muted">${level === 0 ? "c" : level}${isModelled(id) ? "" : " · no effect"}</span></button>`).join("") +
+    (!hits.length ? `<span class="muted">${showAll ? "No spells match." : "This character can't take a spell that matches. Tick Show all spells for one from a feat, an item or the GM."}</span>` : "");
+}
+// A spell only a Mystic Arcanum reaches comes in as one.
+function newSpell(id) {
+  const access = C.spellAccess(S, lastLevel()), level = spellData(id).level, fits = C.spellFits(access, id);
+  return fits.length && !fits.some(row => level <= row.cap) && level > 0 ? { id, arcanum: true } : { id };
+}
+// ---------- item progression (point 7, Adam 24 Nov 2026) ----------
+// Rows "from level X: item" (to "until"); a family's later item replaces the earlier; three attuned count at once.
+let itemUndo = null;
+function itemLabel(id) {
+  const it = C.ITEMS[id];
+  return it ? `${it.name} (${it.rarity}${it.attune ? ", attunement" : ""})` : ((window.DPR_CUSTOM_ITEMS || {})[id] || {}).name || id;
+}
+// ---------- skills (the skills package, Adam 5 Dec 2026; builds/skills.js) ----------
+// Auto-picked until a box is ticked: then the sheet keeps its own list (skills, expertise), which "Back to auto-picks" clears.
+const SK = window.DPR_SKILL_SCORE;
+const skillName = id => (DPR_SKILLS.skills[id] || {}).name || id;
+function skillSources(L) {
+  const k = C.levelState(C.resolved(S), L), out = [], taken = C.takenAt(S), first = (taken[1] || {}).cls, D = DPR_SKILLS;
+  const from = c => (c.from.length === 18 ? "any" : c.from.map(skillName).join(", "));
+  const cls = D.classes[first];
+  if (cls && cls.choose) out.push(`${C.CLASSES[first].name}: ${cls.choose.count} of ${from(cls.choose)}`);
+  const bg = S.background && D.backgrounds[S.background.id];
+  out.push(bg ? `background: ${(Array.isArray(bg.skills) ? bg.skills : []).map(skillName).join(", ")}` : "background: 2 (none chosen)");
+  const sp = S.species && D.species[String(S.species.name || "").toLowerCase()];
+  if (sp && sp.skills && (sp.skills.length || sp.skills.choose)) out.push(`species: ${Array.isArray(sp.skills) ? sp.skills.map(skillName).join(", ") : `${sp.skills.choose.count} of ${from(sp.skills.choose)}`}`);
+  const seen = new Set([first]);
+  for (let l = 2; l <= L; l++) { const t = taken[l]; if (t && !seen.has(t.cls)) { seen.add(t.cls); const mc = (D.classes[t.cls] || {}).multiclass; if (mc) out.push(`${C.CLASSES[t.cls].name} (multiclass, level ${l}): ${mc.count}`); } }
+  for (const f of k.feats) { const r = D.feats[f.id]; if (r) out.push(`${(window.DPR_FEATS[f.id] || {}).name || f.id} (level ${f.level})`); }
+  return out;
+}
+function renderSkills() {
+  const L = lastLevel(), c = SK.character(S, L), auto = c.auto;
+  const box = (kind, id, on, dis) => `<input type="checkbox" data-${kind}="${id}"${on ? " checked" : ""}${dis ? " disabled" : ""} aria-label="${kind === "skill" ? "Proficient" : "Expertise"}: ${esc(skillName(id))}">`;
+  const rows = SK.AREAS.map(a => `<h3>${a.name}</h3>` + SK.SKILL_IDS.filter(id => SK.SKILL[id][0] === a.id).map(id => {
+    const x = c.skills[id];
+    return `<div class="sk"><span>${esc(skillName(id))} <span class="muted">${DPR_SKILLS.skills[id].ability.toUpperCase()}${x.adv ? ", Advantage" : ""}${x.reliable ? ", Reliable" : ""}</span></span>
+      <label class="muted" title="Proficient">${box("skill", id, x.prof)}</label><label class="muted" title="Expertise">${box("exp", id, x.exp, !x.prof)}</label><b>${x.bonus >= 0 ? "+" : ""}${x.bonus}</b></div>`;
+  }).join("")).join("");
+  const roleOpts = SK.ROLES.map(r => [r.id, r.name]);
+  $("skills").innerHTML = `<p class="muted" style="margin:0 0 6px">${auto ? `Auto-picked (the class's list, the background and species, the best abilities first); tick a box to make them your own.` : `Your own picks. <button type="button" class="b" id="skillsAuto">Back to auto-picks</button>`}
+    Bonuses at level ${L}; the boxes are proficient and expertise.</p>
+    <p class="muted" style="margin:0 0 6px">From: ${esc(skillSources(L).join("; "))}.${c.jack ? " Jack of All Trades: half proficiency on the rest." : ""}</p>
+    <div class="skills">${rows}</div>
+    <div class="fields" style="margin-top:10px">
+      <label class="f">Tools (comma between) <input type="text" id="tools" value="${esc([].concat(S.tools || []).join(", "))}" placeholder="${esc(c.tools.join(", "))}"></label>
+      <label class="f">Languages <input type="text" id="languages" value="${esc([].concat(S.languages || []).join(", "))}"></label>
+      <label class="f">Intended role ${select('id="intendedRole"', roleOpts, S.intendedRole || "", "None")}</label></div>`;
+}
+// A skill or expertise box: the first tick copies the auto-picks into the sheet, then changes them.
+function setSkill(kind, id, on) {
+  if (S.skills === undefined) { const c = SK.character(S, lastLevel()); S.skills = c.prof.slice(); S.expertise = c.exp.slice(); }
+  const field = kind === "skill" ? "skills" : "expertise", list = new Set(Array.isArray(S[field]) ? S[field] : Object.values(S[field] || {}).flat());
+  if (on) list.add(id); else list.delete(id);
+  if (kind === "skill" && !on) { const e = new Set([].concat(S.expertise || [])); e.delete(id); S.expertise = [...e]; }
+  S[field] = [...list];
+}
+function outsideHtml(level) {
+  let r;
+  try { r = SK.score(S, level); } catch (e) { return `<p class="muted">Can't be worked out yet: ${esc(e.message)}.</p>`; }
+  const bar = (name, v, title) => `<div class="bar3" title="${esc(title)}"><span>${name}</span><span class="t"><i style="width:${v}%"></i><s></s></span><b>${v}</b></div>`;
+  const pct = x => `${Math.round(100 * x)}%`;
+  return r.areas.map(a => { const ar = r.character.areas[a.id], gs = Object.entries(ar.groups).filter(([, g]) => g.value > 0).map(([n]) => n);
+    return bar(a.name, a.score, `${a.name}: skills ${pct(ar.skill)} of checks passed (weighted), spells and senses ${pct(ar.utility)}${gs.length ? ` (${gs.join(", ")})` : ""}; level ${level} median template ${pct(a.base)} overall, this ${pct(a.value)}.`); }).join("")
+    + `<p class="muted" style="margin:4px 0 0">50 is the median subclass template at the level.${r.character.auto ? " Skills auto-picked." : ""}</p>`;
+}
+function rolesHtml(level) {
+  let sk = null;
+  try { sk = SK.score(S, level); } catch (e) { /* none */ }
+  const pr = profileRoles, rs = SK.roles(profileAxes, sk, pr), on = rs.filter(r => r.on).sort((a, b) => b.score - a.score), want = S.intendedRole;
+  const parts = list => (list || []).slice(0, 3).map(p => `${p.name} ${Math.round(p.v)}`).join(", ");
+  const why = r => (r.id === "healer" && pr ? `: ${Math.round(pr.heal)} HP a day it could heal (line ${Math.round(pr.healLine)})${pr.healParts.length ? `; ${parts(pr.healParts)}` : ""}` : r.id === "controller" && pr ? `: ${Math.round(pr.control)} HP a day of enemy damage held or allies' damage added by control (line ${Math.round(pr.controlLine)})${pr.controlParts.length ? `; ${parts(pr.controlParts)}` : ""}` : "");
+  const band = v => (v > 90 ? "r4" : v > 75 ? "r3" : "r2");
+  const chip = (r, i) => `<span class="${[i === 0 ? "main" : "", band(r.score)].filter(Boolean).join(" ")}" title="${esc(`${r.name}: ${r.score} (over ${SK.STRONG} counts)${why(r)}`)}">${esc(r.name)} ${r.score}</span>`;
+  const w = want && !on.some(r => r.id === want) ? `<span class="want" title="The intended role, which the numbers don't show yet">${esc((SK.ROLES.find(r => r.id === want) || {}).name || want)}?</span>` : "";
+  return on.length || w ? on.map(chip).join("") + w : '<span class="muted" style="border:0;padding:0">No role scores over 60 yet.</span>';
+}
+function renderItemTable() {
+  const rows = S.itemProgression || [], top = lastLevel();
+  const cat = Object.keys(C.ITEMS).filter(id => C.bookOn(S, C.ITEMS[id].src) || rows.some(r => r.item === id));
+  const groups = C.RARITY.slice(1).map(rar => [rar, cat.filter(id => C.ITEMS[id].rarity === rar).sort((a, b) => C.ITEMS[a].name.localeCompare(C.ITEMS[b].name))]);
+  const custom = Object.entries(window.DPR_CUSTOM_ITEMS).sort((a, b) => a[1].name.localeCompare(b[1].name));
+  const itemSelect = (i, v) => `<select data-irow="${i}" data-part="item"><option value="">Choose</option>${groups.map(([rar, ids]) => `<optgroup label="${esc(rar[0].toUpperCase() + rar.slice(1))}">${ids.map(id => opt(id, C.ITEMS[id].name + (C.bookOn(S, C.ITEMS[id].src) ? "" : " (book off)"), id === v)).join("")}</optgroup>`).join("")}<optgroup label="Custom library">${custom.map(([id, it]) => opt(id, it.name, id === v)).join("")}</optgroup></select>`;
+  // What counts at each row's level (family replaced, attunement), to say so beside it.
+  const counted = L => new Set(C.itemRowsAt(S, L, C.levelState(S, L).n).rows);
+  const order = rows.map((r, i) => i).sort((a, b) => (rows[a].from || 1) - (rows[b].from || 1) || a - b);
+  $("itemTable").innerHTML = `<p class="muted" style="margin:0 0 6px">Each item counts from its level. A later weapon, armour, shield, belt or focus replaces the earlier one; three attuned items count at once (the rarest). "Fill from the guides" uses the class's published list and a quarter of the DMG's items for a party of four.</p>` +
+    order.map(i => { const r = rows[i], from = Math.min(r.from || 1, top), live = C.ITEMS[r.item] ? counted(from).has(r) : true;
+      return `<div class="spell"><span>${itemSelect(i, r.item)} <span class="muted">${C.ITEMS[r.item] ? esc(`${C.ITEMS[r.item].rarity}${C.ITEMS[r.item].attune ? ", attunement" : ""}`) : r.item ? "custom" : ""}${r.fallback ? ", no guide pick (fallback)" : ""}${live ? "" : '<span style="color:var(--warn)">, doesn\'t count at its level</span>'}</span></span>
+        <label class="muted">From <input type="number" min="1" max="20" data-irow="${i}" data-part="from" value="${r.from || 1}"></label>
+        <label class="muted">Until <input type="number" min="1" max="20" data-irow="${i}" data-part="until" value="${r.until || ""}"></label>
+        <span></span><button type="button" class="b" data-irow-remove="${i}">Remove</button></div>`; }).join("") +
+    `<div class="fields" style="margin-top:8px"><button type="button" class="b" id="itemAdd">Add an item</button><button type="button" class="b" id="itemFill">Fill from the guides</button>${itemUndo ? '<button type="button" class="b" id="itemUndo">Undo the fill</button>' : ""}${rows.length ? '<button type="button" class="b" id="itemClear">Clear the table</button>' : ""}</div>`;
+}
+function setItemRow(i, part, v) {
+  const rows = (S.itemProgression || []).map(r => Object.assign({}, r)), r = rows[i];
+  if (part === "item") { r.item = v; delete r.fallback; }
+  if (part === "from") r.from = Math.max(1, Number(v) || 1);
+  if (part === "until") { if (v) r.until = Number(v); else delete r.until; }
+  S.itemProgression = rows;
+}
+function renderItems() {
+  const lib = Object.entries(window.DPR_CUSTOM_ITEMS).sort((a, b) => a[1].name.localeCompare(b[1].name));
+  $("items").innerHTML = lib.map(([id, it]) => `<label class="c"><input type="checkbox" data-item="${id}"${(S.items || []).includes(id) ? " checked" : ""}> ${esc(it.name)}</label>`).join("");
+}
+function renderAdvanced() {
+  const num = (id, label, v) => `<label class="f">${label} <input type="number" id="${id}" value="${v ?? ""}"></label>`, gm = S.gmBonus || {};
+  $("advanced").innerHTML = `<div class="fields">
+    ${num("levelFrom", "Sheet starts at level", S.levelFrom)}${num("acBonus", "AC bonus", S.acBonus)}${num("saveBonus", "Bonus to all saves", S.saveBonus)}${num("weaponBonus", "Magic weapon +", S.weaponBonus)}${num("weaponToHit", "Extra to hit only", S.weaponToHit)}
+    <label class="f">Spellcasting ability ${select('id="castingAbility"', AB_OPTS, S.castingAbility || "", "From the class")}</label>
+    <label class="c"><input type="checkbox" id="alwaysReckless"${S.alwaysReckless ? " checked" : ""}> Reckless Attack every turn</label>
+    <label class="c"><input type="checkbox" id="gmMulticlass"${S.gmMulticlass ? " checked" : ""}> GM allows this multiclass</label>
+    <label class="c"><input type="checkbox" id="thrown"${S.thrown ? " checked" : ""}> Throws its weapon</label>
+    <label class="c" title="The class's starting armour at levels 1-4, what about 637 gp buys at 5-10, its own armour from 11 (DMG / PHB starting equipment at higher levels)"><input type="checkbox" id="wealthByLevel"${S.wealthByLevel ? " checked" : ""}> Armour bought by wealth</label>
+  </div>
+  <div class="fields" style="margin-top:10px">
+    <label class="f" style="flex:1 1 100%">Our picks, not the guide's (one a line) <textarea id="ours" rows="2" style="width:100%">${esc([].concat(S.ours || []).join("\n"))}</textarea></label>
+    <label class="f" style="flex:1 1 100%">Outside the model (what the simulator can't do for this build) <textarea id="outsideModel" rows="2" style="width:100%">${esc(S.outsideModel || "")}</textarea></label>
+  </div><p class="muted" style="margin:10px 0 2px">GM grants to ability scores</p><div class="fields">${ABILS.map(a => `<label class="f">${a.toUpperCase()} <input type="number" id="gm-${a}" value="${gm[a] ?? ""}"></label>`).join("")}</div>`;
+}
+let previewLevel = null, previewTimer = null;
+// ---------- the stat panel and the combat profile, worked out in a background worker (Adam, 4 Dec 2026) ----------
+// Both run the engine (a second or two for a complicated character), which froze the page after each edit. The worker loads
+// the page's own scripts and answers each request twice: the panel's numbers, then the chart's raw scores. Only the latest
+// request counts: while one is worked out, newer edits wait as one, and an answer for an older edit is dropped. Until the
+// answer comes the previous panel and chart stay, dimmed. Without workers (a browser that blocks them) all of it runs here.
+// What the panel shows, as plain data. Runs in the worker (sent as its source) and on the page, so it names only globals.
+function previewData(sheet, level) {
+  const A = window.DPR_ASSUMPTIONS, ctx = Object.assign({ assumptions: A, pool: "monsterBooks", mr: true, others: A.encounter.otherCreatures, countOthers: false }, window.DPR_DAY.ctx());
+  const build = window.DPR_CLASSES.expand(sheet), st = DPR.buildAtLevel(build, level), num = x => Number(DPR.fill(x, st.vars));
+  const atk = st.options.flatMap(o => o.components || []).find(c => c.type === "attack" && c.tag === "weapon");
+  const r = DPR.simulateLevel(build, level, ctx);
+  return {
+    ac: num(build.defence.ac), hp: num(build.defence.hp), init: num(build.defence.init),
+    saves: ["str", "dex", "con", "int", "wis", "cha"].map(a => num(build.defence.saves[a])), toHit: atk ? num(atk.toHit) : null, dc: st.vars.dc,
+    slots: Object.keys(st.pools).filter(k => /^slot\d$/.test(k)).sort().map(k => st.pools[k].max),
+    pact: Object.keys(st.pools).filter(k => /^pact\d$/.test(k)).map(k => `${st.pools[k].max} at ${k.slice(4)}`),
+    atWill: r.atWill, nova: r.nova, day: r.day,
+  };
+}
+function profileData(sheet, level) {
+  const A = window.DPR_ASSUMPTIONS, ctx = Object.assign({ assumptions: A, pool: "monsterBooks", mr: true, others: A.encounter.otherCreatures, countOthers: false }, window.DPR_DAY.ctx());
+  return JSON.parse(JSON.stringify(window.DPR_PROFILE.measure(sheet, level, ctx)));
+}
+function panelHtml(p) {
+  const row = (k, v) => `<div class="stat"><span>${k}</span><b>${v}</b></div>`;
+  return row("AC", p.ac) + row("HP", p.hp) + row("Initiative", `+${p.init}`) + `<div class="stat"><span>Saves</span><b>${p.saves.join(" ")}</b></div>` +
+    (p.toHit !== null ? row("Weapon to hit", `+${p.toHit}`) : "") + row("Spell DC", p.dc) + (p.slots.length ? row("Slots", p.slots.join(" / ")) : "") +
+    (p.pact.length ? row("Pact slots", p.pact.join(", ")) : "") + row("Damage a round, at will", p.atWill.toFixed(1)) + row("Burst", p.nova.toFixed(1)) + row("Over the day", p.day.toFixed(1));
+}
+const PREVIEW_WORKER = {
+  w: null, failed: false, busy: false, waiting: null, run: 0,
+  // The page's scripts in order: inlined in the one-file bundle (first line /* src */), else fetched.
+  async start() {
+    if (this.w || this.failed) return !this.failed;
+    try {
+      const srcs = [...document.scripts].map(s => s.getAttribute("src") || (s.textContent.match(/^\/\* (\S+) \*\//) || [])[1]).filter(Boolean);
+      const code = await Promise.all(srcs.map(async src => {
+        const inline = [...document.scripts].find(s => !s.src && s.textContent.startsWith(`/* ${src} */`));
+        if (inline) return inline.textContent;
+        const r = await fetch(src); if (!r.ok) throw new Error(`${src}: ${r.status}`); return r.text();
+      }));
+      const store = {};
+      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("dpr.")) store[k] = localStorage.getItem(k); } } catch (e) { /* none */ }
+      const head = `self.window = self;\nconst __store = ${JSON.stringify(store)};\nself.localStorage = { getItem: k => (k in __store ? __store[k] : null), setItem: (k, v) => { __store[k] = String(v); }, removeItem: k => { delete __store[k]; }, key: i => Object.keys(__store)[i] || null, get length() { return Object.keys(__store).length; } };\n`;
+      const main = `\n;${previewData.toString()}\n${profileData.toString()}\nself.onmessage = e => { const { id, sheet, level } = e.data;\n` +
+        `  try { postMessage({ id, panel: previewData(sheet, level) }); } catch (err) { postMessage({ id, panelError: String(err && err.message || err), done: true }); return; }\n` +
+        `  try { postMessage({ id, raw: profileData(sheet, level), done: true }); } catch (err) { postMessage({ id, profileError: String(err && err.message || err), done: true }); } };`;
+      const url = URL.createObjectURL(new Blob([head, code.join("\n;\n"), main], { type: "text/javascript" }));
+      this.w = new Worker(url);
+      URL.revokeObjectURL(url);
+      this.w.onmessage = e => this.answer(e.data);
+      this.w.onerror = e => { e.preventDefault(); console.warn("The builder works on the page: its worker failed.", e.message); this.failed = true; this.w = null; this.busy = false; if (this.waiting) { const q = this.waiting; this.waiting = null; onPagePreview(q); } };
+      return true;
+    } catch (e) { console.warn("The builder works on the page: its worker couldn't start.", e); this.failed = true; return false; }
+  },
+  ask(req) {
+    if (this.busy) { this.waiting = req; return; }
+    this.busy = true; this.current = req;
+    this.w.postMessage({ id: req.id, sheet: req.sheet, level: req.level });
+  },
+  answer(m) {
+    if (m.id === this.run) showPreview(m);
+    if (m.done) {
+      this.busy = false;
+      if (this.waiting) { const q = this.waiting; this.waiting = null; this.ask(q); }
+    }
+  },
+};
+// The panel and chart without a worker: the panel first, the chart a moment later so the page draws in between.
+function onPagePreview(req) {
+  try { showPreview({ id: req.id, panel: previewData(req.sheet, req.level) }); } catch (e) { showPreview({ id: req.id, panelError: e.message, done: true }); return; }
+  setTimeout(() => { if (req.id !== PREVIEW_WORKER.run) return; try { showPreview({ id: req.id, raw: profileData(req.sheet, req.level), done: true }); } catch (e) { showPreview({ id: req.id, profileError: e.message, done: true }); } }, 0);
+}
+let panelCache = "";
+function showPreview(m) {
+  if (m.id !== PREVIEW_WORKER.run) return;
+  const panel = $("panel");
+  if (m.panelError) {
+    if (panel) { panel.classList.remove("busy"); panel.innerHTML = `<p class="find"><span class="error">This can't be worked out yet: ${esc(m.panelError)}.</span></p>`; }
+    panelCache = ""; const pr = $("profileBox"); if (pr) pr.hidden = true;
+    return;
+  }
+  if (m.panel && panel) { panelCache = panelHtml(m.panel); panel.classList.remove("busy"); panel.innerHTML = panelCache; const pr = $("profileBox"); if (pr) pr.hidden = false; }
+  if (m.raw || m.profileError) {
+    let html;
+    if (m.raw) { try { profileAxes = DPR_PROFILE.score(m.raw); profileRoles = DPR_PROFILE.roleScores(m.raw); html = profileSvg(profileAxes) + dprTrack(m.raw) + profileNotes(m.raw); } catch (e) { m.profileError = e.message; } }
+    if (!html) { html = `<p class="muted">The chart can't be worked out for this character yet: ${esc(m.profileError)}.</p>`; profileAxes = []; }
+    profileHtml = html;
+    const box = $("profile");
+    if (box) { box.classList.remove("busy"); box.innerHTML = html; }
+    const rb = $("roles"); if (rb) rb.innerHTML = rolesHtml(previewLevel);
+  }
+}
+function renderPreview() {
+  const lo = S.levelFrom || 1, hi = lastLevel();
+  previewLevel = Math.max(lo, Math.min(hi, previewLevel || hi));
+  // The books line comes first, in blue (Adam, 24 Nov 2026); then the warnings and errors.
+  const all = C.check(S), books = all.filter(f => f.area === "Books" && f.level === "info"), findings = all.filter(f => f.level !== "info");
+  const items = books.map(f => `<li class="books">${esc(f.text)}</li>`).concat(findings.map(f => `<li class="${f.level}">${esc(f.text)}</li>`));
+  $("preview").innerHTML = `<h2>At level ${select('id="previewLevel"', Array.from({ length: hi - lo + 1 }, (_, i) => [lo + i, lo + i]), previewLevel)}</h2>
+    <div class="roles" id="roles">${rolesHtml(previewLevel)}</div>
+    <div id="panel" class="panel busy">${panelCache || '<p class="muted">Working it out…</p>'}</div>
+    <div id="profileBox"><h2 style="margin-top:12px">Combat profile</h2><div id="profile" class="profile${profileHtml ? " busy" : ""}">${profileHtml || '<p class="muted">Working it out…</p>'}</div></div>
+    <h2 style="margin-top:12px">Outside combat</h2><div id="outside">${outsideHtml(previewLevel)}</div>
+    <h2 style="margin-top:12px">Build check</h2><ul class="find">${items.join("")}</ul>${findings.length ? "" : '<p class="muted" style="margin:0">No problems found.</p>'}`;
+  try { localStorage.setItem(DRAFT, JSON.stringify(S)); } catch (e) { /* storage blocked: the draft lasts this visit */ }
+  const req = { id: ++PREVIEW_WORKER.run, sheet: JSON.parse(JSON.stringify(S)), level: previewLevel };
+  PREVIEW_WORKER.start().then(ok => { if (req.id !== PREVIEW_WORKER.run) return; if (ok) PREVIEW_WORKER.ask(req); else onPagePreview(req); });
+}
+// ---------- the combat profile chart (Adam, 26 Nov 2026; builds/combat_profile.js scores it) ----------
+let profileHtml = "", profileAxes = [], profileRoles = null;
+const GROUP_CLASS = { offense: "off", team: "team", defense: "def" };
+function profileSvg(axes) {
+  const W = 300, cx = W / 2, cy = 146, R = 82, n = axes.length, f = x => x.toFixed(1);
+  const pt = (i, r) => { const a = (2 * Math.PI * i) / n; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+  let g = [25, 50, 75, 100].map(v => `<circle class="ring${v === 50 ? " avg" : ""}" cx="${cx}" cy="${cy}" r="${f(R * v / 100)}"/>`).join("");
+  g += `<text class="tiny" x="${f(cx + 3)}" y="${f(cy - R / 2 - 3)}">Avg</text>`;
+  g += axes.map((a, i) => { const [x, y] = pt(i, R); return `<line class="axisline" x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}"/>`; }).join("");
+  g += axes.map((a, i) => {
+    const [x, y] = pt(i, Math.max(R * a.score / 100, 0.01)), [lx, ly] = pt(i, R + 15);
+    const s = Math.sin((2 * Math.PI * i) / n), c = -Math.cos((2 * Math.PI * i) / n);
+    // Name above its score; the pair sits outside the ring, clear of it whichever side it's on.
+    const anchor = s > 0.3 ? "start" : s < -0.3 ? "end" : "middle", dy = c < -0.5 ? -14 : c > 0.5 ? 10 : -3;
+    return `<g class="axis ${GROUP_CLASS[a.group]}" data-axis="${i}" tabindex="0" role="img" aria-label="${esc(`${a.name}: ${a.score} out of 100, ${a.tier}`)}">
+      <line class="spoke" x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="${f(x)}" cy="${f(y)}" r="5.5" fill="currentColor"/>
+      <circle class="hit" cx="${f(x)}" cy="${f(y)}" r="14" fill="transparent"/>
+      <text class="lbl" x="${f(lx)}" y="${f(ly + dy)}" text-anchor="${anchor}">${esc(a.name)}<tspan class="v" x="${f(lx)}" dy="14">${a.score}</tspan></text></g>`;
+  }).join("");
+  return `<svg viewBox="-8 2 ${W + 16} ${W - 8}" role="group" aria-label="Combat profile: eight scores out of 100, 50 is on the curve for the level">${g}</svg><div class="tip" id="profileTip" hidden></div>`;
+}
+// At will, Over the day and Burst on one scale, with the subclass templates' median day as the reference.
+function dprTrack(raw) {
+  const base = (window.DPR_PROFILE_BASE || { byLevel: [] }).byLevel[raw.level - 1], d = raw.dpr, W = 300, x0 = 10, x1 = W - 10, y = 22;
+  const top = Math.max(Math.max(d.burst, d.day, d.atWill) * 1.15, base ? base.day * 2 : 0, 1), X = v => x0 + (x1 - x0) * Math.min(1, v / top), f = x => x.toFixed(1);
+  const diamond = (x, s = 4.5) => `${f(x)},${y - s} ${f(x + s)},${y} ${f(x)},${y + s} ${f(x - s)},${y}`;
+  return `<svg class="track" viewBox="0 0 ${W} 44" role="img" aria-label="${esc(`Damage a round: at will ${f(d.atWill)}, over the day ${f(d.day)}, burst ${f(d.burst)}`)}">
+    <line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="var(--grid)" stroke-width="1"/>
+    ${base ? `<line class="base" x1="${f(X(base.day))}" y1="${y - 10}" x2="${f(X(base.day))}" y2="${y + 10}"/><text class="tiny" x="${f(X(base.day))}" y="${y + 21}" text-anchor="middle">Median day</text>` : ""}
+    <line class="bar" x1="${f(X(d.atWill))}" y1="${y}" x2="${f(X(d.burst))}" y2="${y}"/>
+    <circle cx="${f(X(d.atWill))}" cy="${y}" r="4.5" fill="var(--surface)" stroke="var(--c-off)" stroke-width="2"/>
+    <circle cx="${f(X(d.day))}" cy="${y}" r="5.5" fill="var(--c-off)"/>
+    <polygon points="${diamond(X(d.burst))}" fill="var(--c-off)"/>
+    <text class="tiny" x="${x0}" y="${y - 10}">0</text><text class="tiny" x="${x1}" y="${y - 10}" text-anchor="end">${Math.round(top)}</text></svg>
+    <div class="legend"><span>○ At will <b>${f(d.atWill)}</b></span><span>● Day <b>${f(d.day)}</b></span><span>◆ Burst <b>${f(d.burst)}</b></span></div>`;
+}
+function profileNotes(raw) {
+  const notes = ["50 is on the curve for the level: the subclass templates' median for Burst, Sustained, HP, AC and Saves; the area line for AOE; the support line (the lower quartile of the Bard, Cleric, Druid and Paladin templates) for Support and Protection. Hover, tap or tab to an axis for details."];
+  if (raw.hadItems) notes.push("Scored without the item table, like the templates; the numbers above include it.");
+  if (!DPR_DAY.isDefault()) notes.push("Your own adventuring day is in use; the median is for the default day.");
+  if (!(window.DPR_PROFILE_BASE || {}).byLevel) notes.push("No baseline file: the damage axes can't be scored.");
+  // The engine log's newest entry is the engine in use (tests.html makes every engine edit add one).
+  const B = window.DPR_PROFILE_BASE || {}, now = window.DPR_ENGINE_LOG ? DPR_ENGINE_LOG.latest().results : null;
+  if (B.results && now && now > B.results) notes.push(`Baseline from results version ${B.results} (now ${now}): re-made only for major engine changes.`);
+  return notes.map(x => `<p class="note">${esc(x)}</p>`).join("");
+}
+function showProfileTip(g) {
+  const tip = $("profileTip"), box = $("profile");
+  if (!tip || !g) return;
+  const a = profileAxes[Number(g.dataset.axis)];
+  if (!a) return;
+  box.querySelectorAll(".axis.on").forEach(x => x.classList.remove("on"));
+  g.classList.add("on");
+  tip.innerHTML = `<div class="h ${GROUP_CLASS[a.group]}">${esc(a.name)}: ${a.score} / 100<span class="badge">${esc(a.tier)}</span></div><div class="m">${esc(a.metric)}</div>${a.drivers ? `<div class="d">${esc(a.drivers)}</div>` : ""}`;
+  tip.hidden = false;
+  // Below the point in the top half, above it in the bottom half.
+  const gr = g.getBoundingClientRect(), br = box.getBoundingClientRect(), mid = gr.top + gr.height / 2 - br.top, low = mid > br.height / 2;
+  tip.style.top = low ? "" : `${mid + 16}px`;
+  tip.style.bottom = low ? `${br.height - mid + 16}px` : "";
+}
+function hideProfileTip() { const tip = $("profileTip"); if (tip) tip.hidden = true; document.querySelectorAll("#profile .axis.on").forEach(x => x.classList.remove("on")); }
+function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(renderPreview, 120); }
+function renderLoad() {
+  const group = (label, list) => (list.length ? `<optgroup label="${esc(label)}">${list.map(s => opt(s.id, s.name)).join("")}</optgroup>` : "");
+  // Imported builds by source (builds/imported_*.js), then the templates; the plain subclass templates last (hidden elsewhere).
+  const sources = window.DPR_BUILD_SOURCES || {}, imported = DPR_SHEETS.filter(s => s.importedFrom);
+  $("loadFrom").innerHTML = group("Saved", DPR_SAVED.list()) + group("Party", DPR_PARTY_SHEETS)
+    + Object.keys(sources).map(k => group(`${sources[k].name} builds`, imported.filter(s => s.importedFrom.source === k))).join("")
+    + group("Templates", DPR_SHEETS.filter(s => !s.importedFrom && !s.hidden)) + group("Plain subclass templates", DPR_SHEETS.filter(s => s.hidden && !s.retired));
+}
+// A selector for the focused control that survives a re-render: its id, or its tag and data-* attributes.
+function focusKey(el) {
+  if (!el || el === document.body || !el.closest("main, body")) return null;
+  if (el.id) return `#${CSS.escape(el.id)}`;
+  const ds = Object.entries(el.dataset || {});
+  if (!ds.length) return null;
+  return el.tagName.toLowerCase() + ds.map(([k, v]) => `[data-${k.replace(/[A-Z]/g, m => "-" + m.toLowerCase())}="${CSS.escape(v)}"]`).join("");
+}
+function render() {
+  const key = focusKey(document.activeElement);
+  renderBasics(); renderLevels(); renderSpells(); renderSkills(); renderItemTable(); renderItems(); renderAdvanced(); schedulePreview();
+  if (key && document.querySelector(key)) document.querySelector(key).focus();
+}
+
+// ---------- editing ----------
+// The background's bonus comes off the scores before a change and goes back on after it (the sheet keeps level 1 totals).
+function setBackground(id, v) {
+  const old = (S.background && S.background.plus) || {};
+  for (const [a, n] of Object.entries(old)) S.abilities[a] = (S.abilities[a] || 0) - n;
+  const cur = Object.assign({}, S.background), oldFeat = ((S.background && BGS[S.background.id]) || {}).feat;
+  if (id === "background") {
+    // The old background's Origin feat (in the first slot) goes with it; a new one's replaces it below.
+    // The slot stays (a Human's second feat keeps its place) until the end, where empty slots are dropped.
+    const o = [].concat(S.originFeat || []);
+    if (oldFeat && o[0] === oldFeat) { o[0] = ""; S.originFeat = o; }
+    if (!v) { delete S.background; tidyOrigin(); return; }
+    Object.assign(cur, { id: v, plus: {} });
+    delete cur.pattern;   // the old background's +1/+1/+1 or +2/+1 isn't chosen for this one yet
+  }
+  const b = BGS[cur.id];
+  let plus = Object.assign({}, cur.plus);
+  // An older background (Import P, B4): +1 / +1 / +1 on three abilities of the player's choice, picked one by one.
+  if (id === "bgPattern") { plus = v === "111" && !b.older ? Object.fromEntries(b.abilities.map(a => [a, 1])) : {}; if (v) cur.pattern = v; else delete cur.pattern; }
+  if (id.startsWith("bgAny")) { const picks = Object.keys(plus); picks[Number(id.slice(5))] = v; plus = Object.fromEntries([...new Set(picks.filter(Boolean))].map(a => [a, 1])); }
+  if (id === "bgTwo") { plus = Object.fromEntries(Object.entries(plus).filter(([a, n]) => n === 1 && a !== v)); if (v) plus[v] = 2; }
+  if (id === "bgOne") { plus = Object.fromEntries(Object.entries(plus).filter(([, n]) => n === 2)); if (v) plus[v] = 1; }
+  cur.plus = plus;
+  S.background = cur;
+  for (const [a, n] of Object.entries(plus)) S.abilities[a] = (S.abilities[a] || 0) + n;
+  // The background's Origin feat (unless it gives any): the first Origin feat (a Human's second stays its own choice).
+  if (b && b.feat) { const o = [].concat(S.originFeat || []); o[0] = b.feat; S.originFeat = o; }
+  tidyOrigin();
+}
+function tidyOrigin() {
+  const o = [].concat(S.originFeat || []).filter(Boolean);
+  if (o.length) S.originFeat = o; else delete S.originFeat;
+}
+const setTop = n => {
+  const cur = lastLevel();
+  for (let l = cur + 1; l <= n; l++) S.classes[l] = clsAt(cur);
+  for (let l = n + 1; l <= cur; l++) { delete S.classes[l]; if (S.asi) delete S.asi[l]; }
+};
+const setOrDelete = (key, v) => { if (v === "" || v === undefined || v === null || v === false) delete S[key]; else S[key] = v; };
+function setClass(L, v0) {
+  // A hero class: its base class, and the sheet's classVariant (one per base class, for all its levels).
+  const [v, variant] = String(v0).split("@");
+  if (variant) S.classVariant = Object.assign({}, S.classVariant, { [v]: variant });
+  else if (S.classVariant && S.classVariant[v] && clsAt(L) === v) { delete S.classVariant[v]; if (!Object.keys(S.classVariant).length) delete S.classVariant; }
+  const subs = {};
+  for (const x of Object.values(S.classes)) { const [c, s] = String(x).split(":"); if (s) subs[c] = s; }
+  S.classes[L] = v;
+  for (const l of Object.keys(S.classes)) S.classes[l] = clsAt(l);
+  for (const [c, s] of Object.entries(subs)) {
+    const at = Object.keys(S.classes).map(Number).sort((x, y) => x - y).find(l => clsAt(l) === c && classLevel(l) === 3);
+    if (at) S.classes[at] = `${c}:${s}`;
+  }
+}
+function setSub(L, sub) {
+  const cls = clsAt(L);
+  for (const l of Object.keys(S.classes)) if (clsAt(l) === cls) S.classes[l] = cls;
+  if (sub) S.classes[L] = `${cls}:${sub}`;
+}
+function setAsi(L, part, v) {
+  S.asi = S.asi || {};
+  const a = S.asi[L], obj = typeof a === "string" ? { feat: a } : Object.assign({}, a), abs = Object.keys(obj).filter(x => ABILS.includes(x));
+  const write = o => { if (Object.keys(o).length) S.asi[L] = o; else delete S.asi[L]; };
+  // Spells a dropped feat taught go with it (unless the feat is still taken at another level).
+  const dropSpells = was => { if (was && !C.levelState(S, lastLevel()).feats.some(f => f.id === was)) S.spells = refs().filter(r => r.feat !== was); };
+  if (part === "kind") {
+    write(v === "two" ? { [abs[0] || "str"]: 2 } : v === "split" ? { [abs[0] || "str"]: 1, [abs[1] || (abs[0] === "dex" ? "str" : "dex")]: 1 } : v === "feat" ? { feat: "" } : {});
+    if (v !== "feat") dropSpells(obj.feat);
+    return;
+  }
+  if (part === "feat") {
+    const was = obj.feat, can = v ? featAbilities(v) : [];
+    obj.feat = v;
+    // The +1 follows the feat: its only ability, or none when the old one isn't on its list.
+    for (const x of abs) if (!can.includes(x)) delete obj[x];
+    if (can.length === 1 && !Object.keys(obj).some(x => ABILS.includes(x))) obj[can[0]] = 1;
+    write(obj);
+    if (was !== v) { dropSpells(was); if (v) addFixedFeatSpells(v, L); }
+    return;
+  }
+  if (obj.feat !== undefined) { for (const x of abs) delete obj[x]; if (v) obj[v] = 1; return write(obj); }
+  if (abs.length === 1 && part === "a") return write({ [v]: 2 });
+  // +1 to two: choosing the other box's ability swaps them, so the two stay different.
+  const first = part === "a" ? v : abs[0] === v ? abs[1] : abs[0], second = part === "b" ? v : abs[1] === v ? abs[0] : abs[1];
+  write({ [first]: 1, [second]: 1 });
+}
+// A list field's entry i (null clears it). compact: a cleared entry closes up (an ordered list such as the Artificer's plans);
+// otherwise only empty entries at the end go, so the others keep their places. An empty list removes the field.
+function setListAt(field, i, v, compact = false) {
+  const list = [].concat(S[field] || []);
+  list[i] = v;
+  let out = compact ? list.filter(x => x) : Array.from(list, x => x || null);
+  if (!compact) while (out.length && !out[out.length - 1]) out.pop();
+  if (!compact && out.some(x => !x)) out = out.map(x => x || "");
+  if (out.length) S[field] = out; else delete S[field];
+}
+function setChoice(field, idx, v) {
+  const row = DPR_CHOICES.find(r => r.field === field);
+  if (idx === undefined && Array.isArray(S[field]) && S[field].length > 1) idx = 0;
+  if (idx === undefined) {
+    if (!v) delete S[field]; else S[field] = row.many && field !== "fightingStyle" ? [v] : v;
+    return;
+  }
+  const list = Array.from(Object.assign([].concat(S[field] || []), { [Number(idx)]: v }), x => x || "");
+  // Earlier empty boxes stay, so each pick keeps the box (and level) it was made at.
+  while (list.length && !list[list.length - 1]) list.pop();
+  if (list.length) S[field] = list; else delete S[field];
+}
+function setSpell(i, part, v) {
+  const list = refs(), r = Object.assign({}, list[i]);
+  if (part === "source") { if (v) r.source = v; else delete r.source; }
+  if (part === "from") { if (v) r.minLevel = Number(v); else delete r.minLevel; }
+  if (part === "uses") {
+    delete r.arma; delete r.seat; delete r.arcanum;
+    if (v === "arma") r.arma = true; else if (v === "arcanum") r.arcanum = true; else if (v === "seat1") r.seat = true; else if (v) r.seat = Number(v.slice(4));
+  }
+  list[i] = r;
+  S.spells = list;
+}
+// A gear change's field (sheet.gear): blank keeps the earlier gear; "none" off-hand drops it; the rows stay sorted by level.
+function setGear(i, part, v) {
+  const rows = (S.gear || []).map(r => Object.assign({}, r)), r = rows[i];
+  if (!r) return;
+  if (part === "from") r.from = Math.max(2, Math.min(20, Number(v) || 2));
+  else if (part === "shield") { if (v === "") delete r.shield; else r.shield = v === "yes"; }
+  else if (part === "offhand") { if (v === "") delete r.offhand; else r.offhand = v === "none" ? null : v; }
+  else if (v === "") delete r[part]; else r[part] = v;
+  S.gear = rows.sort((x, y) => (x.from || 2) - (y.from || 2));
+}
+function onChange(e) {
+  const el = e.target, d = el.dataset, id = el.id, v = el.type === "checkbox" ? el.checked : el.value;
+  if (el.closest("#preview")) return;
+  if (d.gear !== undefined) { setGear(Number(d.gear), d.part, v); render(); return; }
+  if (d.class) setClass(Number(d.class), v);
+  else if (d.sub) setSub(Number(d.sub), v);
+  else if (d.asi) setAsi(Number(d.asi), d.part, v);
+  else if (d.choice) setChoice(d.choice, d.idx, v);
+  else if (d.spell !== undefined && d.part) setSpell(Number(d.spell), d.part, v);
+  else if (d.irow !== undefined && d.part) setItemRow(Number(d.irow), d.part, v);
+  else if (d.lpick) setRowPick(Number(d.lpick), d.kind, Number(d.idx), v);
+  else if (d.lswap) setRowSwap(Number(d.lswap), d.cls, d.kind, Number(d.idx || 0), d.part, v);
+  else if (d.fspell) setFeatSpell(Number(d.fspell), d.feat, Number(d.lvl), Number(d.idx), v);
+  else if (d.lessons !== undefined) { setListAt("invocationFeats", Number(d.lessons), v ? { id: v, level: Number(d.lvl) } : null); if (v) addFixedFeatSpells(v, Number(d.lvl)); }
+  else if (d.agon !== undefined) setListAt("agonizingCantrips", Number(d.agon), v || null);
+  else if (d.replicate !== undefined) setListAt("replicate", Number(d.replicate), v || null, true);
+  else if (d.skill) setSkill("skill", d.skill, v);
+  else if (d.exp) setSkill("exp", d.exp, v);
+  else if (id === "tools" || id === "languages") { const l = v.split(",").map(x => x.trim()).filter(Boolean); if (l.length) S[id] = l; else delete S[id]; }
+  else if (id === "intendedRole") setOrDelete("intendedRole", v);
+  else if (id === "storedSpell") setOrDelete("storedSpell", v);
+  else if (id === "wealthByLevel") setOrDelete("wealthByLevel", v);
+  else if (id === "ours") { const lines = v.split("\n").map(x => x.trim()).filter(Boolean); if (lines.length) S.ours = lines; else delete S.ours; }
+  else if (id === "outsideModel") setOrDelete("outsideModel", v.trim());
+  else if (d.book && (C.BOOKS.find(b => b.code === d.book) || {}).offByDefault) { const on = new Set(S.booksOn || []); if (v) on.add(d.book); else on.delete(d.book); if (on.size) S.booksOn = [...on]; else delete S.booksOn; }   // a setting book (B2)
+  else if (d.mastery !== undefined) { const cur = (S.weaponMasteries || [S.weapon || "unarmed", S.offhand].filter(Boolean)).filter(x => x !== d.mastery); S.weaponMasteries = v ? cur.concat(d.mastery) : cur; }
+  else if (d.book) { const off = new Set(S.booksOff || []); if (v) off.delete(d.book); else off.add(d.book); if (off.size) S.booksOff = [...off]; else delete S.booksOff; }
+  else if (d.item) S.items = v ? (S.items || []).concat(d.item) : (S.items || []).filter(x => x !== d.item);
+  else if (id === "topLevel") setTop(Number(v));
+  else if (id === "species") {
+    S.species = v === "__other" ? { name: "", custom: true } : v ? { name: v } : undefined;
+    // Only a Human has a second Origin feat (Versatile): changing away clears it (Adam, 24 Nov 2026).
+    if (v !== "Human" && [].concat(S.originFeat || []).length > 1) S.originFeat = [].concat(S.originFeat).slice(0, 1);
+  }
+  else if (id === "speciesName") S.species = { name: v, custom: true };
+  else if (/^speciesChoice\d*$/.test(id)) S.species = Object.assign({}, S.species, { [d.field]: v });
+  else if (id === "origin0" || id === "origin1") { const o = [].concat(S.originFeat || []); o[id === "origin0" ? 0 : 1] = v; S.originFeat = o.filter(Boolean); if (v) addFixedFeatSpells(v, 1); }
+  else if (id.startsWith("ab-")) S.abilities[id.slice(3)] = Number(v) + ((((S.abilityMethod !== "gm" && S.background && S.background.plus) || {})[id.slice(3)]) || 0);
+  else if (id === "background" || id === "bgPattern" || id === "bgTwo" || id === "bgOne" || /^bgAny\d$/.test(id)) setBackground(id, v);
+  else if (id.startsWith("gm-")) { const g = Object.assign({}, S.gmBonus); if (v) g[id.slice(3)] = Number(v); else delete g[id.slice(3)]; if (Object.keys(g).length) S.gmBonus = g; else delete S.gmBonus; }
+  else if (id === "position") { const m = v === "backMelee"; setOrDelete("position", m ? "back" : v); if (m) S.defence = Object.assign({}, S.defence, { melee: true }); else if (S.defence) { delete S.defence.melee; if (!Object.keys(S.defence).length) delete S.defence; } }
+  else if (["levelFrom", "acBonus", "saveBonus", "weaponBonus", "weaponToHit"].includes(id)) setOrDelete(id, v === "" ? "" : Number(v));
+  else if (id === "name") S.name = v;
+  else if (id === "abilityMethod" && v === "gm" && S.background) { delete S.background; S.abilityMethod = "gm"; }   // the scores stay as they are, bonus included
+  else if (["weapon", "offhand", "armor", "abilityMethod", "castingAbility", "shield", "alwaysReckless", "gmMulticlass", "thrown"].includes(id)) setOrDelete(id, v);
+  else if (id === "spellSearch" || id === "spellList" || id === "spellLevel" || id === "loadFrom" || id === "importFile") return;
+  else return;
+  render();
+}
+function download(sheet) {
+  const url = URL.createObjectURL(new Blob([DPR_SAVED.fileText(sheet)], { type: "application/json" })), a = document.createElement("a");
+  a.href = url; a.download = `${sheet.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() || "character"}.json`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function saveNow(asNew) {
+  const res = DPR_SAVED.save(asNew ? Object.assign(clone(S), { id: undefined }) : S);
+  if (res.errors.length) return say(res.errors.join(" "));
+  S = clone(res.sheet); renderLoad(); render();
+  const n = C.check(S).filter(f => f.level !== "info").length;
+  say(`Saved ${S.name}.${res.stored ? " It's now in every party seat and on the DPR page." : " This browser wouldn't store it, so export it to keep it."}${n ? ` The build check has ${n} finding${n === 1 ? "" : "s"}.` : ""}`);
+}
+$("form").addEventListener("change", onChange);
+$("form").addEventListener("toggle", e => { if (e.target.id === "booksBox") booksOpen = e.target.open; }, true);
+$("preview").addEventListener("pointerover", e => { const g = e.target.closest && e.target.closest(".axis"); if (g) showProfileTip(g); });
+$("preview").addEventListener("pointerout", e => { const g = e.target.closest && e.target.closest(".axis"); if (g && !g.contains(e.relatedTarget)) hideProfileTip(); });
+$("preview").addEventListener("focusin", e => { const g = e.target.closest && e.target.closest(".axis"); if (g) showProfileTip(g); });
+$("preview").addEventListener("focusout", e => { if (e.target.closest && e.target.closest(".axis")) hideProfileTip(); });
+$("preview").addEventListener("change", e => { if (e.target.id === "previewLevel") { previewLevel = Number(e.target.value); renderPreview(); } });
+$("form").addEventListener("input", e => {
+  if (e.target.id === "spellSearch") { lastSearch = e.target.value; renderSpellResults(); }
+});
+$("form").addEventListener("change", e => {
+  if (e.target.id === "spellList") { lastList = e.target.value; renderSpellResults(); }
+  if (e.target.id === "spellLevel") { lastSpellLevel = e.target.value; renderSpellResults(); }
+  if (e.target.id === "spellAll") { showAll = e.target.checked; renderSpells(); $("spellAll").focus(); }
+  if (e.target.id === "chgLevel") { chgLevel = Number(e.target.value) || 2; const old = $("chgOld").value; renderSpells(); $("chgOld").value = old; }
+});
+$("form").addEventListener("click", e => {
+  const add = e.target.closest("[data-add-spell]"), rm = e.target.closest("[data-spell-remove]");
+  if (add) { S.spells = refs().concat(newSpell(add.dataset.addSpell)); render(); }
+  // Removing a swapped-in spell brings back the one it replaced.
+  if (rm) { const l = refs().map(r => Object.assign({}, r)), i = Number(rm.dataset.spellRemove); if (l[i].replaces) undoSwap(l, i); else l.splice(i, 1); S.spells = l; render(); }
+  if (e.target.id === "skillsAuto") { delete S.skills; delete S.expertise; render(); }
+  const irm = e.target.closest("[data-irow-remove]");
+  if (irm) { const rows = (S.itemProgression || []).slice(); rows.splice(Number(irm.dataset.irowRemove), 1); if (rows.length) S.itemProgression = rows; else delete S.itemProgression; render(); }
+  const grm = e.target.closest("[data-gear-remove]");
+  if (grm) { const rows = (S.gear || []).slice(); rows.splice(Number(grm.dataset.gearRemove), 1); if (rows.length) S.gear = rows; else delete S.gear; render(); }
+  if (e.target.id === "masteryDefault") { delete S.weaponMasteries; render(); }
+  if (e.target.id === "gearAdd") { S.gear = (S.gear || []).concat({ from: Math.min(20, Math.max(2, lastLevel())) }); render(); }
+  if (e.target.id === "itemAdd") { S.itemProgression = (S.itemProgression || []).concat({ item: "", from: lastLevel() }); render(); }
+  if (e.target.id === "itemClear") { itemUndo = S.itemProgression || null; delete S.itemProgression; render(); say("Cleared the item table."); }
+  if (e.target.id === "itemFill") {
+    itemUndo = S.itemProgression ? S.itemProgression.slice() : [];
+    const rows = C.presetItems(Object.assign({}, S, { itemProgression: [] }));
+    if (rows.length) S.itemProgression = rows; else delete S.itemProgression;
+    render(); say(`Filled ${rows.length} item${rows.length === 1 ? "" : "s"} from the guides${rows.some(r => r.fallback) ? ` (${rows.filter(r => r.fallback).length} with no guide pick, marked)` : ""}. The table it replaced can be brought back with Undo.`);
+  }
+  if (e.target.id === "itemUndo") { if (itemUndo && itemUndo.length) S.itemProgression = itemUndo; else delete S.itemProgression; itemUndo = null; render(); say("The item table is back as it was."); }
+  if (e.target.id === "placeRows") { const [n, left] = placeOnRows(); render(); say(`Placed ${n} spell${n === 1 ? "" : "s"} on the level rows.${left ? ` ${left} found no row with room: they stay in the Spells section.` : ""}`); }
+  if (e.target.id === "chgDo") {
+    const L = Number($("chgLevel").value), oldId = $("chgOld").value, newId = $("chgNew").value, l = refs().map(r => Object.assign({}, r));
+    if (!oldId || !newId || !(L >= 2)) return say("Choose the spell to change, the level and the new spell.");
+    if (!doSwap(l, L, oldId, newId)) return say(`${spellData(oldId).name} isn't held at level ${L - 1}.`);
+    S.spells = l; render(); say(`${spellData(oldId).name} → ${spellData(newId).name} from level ${L}.`);
+  }
+  // A prepared spell no longer prepared from a level, nothing in its place (the sheet's maxLevel; 4 Dec 2026).
+  if (e.target.id === "chgDrop") {
+    const L = Number($("chgLevel").value), oldId = $("chgOld").value, l = refs().map(r => Object.assign({}, r));
+    if (!oldId || !(L >= 2)) return say("Choose the spell to drop and the level it goes from.");
+    const old = l.find(r => r.id === oldId && classSpell(r) && activeAt(r, L - 1));
+    if (!old) return say(`${spellData(oldId).name} isn't held at level ${L - 1}.`);
+    old.maxLevel = L - 1;
+    S.spells = l; render(); say(`${spellData(oldId).name} is dropped from level ${L} (last at ${L - 1}).`);
+  }
+});
+// Page state that belongs to the character on screen, cleared when another one opens.
+function resetViewState() {
+  for (const k of Object.keys(pendingSwap)) delete pendingSwap[k];
+  itemUndo = null; profileHtml = ""; panelCache = "";
+}
+$("new").addEventListener("click", () => { S = blank(); resetViewState(); render(); say("Started a new character."); });
+$("load").addEventListener("click", () => {
+  const id = $("loadFrom").value, s = DPR_SAVED.list().concat(DPR_PARTY_SHEETS, DPR_SHEETS).find(x => x.id === id);
+  if (s) { S = clone(s); S.useFeats = S.useFeats !== false; resetViewState(); render(); say(`Opened ${s.name}. Saving makes your own copy, unless it's already one of your saved characters.`); }
+});
+$("save").addEventListener("click", () => saveNow(false));
+$("saveNew").addEventListener("click", () => saveNow(true));
+$("export").addEventListener("click", () => download(S));
+$("import").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const p = DPR_SAVED.parseFile(await f.text());
+  e.target.value = "";
+  if (p.errors.length) return say(`${f.name}: ${p.errors.join(" ")}`);
+  S = p.sheet; resetViewState(); render(); say(`Opened ${S.name} from the file. Save it to keep it here.`);
+});
+// ---------- saved characters: open, export, delete (moved from the party page, 5 Dec 2026) ----------
+function renderSaved() {
+  const list = DPR_SAVED.list();
+  $("savedCount").textContent = list.length ? `(${list.length})` : "";
+  $("tbSaved").innerHTML = (list.length ? "" : `<tr><td class="muted">No saved characters yet. Save the one on screen, or import a file.</td></tr>`) +
+    list.map(s => `<tr><td>${esc(s.name)}</td><td class="muted">${esc(Object.entries(Object.values(s.classes || {}).reduce((m, c) => { const k = String(c).split(":")[0]; m[k] = (m[k] || 0) + 1; return m; }, {})).map(([c, n]) => `${(C.CLASSES[c] || { name: c }).name} ${n}`).join(" / "))}</td>
+      <td class="acts"><button type="button" class="b" data-open="${s.id}">Open</button> <button type="button" class="b" data-export="${s.id}">Export</button> <button type="button" class="b" data-delete="${s.id}">Delete</button></td></tr>`).join("") +
+    (DPR_SAVED.bad || []).map(b => `<tr><td>${esc(b.name)}</td><td colspan="2">Can't be loaded: ${esc(b.errors.join(" "))}</td></tr>`).join("");
+}
+$("tbSaved").addEventListener("click", e => {
+  const op = e.target.closest("[data-open]"), ex = e.target.closest("[data-export]"), del = e.target.closest("[data-delete]");
+  const find = id => DPR_SAVED.list().find(s => s.id === id);
+  if (op) { const s = find(op.dataset.open); if (s) { S = clone(s); S.useFeats = S.useFeats !== false; resetViewState(); render(); say(`Opened ${s.name}.`); } }
+  if (ex) download(find(ex.dataset.export));
+  if (!del) return;
+  if (del.dataset.sure !== "1") { del.dataset.sure = "1"; del.textContent = "Delete: sure?"; return; }
+  const gone = find(del.dataset.delete);
+  DPR_SAVED.remove(del.dataset.delete); renderLoad(); renderSaved();
+  say(`Deleted ${gone ? gone.name : "the character"}. Party seats that had it go back to their default.`);
+});
+const renderLoad0 = renderLoad;
+renderLoad = function () { renderLoad0(); renderSaved(); };
+renderLoad(); render();
+</script>
+</body>
+</html>

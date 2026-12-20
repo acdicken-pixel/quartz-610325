@@ -1,0 +1,84 @@
+{
+ "root": ".",
+ "namespace": "window.SIM._fight",
+ "header": "The fight engine",
+ "parts": [
+  {
+   "file": "sim/fight/core.js",
+   "from": 20,
+   "title": "settings, the characters as the fight sees them, and the rescues each one brings"
+  },
+  {
+   "file": "sim/fight/pricing.js",
+   "from": 311,
+   "title": "what each character's plan is worth (cached), and enemy damage on one character"
+  },
+  {
+   "file": "sim/fight/setup.js",
+   "from": 578,
+   "title": "fight setup (everything that doesn't change during the fight) and conditions on the party"
+  },
+  {
+   "file": "sim/fight/state.js",
+   "from": 1024,
+   "title": "the fight's state (copied for each option a caster considers), effects on creatures and on allies"
+  },
+  {
+   "file": "sim/fight/transform.js",
+   "from": 1295,
+   "title": "transformations (Polymorph, True Polymorph, Shapechange, Animal Shapes) and damage bookkeeping"
+  },
+  {
+   "file": "sim/fight/creature_spells.js",
+   "from": 1440,
+   "title": "creature spellcasting (Counterspell, Dispel Magic, Shield, concentration)"
+  },
+  {
+   "file": "sim/fight/turns_party.js",
+   "from": 1582,
+   "title": "a character's turn: its damage, spell slots, casting a spell, allies' strikes"
+  },
+  {
+   "file": "sim/fight/turns_enemy.js",
+   "from": 2153,
+   "title": "the enemies' turn"
+  },
+  {
+   "file": "sim/fight/rounds.js",
+   "from": 2508,
+   "title": "a round's start and end, the score the choices maximise, and playing the fight forward"
+  },
+  {
+   "file": "sim/fight/rescues.js",
+   "from": 2704,
+   "title": "rescues: what a reroll or bonus is worth on a miss or a failed save"
+  },
+  {
+   "file": "sim/fight/hp.js",
+   "from": 2741,
+   "title": "hit points: going down, temporary hit points, healing"
+  },
+  {
+   "file": "sim/fight/reactions.js",
+   "from": 2913,
+   "title": "reactions and the round's share of each rescue"
+  },
+  {
+   "file": "sim/fight/choices.js",
+   "from": 3228,
+   "title": "the choices a character weighs on its turn: effect turns, up-casting, heals, summons, Help"
+  },
+  {
+   "file": "sim/fight/day.js",
+   "from": 3443,
+   "title": "the day: HP and resources carried from fight to fight, and what a fight reports as spent"
+  },
+  {
+   "file": "sim/fight/run.js",
+   "from": 3723,
+   "title": "running a fight (both passes) and the played day"
+  }
+ ],
+ "index": "sim/fight/index.js",
+ "indexFrom": 3900
+}

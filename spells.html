@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spell Effects Review</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10); --accent: #2a78d6; --wash: rgba(42,120,214,0.08);
+  --ok: #0f7a3d; --okw: rgba(27,175,122,0.12); --todo: #a35a00; --todow: rgba(237,161,0,0.16); --out: #6b6a66; --outw: rgba(137,135,129,0.14);
+  --s1: #2a78d6; --s7: #6250d6; --s4: #eda100;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5; --wash: rgba(57,135,229,0.14);
+    --ok: #4cc58a; --okw: rgba(25,158,112,0.18); --todo: #e9a94a; --todow: rgba(201,133,0,0.2); --out: #a9a7a0; --outw: rgba(137,135,129,0.18);
+    --s1: #3987e5; --s7: #9085e9; --s4: #c98500;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5; --wash: rgba(57,135,229,0.14);
+  --ok: #4cc58a; --okw: rgba(25,158,112,0.18); --todo: #e9a94a; --todow: rgba(201,133,0,0.2); --out: #a9a7a0; --outw: rgba(137,135,129,0.18);
+  --s1: #3987e5; --s7: #9085e9; --s4: #c98500;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 18px; margin: 0 0 4px; }
+h3 { font-size: 15px; margin: 18px 0 6px; display: flex; align-items: center; gap: 8px; }
+a { color: var(--accent); }
+.lede { color: var(--ink-2); margin: 0 0 20px; max-width: 80ch; }
+.sub { color: var(--ink-2); margin: 0 0 12px; font-size: 14px; max-width: 84ch; }
+section { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--axis); white-space: nowrap; }
+th:not(:first-child) { white-space: normal; vertical-align: bottom; min-width: 3.5em; max-width: 8.5em; line-height: 1.25; }   /* P9, 5 Dec 2026 */
+td { border-bottom: 1px solid var(--grid); }
+td.n, th.n { text-align: right; }
+td.note { color: var(--ink-2); min-width: 260px; }
+.chip { display: inline-block; font-size: 12px; border-radius: 999px; padding: 1px 8px; margin: 1px 3px 1px 0; white-space: nowrap; }
+.st-exists { background: var(--okw); color: var(--ok); }
+.st-new { background: var(--todow); color: var(--todo); }
+.st-out { background: var(--outw); color: var(--out); }
+.st-build { background: var(--wash); color: var(--accent); }
+.tag { font-size: 11px; color: var(--muted); }
+.sw { width: 10px; height: 10px; border-radius: 3px; background: var(--c); display: inline-block; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 14px; color: var(--ink-2); margin-bottom: 12px; }
+input[type=search], select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--ring); border-radius: 6px; padding: 4px 8px; }
+input[type=search] { width: 220px; }
+label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.kpis { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0 4px; }
+.kpi { border: 1px solid var(--ring); border-radius: 10px; padding: 10px 14px; min-width: 140px; }
+.kpi b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 13px; color: var(--ink-2); }
+.bar { height: 8px; border-radius: 4px; background: var(--todo); display: inline-block; vertical-align: middle; }
+ol.prio { padding-left: 20px; margin: 6px 0 0; }
+ol.prio li { margin-bottom: 8px; }
+.muted { color: var(--muted); }
+@media (max-width: 520px) { main { padding: 20px 12px 48px; } section { padding: 14px 12px; } td.note { min-width: 200px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Spell Effects Review</h1>
+  <p class="lede">Every 2024 spell, plus the party's spells from other books, sorted by the <b>building blocks</b> an effects system for the <a href="party.html">party simulator</a> would need: "+ to attack rolls", "loses its turn", "attacks against it have Advantage" and so on. This is the review before building. A spell is handled once all of its blocks exist.</p>
+
+  <section>
+    <h2>Summary</h2>
+    <div class="kpis" id="kpis"></div>
+    <p class="sub" id="trust"></p>
+  </section>
+
+  <section>
+    <h2>What to build first</h2>
+    <p class="sub">The blocks the simulator doesn't have yet, ranked by how many of the party's combat spells need them. A spell counts once it's fully covered, so the order shows which builds unlock the most.</p>
+    <ol class="prio" id="prio"></ol>
+  </section>
+
+  <section>
+    <h2>The party's spells</h2>
+    <p class="sub"><span class="chip st-build">in a build</span> already priced in the DPR builds · <span class="chip st-build">in the simulator</span> chosen automatically on the party page · <span class="chip st-exists">exists</span> the block is in the simulator, but the spell isn't wired to it yet · <span class="chip st-new">to build</span> needs a new block · <span class="chip st-out">out of scope</span> needs a battle map, or has no combat effect here.</p>
+    <div id="party"></div>
+  </section>
+
+  <section>
+    <h2>Building blocks</h2>
+    <p class="sub">Each block, which side it acts on, whether the simulator has it, and how many spells use it.</p>
+    <div class="scroll"><table id="blocks"></table></div>
+  </section>
+
+  <section>
+    <h2>All spells</h2>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Search spells or notes" aria-label="Search spells">
+      <label>Block <select id="fBlock"><option value="">Any</option></select></label>
+      <label>Status <select id="fTier">
+        <option value="">Any</option><option value="damage">Damage only (priced already)</option><option value="ready">All blocks exist</option>
+        <option value="new">Needs a new block</option><option value="out">Out of scope</option><option value="utility">No combat effect</option>
+      </select></label>
+      <label><input type="checkbox" id="fChecked"> Hand-checked only</label>
+      <span id="count" class="muted"></span>
+    </div>
+    <div class="scroll"><table id="all"></table></div>
+  </section>
+</main>
+
+<script src="data/spell_effects.js"></script>
+<script src="data/spells_generated.js"></script>
+<script>
+"use strict";
+const D = window.SPELL_EFFECTS;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const P = D.primitives;
+const STATUS_CLASS = { ready: "st-exists", new: "st-new", out: "st-out" };
+const STATUS_TEXT = { ready: "exists", new: "to build", out: "out of scope" };
+const COMBAT = s => s.prims.some(k => k !== "utility");
+const chip = k => `<span class="chip ${STATUS_CLASS[P[k].status]}" title="${esc(P[k].side)}: ${STATUS_TEXT[P[k].status]}">${esc(P[k].label)}</span>`;
+const lvl = s => (s.level === 0 ? "cantrip" : s.level == null ? "–" : s.level);
+const spellStatus = s => {
+  if (s.inBuild) return `<span class="chip st-build">in a build</span>`;
+  if (s.inSim) return `<span class="chip st-build">in the simulator</span>`;
+  if (!s.inLibrary) return `<span class="chip st-out">not in library</span>`;
+  const t = { damage: ["st-exists", "damage only"], ready: ["st-exists", "blocks exist"], new: ["st-new", "to build"], out: ["st-out", "out of scope"], utility: ["st-out", "no combat effect"] }[s.tier];
+  return `<span class="chip ${t[0]}">${t[1]}</span>`;
+};
+// Spells generated from the library (tools/build_spells.py): the simulator entry each spell has.
+const GEN = window.DPR_SPELLS || {};
+const genId = name => { const w = name.replace(/'/g, "").replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean); return w[0].toLowerCase() + w.slice(1).map(x => x[0].toUpperCase() + x.slice(1).toLowerCase()).join(""); };
+const genOf = s => GEN[genId(s.name)];
+const genStatus = s => {
+  const g = genOf(s);
+  if (!g) return `<span class="muted">–</span>`;
+  const why = esc((g.why || []).join("; "));
+  if (g.status === "auto") return `<span class="chip st-exists" title="${g.reviewed ? "corrected by hand in tools/build_spells.py" : "read from the text"}">${g.dpr ? "damage option" : "condition choice"}${g.reviewed ? " (reviewed)" : ""}</span>`;
+  if (g.status === "check") return `<span class="chip st-new" title="${why}">to check</span><div class="tag">${why}</div>`;
+  return `<span class="muted" title="${why}">not modelled</span>`;
+};
+const facts = s => [s.concentration ? "conc." : "", (s.saves || []).map(x => x.toUpperCase()).join("/") ? (s.saves || []).map(x => x.toUpperCase()).join("/") + " save" : "",
+  s.attack ? "spell attack" : "", s.repeatSave ? "repeat save" : "", s.endsOnDamage ? "ends on damage" : "", s.area ? "area" : ""].filter(Boolean).join(" · ");
+
+// ---------- summary ----------
+const spells = D.spells;
+const party = spells.filter(s => s.party.length);
+const checked = spells.filter(s => s.checked);
+const agree = checked.filter(s => s.inLibrary && JSON.stringify([...s.prims].sort()) === JSON.stringify([...s.auto].sort())).length;
+const tiers = t => spells.filter(s => s.tier === t).length;
+$("kpis").innerHTML = [
+  [spells.length, "spells reviewed"], [checked.length, "checked by hand"], [party.length, "on the party's sheets"],
+  [tiers("damage"), "damage only (priced already)"], [tiers("ready"), "all blocks already exist"], [tiers("new"), "need a new block"],
+  [tiers("utility") + tiers("out"), "no combat effect / need a map"],
+  [Object.values(GEN).filter(g => g.status === "auto" && g.dpr).length, "generated damage options"],
+  [Object.values(GEN).filter(g => g.status === "auto" && g.sim).length, "generated condition choices"],
+  [Object.values(GEN).filter(g => g.status === "check").length, "generated, to check"],
+].map(([n, t]) => `<div class="kpi"><b>${n}</b><span>${esc(t)}</span></div>`).join("");
+$("trust").innerHTML = `Blocks come from hand-written notes for the party's spells and the main combat spells (${checked.length}), and otherwise from a first pass over the library's tags, the conditions each spell inflicts and patterns in its text. ` +
+  `<b>Treat unchecked rows as a first sort:</b> on the hand-checked spells, the first pass agreed fully on only ${agree} of ${checked.filter(s => s.inLibrary).length}, mostly missing riders, saves and movement effects.`;
+
+// ---------- priorities ----------
+{
+  const combatParty = party.filter(s => COMBAT(s) && !s.inBuild && !s.inSim && s.inLibrary);
+  const need = {};
+  for (const s of combatParty) for (const k of s.prims) if (P[k].status === "new") (need[k] = need[k] || []).push(s);
+  // A spell is unlocked by a block when that block is its only missing one.
+  const unlocks = k => need[k].filter(s => s.prims.filter(x => P[x].status === "new").length === 1);
+  const ranked = Object.keys(need).sort((a, b) => need[b].length - need[a].length || unlocks(b).length - unlocks(a).length);
+  const max = Math.max(...ranked.map(k => need[k].length));
+  $("prio").innerHTML = ranked.map(k => {
+    const u = unlocks(k);
+    return `<li><b>${esc(P[k].label)}</b> <span class="bar" style="width:${Math.round(80 * need[k].length / max)}px"></span> ${need[k].length} party spell${need[k].length === 1 ? "" : "s"}: ${need[k].map(s => esc(s.name) + ` <span class="tag">(${s.party.join(", ")})</span>`).join(", ")}.` +
+      (u.length ? ` <span class="muted">On its own it completes ${u.map(s => esc(s.name)).join(", ")}.</span>` : "") + `</li>`;
+  }).join("");
+}
+
+// ---------- party ----------
+{
+  const COLORS = { Adam: "var(--s7)", Dem: "var(--s4)", Jarrod: "var(--s1)" };
+  const rank = s => (s.inBuild || s.inSim ? 0 : !COMBAT(s) ? 4 : s.tier === "new" ? 1 : s.tier === "ready" || s.tier === "damage" ? 2 : 3);
+  // Whoever the spell data names (tools/classify_spells.py), the three first in their usual order.
+  const who0 = [...new Set(party.flatMap(s => s.party))].sort((a, b) => ((COLORS[a] ? 0 : 1) - (COLORS[b] ? 0 : 1)) || a.localeCompare(b));
+  $("party").innerHTML = who0.map(who => {
+    const list = party.filter(s => s.party.includes(who)).sort((a, b) => rank(a) - rank(b) || (a.level ?? 99) - (b.level ?? 99) || a.name.localeCompare(b.name));
+    const combat = list.filter(COMBAT);
+    return `<h3><span class="sw" style="--c:${COLORS[who] || "var(--s8)"}"></span>${esc(who)} <span class="muted" style="font-weight:400">${list.length} spells, ${combat.length} with a combat effect</span></h3>
+      <div class="scroll"><table><tr><th>Spell</th><th class="n">Level</th><th>Status</th><th>Blocks</th><th>How it works</th></tr>` +
+      list.map(s => `<tr><td>${esc(s.name)}<div class="tag">${esc(s.source)}${facts(s) ? " · " + esc(facts(s)) : ""}</div></td><td class="n">${lvl(s)}</td><td>${spellStatus(s)}</td>
+        <td>${s.prims.filter(k => k !== "utility").map(chip).join("") || '<span class="muted">–</span>'}</td><td class="note">${esc(s.note)}</td></tr>`).join("") +
+      `</table></div>`;
+  }).join("");
+}
+
+// ---------- blocks ----------
+{
+  const partyCount = k => party.filter(s => s.prims.includes(k)).length;
+  const keys = Object.keys(P).sort((a, b) => ({ ally: 0, either: 1, enemy: 2, other: 3 }[P[a].side] - { ally: 0, either: 1, enemy: 2, other: 3 }[P[b].side]) || P[b].spells - P[a].spells);
+  $("blocks").innerHTML = `<tr><th>Block</th><th>Acts on</th><th>Simulator</th><th class="n">Spells</th><th class="n">Party spells</th><th>Examples</th></tr>` +
+    keys.map(k => `<tr><td>${esc(P[k].label)}</td><td>${esc(P[k].side)}</td><td><span class="chip ${STATUS_CLASS[P[k].status]}">${STATUS_TEXT[P[k].status]}</span></td>
+      <td class="n">${P[k].spells}</td><td class="n">${partyCount(k)}</td><td class="note">${esc(P[k].examples)}</td></tr>`).join("");
+  $("fBlock").innerHTML += keys.map(k => `<option value="${k}">${esc(P[k].label)}</option>`).join("");
+}
+
+// ---------- all spells ----------
+function renderAll() {
+  const q = $("q").value.trim().toLowerCase(), b = $("fBlock").value, t = $("fTier").value, c = $("fChecked").checked;
+  const rows = spells.filter(s => (!q || (s.name + " " + s.note).toLowerCase().includes(q)) && (!b || s.prims.includes(b)) && (!t || s.tier === t) && (!c || s.checked))
+    .sort((x, y) => (x.level ?? 99) - (y.level ?? 99) || x.name.localeCompare(y.name));
+  $("count").textContent = `${rows.length} of ${spells.length}`;
+  $("all").innerHTML = `<tr><th>Spell</th><th class="n">Level</th><th>Status</th><th>Generated entry</th><th>Blocks</th><th>Checked</th><th>Notes</th></tr>` +
+    rows.map(s => `<tr><td>${esc(s.name)}<div class="tag">${esc(s.source)}${s.party.length ? " · " + esc(s.party.join(", ")) : ""}${facts(s) ? " · " + esc(facts(s)) : ""}</div></td>
+      <td class="n">${lvl(s)}</td><td>${spellStatus(s)}</td><td>${genStatus(s)}</td><td>${s.prims.filter(k => k !== "utility").map(chip).join("") || '<span class="muted">–</span>'}</td>
+      <td>${s.checked ? "by hand" : `<span class="muted" title="${esc(s.autoWhy.join("; "))}">first pass</span>`}</td><td class="note">${esc(s.note)}</td></tr>`).join("");
+}
+["q", "fBlock", "fTier", "fChecked"].forEach(id => $(id).addEventListener("input", renderAll));
+renderAll();
+</script>
+</body>
+</html>

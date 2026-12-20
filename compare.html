@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare Parties</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10); --accent: #2a78d6; --wash: rgba(42,120,214,0.08);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #6250d6;
+  --warn: #b25f00; --warnBg: #fdf1df; --good: #13805a; --bad: #c93433; --okBg: #e3f5ec;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5; --wash: rgba(57,135,229,0.14);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #9085e9;
+    --warn: #e39b45; --warnBg: #33250f; --good: #3fc493; --bad: #e66767; --okBg: #12372a;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5; --wash: rgba(57,135,229,0.14);
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #9085e9;
+  --warn: #e39b45; --warnBg: #33250f; --good: #3fc493; --bad: #e66767; --okBg: #12372a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 18px; margin: 0 0 4px; }
+h3 { font-size: 15px; margin: 18px 0 4px; }
+a { color: var(--accent); }
+.lede { color: var(--ink-2); margin: 0 0 20px; max-width: 76ch; }
+.sub { color: var(--ink-2); margin: 0 0 12px; font-size: 14px; max-width: 84ch; }
+.muted { color: var(--muted); }
+section { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px 20px; margin-bottom: 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 14px; color: var(--ink-2); margin: 8px 0; }
+button, select, input[type="text"] { font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--ring); background: var(--surface); color: var(--ink); }
+button { cursor: pointer; }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.small { padding: 2px 8px; font-size: 13px; }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 13.5px; margin: 6px 0; min-width: 480px; }
+th, td { border-bottom: 1px solid var(--grid); padding: 5px 10px; text-align: right; white-space: nowrap; }
+th { color: var(--ink-2); font-weight: 600; }
+/* P9 (5 Dec 2026): a long header over short figures wraps to fit them; the first column stays on one line. */
+th:not(:first-child) { white-space: normal; vertical-align: bottom; min-width: 3.5em; max-width: 8.5em; line-height: 1.25; }
+td.l, th.l { text-align: left; } td.w { white-space: normal; min-width: 180px; }
+.chip { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 12px; border: 1px solid var(--ring); margin: 1px 4px 1px 0; }
+.chip.ok { background: var(--okBg); } .chip.old { background: var(--warnBg); color: var(--warn); border-color: transparent; }
+.notice { background: var(--warnBg); color: var(--warn); border-radius: 8px; padding: 8px 12px; font-size: 14px; margin: 8px 0; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: baseline; }
+.up { color: var(--good); } .down { color: var(--bad); }
+code { font-size: 13px; }
+#chart svg { width: 100%; max-width: 860px; height: auto; display: block; }
+progress { vertical-align: middle; width: 160px; }
+.seatRow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 14px; color: var(--ink-2); margin: 6px 0; }
+.seatRow select { max-width: 230px; }
+.band { fill: var(--okBg); }
+td.num { font-variant-numeric: tabular-nums; }
+h3 .muted { font-weight: 400; }
+/* At a glance (Adam, 5 Dec 2026): the spider and dot strips, small multiples, the ahead-or-behind grid, who carries. */
+:root { --pos1: color-mix(in oklab, #2a78d6 22%, transparent); --pos2: color-mix(in oklab, #2a78d6 45%, transparent); --pos3: color-mix(in oklab, #2a78d6 75%, transparent);
+  --neg1: color-mix(in oklab, #d4691e 22%, transparent); --neg2: color-mix(in oklab, #d4691e 45%, transparent); --neg3: color-mix(in oklab, #d4691e 75%, transparent); }
+/* Dark: the same hues stronger, so the faint steps still stand off the dark surface. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pos1: color-mix(in oklab, #3987e5 38%, transparent); --pos2: color-mix(in oklab, #3987e5 62%, transparent); --pos3: #3987e5;
+  --neg1: color-mix(in oklab, #e07a2e 38%, transparent); --neg2: color-mix(in oklab, #e07a2e 62%, transparent); --neg3: #e07a2e; } }
+:root[data-theme="dark"] { --pos1: color-mix(in oklab, #3987e5 38%, transparent); --pos2: color-mix(in oklab, #3987e5 62%, transparent); --pos3: #3987e5;
+  --neg1: color-mix(in oklab, #e07a2e 38%, transparent); --neg2: color-mix(in oklab, #e07a2e 62%, transparent); --neg3: #e07a2e; }
+.filters { padding: 8px 0 10px; border-bottom: 1px solid var(--grid); margin-bottom: 10px; }
+.gTop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; align-items: start; }
+@media (max-width: 760px) { .gTop { grid-template-columns: minmax(0, 1fr); } }
+.pchart svg { display: block; width: 100%; max-width: 440px; height: auto; overflow: visible; }
+.pchart .ring { fill: none; stroke: var(--grid); stroke-width: 1; }
+.pchart .ring.avg { stroke: var(--muted); stroke-dasharray: 3 3; }
+.pchart .spoke { stroke: var(--grid); stroke-width: 1; }
+.pchart .lbl { font-size: 12px; fill: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin-top: 6px; }
+.strips { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+.strip { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; font-size: 13px; color: var(--ink-2); }
+.strip svg { width: 100%; height: 24px; display: block; }
+.strip .track { stroke: var(--grid); stroke-width: 2; stroke-linecap: round; }
+.strip .mid { stroke: var(--muted); stroke-width: 1; }
+.strip.scale .muted { display: flex; justify-content: space-between; font-size: 11px; padding: 0 4px; }
+.multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px 18px; }
+.mini svg { width: 100%; height: auto; display: block; }
+.mini .mt { font-size: 13px; color: var(--ink); margin-bottom: 2px; }
+#setStrip td.best { font-weight: 700; color: var(--ink); }
+#setFavours label { margin-right: 6px; white-space: nowrap; }
+.wmCols { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 18px; }
+.wmCols table, #wmCombos table { border-collapse: collapse; font-size: 13px; width: 100%; }
+.wmCols td, .wmCols th, #wmCombos td, #wmCombos th { padding: 2px 6px; border-bottom: 1px solid var(--grid); text-align: left; }
+.wmCols td.num, #wmCombos td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ins h3 { margin: 14px 0 4px; font-size: 15px; }
+.ins ul { margin: 0; padding-left: 18px; }
+.ins li { margin: 3px 0; line-height: 1.45; }
+.ins li b.n { font-variant-numeric: tabular-nums; }
+.ins .sum { padding: 8px 10px; border: 1px solid var(--grid); border-radius: 6px; margin: 6px 0 2px; line-height: 1.5; }
+.wmCols .bar { display: inline-block; height: 6px; background: var(--s1); border-radius: 0 3px 3px 0; vertical-align: middle; }
+table.ahead td.num { text-align: center; min-width: 34px; }
+.ahead .g0 { background: color-mix(in oklab, var(--grid) 70%, transparent); }
+.ahead .gp1 { background: var(--pos1); } .ahead .gp2 { background: var(--pos2); } .ahead .gp3 { background: var(--pos3); color: #fff; }
+.ahead .gn1 { background: var(--neg1); } .ahead .gn2 { background: var(--neg2); } .ahead .gn3 { background: var(--neg3); color: #fff; }
+.bands { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin: 6px 0 0; }
+.bands span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; background: var(--sw); }
+details > summary { cursor: pointer; }
+
+#sweeps td { vertical-align: top; } #sweeps td.names { min-width: 190px; white-space: normal; line-height: 1.35; } #sweeps .small { font-size: 12px; }
+#sweeps .chips { display: flex; flex-wrap: wrap; gap: 3px; max-width: 260px; } #sweeps .actsIn { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 110px; } #sweeps td.acts details.menu summary { display: block; text-align: center; }
+#sweeps td.acts details.menu { display: block; }
+details.menu { display: inline-block; position: relative; } details.menu summary { list-style: none; cursor: pointer; display: inline-block; padding: 4px 10px; border: 1px solid var(--ring); border-radius: 8px; }
+details.menu summary::-webkit-details-marker { display: none; }
+details.menu .pop { position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.15); }
+.seg { display: inline-flex; border: 1px solid var(--ring); border-radius: 8px; overflow: hidden; vertical-align: middle; }
+.seg button { border: 0; border-radius: 0; background: transparent; color: var(--ink-2); padding: 6px 12px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.hint { cursor: help; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Compare parties</h1>
+  <p class="lede">Play a party through the adventuring day at a range of levels, keep the result, and set kept results side by side. <a href="party.html">Party page</a> · <a href="forecast.html">Encounter forecast</a> · <a href="lab.html">Party lab</a> · <a href="builder.html">Character builder</a> · <a href="index.html">DPR calculator</a></p>
+
+
+
+
+
+  <!-- The overhaul (Adam, 5 Dec 2026, rulings C1-C8 in OPEN_QUESTIONS.md): one filter row, then the charts, the numbers folded. -->
+  <section id="glance">
+    <h2>At a glance</h2>
+    <div class="controls filters">
+      <span id="gChips"></span>
+      <label>Baseline <select id="gBase"></select></label>
+      <label>Level <select id="gLevel"></select></label>
+    </div>
+    <p class="sub" id="gNote"></p>
+    <div id="gBody">
+      <div class="gTop"><div class="pchart" id="gRadar"></div><div id="gStrips"></div></div>
+      <details><summary class="sub">The scorecard's numbers</summary><div class="wrap"><table id="gTable"></table></div></details>
+      <h3>By level <span class="muted">· the whole day at each level, one line a party</span></h3>
+      <div class="multiples" id="gMultiples"></div>
+      <h3>Ahead or behind the baseline <select id="gGridParty"></select></h3>
+      <div class="wrap" id="gGrid"></div>
+      <h3>Who carries <select id="gShare"></select> <span class="muted">· each character's share of the party's damage over the day</span></h3>
+      <div id="gShareChart"></div>
+    </div>
+    <p class="sub" id="glanceEmpty">Tick one or more saved sweeps below to compare them.</p>
+  </section>
+
+  <section id="sets" hidden>
+    <h2>Strategy sets</h2>
+    <div class="controls"><label>Set <select id="setSel"></select></label><span class="muted" id="setNote"></span></div>
+    <div id="setBody">
+      <h3>Best strategy by level <span class="muted">· the setting that served the party best, what decided it and by how much</span></h3>
+      <div id="setWins"></div>
+      <div class="wrap"><table id="setStrip"></table></div>
+      <h3>The trade-off <span class="muted">· the whole day at each level, one line a setting</span></h3>
+      <div class="multiples" id="setMultiples"></div>
+    </div>
+  </section>
+
+  <section id="mattered" hidden>
+    <h2>Party insights</h2>
+    <p class="sub">What's powerful in this party at one level (or a tier) of one sweep, as plain sentences, the biggest first: openings, who makes whom better, the biggest turns, the protection that matters, control. Figures are over the adventuring day; hover a sentence for how it's measured. <b>Explain this level</b> plays the day again with the top moves switched off, alone and in pairs, for the combos.</p>
+    <div class="controls"><label>Sweep <select id="wmSweep"></select></label><label>Level <select id="wmLevel"></select></label><button id="wmExplain">Explain this level: combos</button><span class="muted" id="wmNote" role="status"></span></div>
+    <div id="wmInsights"></div>
+    <div id="wmCombos"></div>
+    <details><summary class="sub">The numbers</summary><div class="wmCols" id="wmCols"></div></details>
+  </section>
+
+  <section>
+    <h2>Saved sweeps</h2>
+    <p class="sub">Tick two or more to compare them; <b>Set as baseline</b> picks the one the others are set against (the first ticked, until you choose). Each sweep remembers the engine it ran on: this copy's engine is <code id="engineId">…</code><span id="engineResults"></span>. Engines of the same results version give the same numbers, so their sweeps compare as equals. A sweep from another engine, another adventuring day, or a party whose characters have changed since is marked. <b>Run again</b> makes a fresh one beside it; <b>Run all outdated again</b>, above the list, replaces each marked sweep with a fresh one.</p>
+    <!-- C13 (Adam, 5 Dec 2026): what's running shows in the corner panel; the status and the rerun buttons sit here, by the list. -->
+    <div class="controls" id="queueBox">
+      <button id="rerunAll" title="Replaces each sweep marked outdated in the list with a fresh one">Run all outdated again</button>
+      <button id="rerunNew" title="Sweeps run before 5 Dec 2026 lack Toughness and Turns denied: play each again, in its place">Re-run for the new measures</button>
+      <button id="stop" hidden>Stop</button>
+    </div>
+    <p class="sub" id="status" role="status">Nothing is running.</p>
+    <p class="sub" id="queueNote" role="status"></p>
+    <div class="wrap"><table id="sweeps"></table></div>
+    <details><summary class="sub">Engine history</summary><div class="wrap"><table id="engineLog"></table></div></details>
+    <div class="controls">
+      <label><button id="importBtn">Import a sweep file</button><input type="file" id="importFile" accept=".json,application/json" hidden></label>
+      <span id="sweepMsg" class="muted" role="status"></span>
+    </div>
+  </section>
+
+  <section id="compareSection">
+    <details id="numbersBox"><summary><h2 style="display:inline">The numbers</h2> <span class="muted">· every measure by level, by tier, by character, resources, who carries; CSV</span></summary>
+    <div id="compareBody">
+      <div id="fairness"></div>
+      <div class="controls">
+        <label>Show <select id="metric"></select></label>
+        <label>for <select id="fight"></select></label>
+        <label><input type="checkbox" id="perMember"> Per party member</label>
+        <label>Baseline <select id="baseSel"></select></label>
+        <label><input type="checkbox" id="asDiff"> As the difference from <span id="firstName">the baseline</span></label>
+        <button id="csv">Download as CSV</button>
+      </div>
+      <p class="sub" id="metricNote"></p>
+      <div id="chart"></div>
+      <!-- C15 (Adam, 5 Dec 2026): By tier first; By level a click away. -->
+      <div class="controls"><span class="seg" id="numTable" role="group" aria-label="Table"><button data-v="tier">By tier</button><button data-v="level">By level</button></span>
+        <span class="muted" id="numTableNote"></span></div>
+      <div class="wrap" id="byTierBox"><table id="byTier"></table></div>
+      <div class="wrap" id="byLevelBox"><table id="byLevel"></table></div>
+      <h3>By character</h3>
+      <div class="controls"><label>Level <select id="charLevel"></select></label></div>
+      <div class="wrap"><table id="byChar"></table></div>
+      <h3>Resources by character <span class="muted">· at the level above; hover a share of features to see each one</span></h3>
+      <div class="wrap"><table id="byRes"></table></div>
+      <h3>Who carries <span class="muted">· each character's share of the party's damage</span></h3>
+      <div class="controls"><label>Sweep <select id="shareSweep"></select></label></div>
+      <div class="wrap"><table id="byShare"></table></div>
+    </div>
+    <p class="sub" id="compareEmpty">Tick at least one saved sweep above.</p>
+    </details>
+  </section>
+
+  <section>
+    <details id="runBox"><summary><h2 style="display:inline">Run a sweep</h2></summary>
+    <p class="sub">A sweep plays the adventuring day in order at each level, with the party page's usual settings, and is saved in this browser when it finishes. The party page also keeps each day it plays here, one level at a time, as a sweep marked "from the party page". Parties come from the party page: save one there, or use the seats it has now. <span id="dayNote"></span></p>
+    <div class="controls">
+      <label>Party <select id="party"></select></label>
+      <label>Levels <input type="text" id="levels" size="30" aria-describedby="rangeNote"></label>
+      <label>Save as <input type="text" id="sweepName" size="24"></label>
+    </div>
+    <div class="seatRow" id="seats" aria-label="The party's seats"></div>
+    <div class="controls">
+      <label>Enemies <select id="enemies"></select></label>
+      <label>Choices favour <select id="favour"></select></label>
+      <button class="primary" id="run">Run the sweep</button>
+    </div>
+    <div class="controls" id="setRow"><span>Strategy set <span class="muted">· the party at each ticked setting, then its best strategy</span></span><span id="setFavours"></span><button id="runSet">Run as a strategy set</button></div>
+    <p class="sub">A <b>strategy set</b> plays the same party and levels once for each ticked "Choices favour" setting (each kept as its own sweep, so it takes that many sweeps' time), then makes a <b>best strategy</b> line from them: at each level, the setting that served the party best, judged on Survival first (the chance of being down), then enemy HP removed, rounds to clear and resources left, each needing a clear margin to decide. The <a href="#sets">Strategy sets</a> section shows it.</p>
+    <p class="sub" id="rangeNote"></p>
+    <p class="sub">The <b>deep dive</b>, every level with each kind of enemy and what every character did written out as a report, is on the <a href="party.html#deepBox">party page</a>, for the party there.</p>
+    </details>
+  </section>
+
+  <section>
+    <h2>Back up saved data</h2>
+    <p class="sub">Saved characters, parties and sweeps, the adventuring day and the pages' settings are kept only in this browser. A backup file holds all of it, to keep somewhere safe or to carry to another browser or computer. <span id="backupNow"></span></p>
+    <div class="controls">
+      <button id="backupSave">Download a backup</button>
+      <button id="backupAdd">Restore from a backup…</button>
+      <button id="backupReplace">Replace everything with a backup…</button>
+      <input type="file" id="backupFile" accept=".json,application/json" hidden>
+      <span id="backupMsg" class="muted" role="status"></span>
+    </div>
+  </section>
+</main>
+
+<script src="data/assumptions.js"></script>
+<script src="data/spells_generated.js"></script>
+<script src="day.js"></script>
+<!-- scripts:plan -->
+<script src="plan/core.js"></script>
+<script src="plan/dice.js"></script>
+<script src="plan/spells.js"></script>
+<script src="plan/build.js"></script>
+<script src="plan/turn.js"></script>
+<script src="plan/day.js"></script>
+<script src="plan/index.js"></script>
+<!-- /scripts:plan -->
+<script src="builds/reference.js"></script>
+<script src="builds/party.js"></script>
+<script src="data/spell_rows.js"></script>
+<script src="data/subclasses.js"></script>
+<script src="builds/classes.js"></script>
+<script src="builds/subclasses.js"></script>
+<script src="data/feats.js"></script>
+<script src="builds/feats.js"></script>
+<script src="builds/choices.js"></script>
+<script src="builds/sheets.js"></script>
+<script src="builds/imported_nat1gaming.js"></script>
+<script src="builds/imported_treantmonk.js"></script>
+<script src="builds/imported_d4deepdive.js"></script>
+<script src="builds/custom_library.js"></script>
+<script src="builds/party_sheets.js"></script>
+<script src="builds/saved_sheets.js"></script>
+<script src="builds/saved_parties.js"></script>
+<script src="builds/saved_sweeps.js"></script>
+<script src="builds/sweep_record.js"></script>
+<script src="builds/deep_dive.js"></script>
+<script src="builds/sweep_runner.js"></script>
+<script src="builds/strategy.js"></script>
+<script src="builds/backup.js"></script>
+<script src="sim/assumptions.js"></script>
+<script src="sim/encounter.js"></script>
+<script src="sim/enemies.js"></script>
+<script src="sim/spells.js"></script>
+<!-- scripts:fight -->
+<script src="sim/fight/core.js"></script>
+<script src="sim/fight/pricing.js"></script>
+<script src="sim/fight/setup.js"></script>
+<script src="sim/fight/state.js"></script>
+<script src="sim/fight/transform.js"></script>
+<script src="sim/fight/creature_spells.js"></script>
+<script src="sim/fight/turns_party.js"></script>
+<script src="sim/fight/turns_enemy.js"></script>
+<script src="sim/fight/rounds.js"></script>
+<script src="sim/fight/rescues.js"></script>
+<script src="sim/fight/hp.js"></script>
+<script src="sim/fight/reactions.js"></script>
+<script src="sim/fight/choices.js"></script>
+<script src="sim/fight/day.js"></script>
+<script src="sim/fight/run.js"></script>
+<script src="sim/fight/index.js"></script>
+<!-- /scripts:fight -->
+<script src="sim/scenarios.js"></script>
+<script src="sim/engine_files.js"></script>
+<script src="sim/pool.js"></script>
+<script src="sim/progress_dock.js"></script>
+<script src="sim/engine_log.js"></script>
+<script src="sim/calibration.js"></script>
+<script src="data/role_lines.js"></script>
+<script src="data/skills.js"></script>
+<script src="builds/skills.js"></script>
+<script src="builds/party_profile.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const build = id => DPR_BUILDS.find(b => b.id === id);
+const DIFF_NAME = { low: "Low", moderate: "Moderate", high: "High" };
+const TEMPLATE_NAME = { solo: "Solo", matched: "Matched", leader: "Leader + minions", horde: "Horde", mixed: "Mixed" };
+const COLORS = ["var(--s1)", "var(--s2)", "var(--s3)", "var(--s4)", "var(--s5)", "var(--s6)"];
+const MAX_PICKED = COLORS.length, MIN_SEATS = SIM.MIN_SEATS || 2, MAX_SEATS = SIM.SEATS.length;
+const mean = xs => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0), sum = xs => xs.reduce((s, x) => s + x, 0);
+const f1 = v => (v === null || v === undefined || Number.isNaN(v) ? "–" : Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(1));
+// "Choices favour", as on the party page: -4 (dealing damage, 4 : 1) … 0 (equal) … 4 (protecting the party, 1 : 4).
+const FAVOUR = [4, 3, 2, 1.5, 1, 1 / 1.5, 1 / 2, 1 / 3, 1 / 4];
+const favourWeights = v => { const r = FAVOUR[Math.max(-4, Math.min(4, Number(v) || 0)) + 4]; return r >= 1 ? { removed: r, taken: 1 } : { removed: 1, taken: 1 / r }; };
+const favourText = v => { const w = favourWeights(v), f = x => String(Math.round(x * 10) / 10); return Number(v) === 0 ? "equal" : Number(v) < 0 ? `dealing damage, ${f(w.removed)} : ${f(w.taken)}` : `protecting the party, ${f(w.removed)} : ${f(w.taken)}`; };
+
+// What this page remembers: the sweeps ticked and what's shown.
+const mem = {
+  get(d) { try { return Object.assign(d, JSON.parse(localStorage.getItem("partySim.compare") || "{}")); } catch (e) { return d; } },
+  set(v) { try { localStorage.setItem("partySim.compare", JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
+};
+const view = mem.get({ setSel: null, picked: [], metric: "down", fight: "day", charLevel: null, perMember: false, asDiff: false, shareSweep: null, baseline: null });
+let engine = null;   // { id, full } once the scripts have been read
+
+// ---------- the parties a sweep can run ----------
+// Saved parties, the party page's seats as they are now, and the parties the calibration uses.
+function partySources() {
+  const out = [];
+  let page = null;
+  try { page = JSON.parse(localStorage.getItem("partySim.state") || "null"); } catch (e) { page = null; }
+  if (page && Array.isArray(page.seats) && page.seats.length) out.push({ key: "page", group: "Party page", name: "The party page's seats now", sweepName: "Party page seats", seats: page.seats, support: page.support || {}, spells: page.spells || {} });
+  for (const p of DPR_PARTIES.list()) out.push({ key: "saved:" + p.id, group: "Saved parties", name: p.name, sweepName: p.name, seats: p.seats, support: p.support || {}, spells: p.spells || {} });
+  out.push({ key: "real", group: "Built in", name: "The real party", sweepName: "Real party", seats: SIM.SEATS.slice(0, 5).map(s => s.options[0]), support: {}, spells: {} });
+  for (const [k, p] of Object.entries(DPR_CALIBRATION.PARTIES)) if (k !== "real") out.push({ key: "cal:" + k, group: "Built in", name: p.name, sweepName: p.name, seats: p.seats, support: {}, spells: {} });
+  return out;
+}
+const missingOf = seats => seats.filter(id => !build(id));
+// The levels every character covers.
+function rangeOf(seats) {
+  const rs = seats.map(id => (build(id) || {}).levelRange || [1, 20]);
+  return [Math.max(...rs.map(r => r[0])), Math.min(...rs.map(r => r[1]))];
+}
+// A fingerprint of the characters as they are now (and the seats' options), to tell when a party has changed.
+// What a sweep keeps is shared with the party page, which saves the day it plays (builds/sweep_record.js).
+const { notModelled, partyPrint, fightRow } = DPR_SWEEP_RECORD;
+// The parts of a character's sheet that differ from the copy a sweep kept, by name ("spells, feats").
+const sheetChanges = (was, now) => (!was || !now ? [] : [...new Set(Object.keys(was).concat(Object.keys(now)))].filter(k => k !== "id" && JSON.stringify(was[k]) !== JSON.stringify(now[k])));
+const onlyFor = (map, ids) => Object.fromEntries(Object.entries(map || {}).filter(([id]) => ids.includes(id)));
+// Every character that can sit in a seat (as on the party page), by group.
+const sittable = () => [...new Set(SIM.SEATS.flatMap(s => s.options))].filter(id => !SIM.RETIRED.has(id)).map(build).filter(Boolean);
+
+// The party being set up: the picked party's seats, with any seat changed, removed or added here.
+let draft = { key: null, seats: [], support: {}, spells: {}, base: [], baseName: "" };
+const pickedSource = () => partySources().find(s => s.key === $("party").value);
+function renderPartyPicker(keep) {
+  const srcs = partySources(), groups = [...new Set(srcs.map(s => s.group))];
+  $("party").innerHTML = groups.map(g => `<optgroup label="${esc(g)}">${srcs.filter(s => s.group === g).map(s => `<option value="${esc(s.key)}">${esc(s.name)}</option>`).join("")}</optgroup>`).join("");
+  const kept = !!keep && srcs.some(s => s.key === keep);
+  if (kept) $("party").value = keep;
+  if (!kept || draft.key !== keep) partyPicked();   // the same party as before keeps the seats, levels and name set for it
+  else renderSeats();
+}
+function partyPicked() {
+  const src = pickedSource();
+  if (!src) return;
+  draft = { key: src.key, seats: src.seats.slice(), support: src.support, spells: src.spells, base: src.seats.slice(), baseName: src.sweepName };
+  if (!missingOf(draft.seats).length) { const [lo, hi] = rangeOf(draft.seats); $("levels").value = DPR_CALIBRATION.LEVELS.filter(L => L >= lo && L <= hi).join(", "); }
+  renderSeats(true);
+}
+// A name for the party as changed: "Real party (Wizard for Dem)", "(without Blu)", "(with Fighter)".
+function draftName() {
+  const short = id => { const b = build(id); return b ? b.short || b.name : id; };
+  const notes = [];
+  draft.seats.forEach((id, i) => { if (i < draft.base.length && id !== draft.base[i]) notes.push(`${short(id)} for ${short(draft.base[i])}`); else if (i >= draft.base.length) notes.push(`with ${short(id)}`); });
+  if (draft.seats.length < draft.base.length) notes.push(`${draft.seats.length} of its ${draft.base.length}`);
+  return draft.baseName + (notes.length ? ` (${notes.join(", ")})` : "");
+}
+function renderSeats(fresh) {
+  const all = sittable(), groups = [...new Set(all.map(b => b.group || "Other"))];
+  const options = sel => groups.map(g => `<optgroup label="${esc(g)}">${all.filter(b => (b.group || "Other") === g).map(b => `<option value="${esc(b.id)}"${b.id === sel ? " selected" : ""}>${esc(b.name)}</option>`).join("")}</optgroup>`).join("");
+  $("seats").innerHTML = `<span>Seats</span>` + draft.seats.map((id, i) => `<select data-seat="${i}" aria-label="Seat ${i + 1}">${build(id) ? (SIM.RETIRED.has(id) ? `<option value="${esc(id)}" selected>${esc(build(id).name)}</option>` : "") : `<option value="${esc(id)}" selected>(missing: ${esc(id)})</option>`}${options(id)}${draft.seats.length > MIN_SEATS ? `<option value="">— leave this seat empty —</option>` : ""}</select>`).join("") +
+    (draft.seats.length < MAX_SEATS ? `<button class="small" id="addSeat">+ seat</button>` : "") + `<span class="muted">Change a seat to try one character in place of another.</span>`;
+  if (fresh || $("sweepName").dataset.auto === $("sweepName").value) { $("sweepName").value = draftName(); $("sweepName").dataset.auto = $("sweepName").value; }
+  checkDraft();
+}
+$("seats").addEventListener("change", e => {
+  const i = e.target.dataset.seat;
+  if (i === undefined) return;
+  if (e.target.value === "") draft.seats.splice(Number(i), 1); else draft.seats[Number(i)] = e.target.value;
+  renderSeats();
+});
+$("seats").addEventListener("click", e => {
+  if (e.target.id !== "addSeat") return;
+  const taken = new Set(draft.seats), next = sittable().find(b => !taken.has(b.id));
+  if (next) { draft.seats.push(next.id); renderSeats(); }
+});
+function levelsWanted() {
+  if (!draft.seats.length || missingOf(draft.seats).length) return [];
+  const [lo, hi] = rangeOf(draft.seats);
+  return [...new Set($("levels").value.split(/[ ,;]+/).map(Number).filter(n => Number.isInteger(n) && n >= lo && n <= hi))].sort((a, b) => a - b);
+}
+function checkDraft() {
+  const gone = missingOf(draft.seats);
+  if (gone.length) { $("rangeNote").textContent = `This party can't be run: ${gone.length} of its characters aren't in this browser (${gone.join(", ")}). Change those seats or pick another party.`; $("run").disabled = true; return; }
+  const [lo, hi] = rangeOf(draft.seats), n = levelsWanted().length;
+  $("rangeNote").textContent = lo > hi ? "These characters have no level in common." : `${draft.seats.length} characters. Levels ${lo} to ${hi} are possible; ${n} chosen. A level takes roughly half a minute to a minute.`;
+  $("run").disabled = n === 0;
+  $("run").textContent = running ? "Add to the queue" : "Run the sweep";
+}
+$("party").addEventListener("change", partyPicked);
+$("levels").addEventListener("input", checkDraft);
+$("enemies").innerHTML = `<option value="day">as the day has them</option>` + ["mixed", "solo", "matched", "leader", "horde"].map(t => `<option value="${t}">every fight ${esc(TEMPLATE_NAME[t])}</option>`).join("");
+// "adaptive" (package AG, the default): each fight of the day at its best setting; a number: every fight at that setting.
+$("favour").innerHTML = `<option value="adaptive" selected>adaptive (each fight at its best)</option>` + [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(v => `<option value="${v}">${esc(favourText(v))}</option>`).join("");
+function weightsOf(fav) { return fav === "adaptive" ? undefined : favourWeights(fav); }
+
+// ---------- running sweeps, one after another ----------
+// A job: { name, seats, support, spells, partyName, levels, scenario: { enemies, favour }, replaces: sweep id or null }.
+const scenarioOf = s => Object.assign({ enemies: "day", favour: 0 }, s && s.scenario);
+const scenarioText = sc => [sc.enemies === "day" ? "" : `every fight ${TEMPLATE_NAME[sc.enemies] || sc.enemies}`, sc.favour === "adaptive" ? "" : `choices favour ${favourText(sc.favour)}`].filter(Boolean).join("; ");
+const cfgOf = (job, level) => DPR_SWEEP_RECORD.sweepCfg(job.seats, level, job.support, job.spells, weightsOf(job.scenario.favour));
+let running = false, runTicket = 0;
+// For the one-file bundle (7 Dec 2026): a sweep running or waiting, so switching tabs doesn't reload this page under it.
+window.DPR_PAGE_BUSY = () => running || queue.length > 0 || wmBusy;
+let wmBusy = false;   // the combos of "What mattered" playing (package U, U9)
+let inHand = null;   // { job, out } while a sweep runs: Stop keeps the levels it has played (15 Nov 2026)
+const queue = [];
+const say = t => { $("status").innerHTML = t; };
+function showQueue() {
+  $("queueNote").innerHTML = queue.length ? `Waiting, in order: ${queue.map((j, i) => `${i + 1}. <b>${esc(j.name)}</b> (${j.levels.length} level${j.levels.length === 1 ? "" : "s"})`).join("; ")}.` : "";
+  $("stop").hidden = !running; $("stop").textContent = queue.length ? "Stop all" : "Stop";
+  if (!running) DPR_DOCK.set(null);
+  checkDraft();
+}
+function enqueue(job) { queue.push(job); if (!running) next(); else showQueue(); }
+function next() {
+  const job = queue.shift();
+  // The queue done: the last sweep's message stays, and says nothing is running now (5 Dec 2026).
+  if (!job) { running = false; if (!/Nothing is running/.test($("status").innerHTML)) $("status").innerHTML += " Nothing is running now."; showQueue(); renderSweeps(); return; }
+  running = true; showQueue(); renderSweeps();
+  // A sweep that fails (a background worker's error) ends like a stopped one: what it has played is kept, and the
+  // sweeps waiting behind it aren't started, since they'd meet the same failure (15 Nov 2026).
+  runSweep(job).then(next, e => haltSweep(`The sweep failed (${esc((e && e.message) || e)}).`));
+}
+async function runSweep(job) {
+  const ticket = ++runTicket, t0 = performance.now(), mine = () => ticket === runTicket;
+  say(`Starting ${esc(job.name)}…`);
+  if (!(await SIM_POOL.prepare())) { say("Background workers can't start in this browser, so a sweep can't run here."); queue.length = 0; return; }
+  // The playing itself is shared with the party page's deep dive (builds/sweep_runner.js, 5 Dec 2026).
+  const r = await DPR_SWEEP_RUNNER.play(job, { alive: mine, started: x => { inHand = { job, out: x.out, wanted: x.wanted }; },
+    onLevel: (finished, total, mins) => {
+      say(`<b>${esc(job.name)}</b>: ${finished} of ${total} levels played (${mins.toFixed(1)} min)…`);
+      // The progress panel (C13, 5 Dec 2026): in the corner while it runs, with what's waiting and Stop.
+      DPR_DOCK.set({ title: `Sweep: ${job.name}`, value: finished, max: total, text: `${finished} of ${total} levels played · ${mins.toFixed(1)} min`,
+        waiting: queue.map(j => j.name), onStop: () => $("stop").click() });
+    } });
+  if (!r || !mine()) return;
+  const { out, ver, had } = r, levels = job.levels;
+  inHand = null;
+  if (had) DPR_SWEEPS.remove(had.id);   // the finished sweep takes the stopped one's place, under its id
+  const kept = DPR_SWEEPS.save(out);
+  if (kept.errors.length) { say(esc(kept.errors.join(" "))); return; }
+  say(`Saved <b>${esc(kept.sweep.name)}</b>: ${levels.length} levels in ${out.minutes.toFixed(1)} min, engine <code>${esc(ver.id)}</code>.${kept.stored ? "" : " This browser wouldn't store it, so it will go when the page closes."}`);
+  // A sweep run to replace an outdated one takes its place among those ticked; otherwise it's ticked if there's room.
+  const at = job.replaces ? view.picked.indexOf(job.replaces) : -1;
+  if (job.replaces) { DPR_SWEEPS.remove(job.replaces); if (view.baseline === job.replaces) view.baseline = kept.sweep.id; }
+  if (at >= 0) view.picked[at] = kept.sweep.id; else if (!job.replaces && !job.set && !view.picked.includes(kept.sweep.id) && view.picked.length < MAX_PICKED) view.picked.push(kept.sweep.id);
+  // A strategy set's sweep: its best line made again from the set's sweeps so far (package U, U3); the set shown in its section.
+  if (job.set) { const b = DPR_STRATEGY.refresh(job.set.id); view.setSel = job.set.id; if (b && !view.picked.includes(b.id) && view.picked.length < MAX_PICKED && !view.picked.some(id => isBest(DPR_SWEEPS.get(id)) && DPR_SWEEPS.get(id).set.id === job.set.id)) view.picked.push(b.id); }
+  mem.set(view);
+  renderSweeps(); renderCompare();
+}
+$("run").addEventListener("click", () => {
+  const levels = levelsWanted();
+  if (!levels.length) return;
+  const src = pickedSource();
+  enqueue({ name: $("sweepName").value.trim() || draftName(), partyName: draft.seats.join() === draft.base.join() && src ? src.name : draftName(), seats: draft.seats.slice(), support: draft.support, spells: draft.spells, levels,
+    scenario: { enemies: $("enemies").value, favour: $("favour").value === "adaptive" ? "adaptive" : Number($("favour").value) }, replaces: null });
+});
+// A strategy set (package U, U1): one sweep a ticked setting, tagged as one set.
+$("setFavours").innerHTML = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(v => `<label class="small"><input type="checkbox" data-fav="${v}"${DPR_STRATEGY.DEFAULT.includes(v) ? " checked" : ""}> ${esc(DPR_STRATEGY.favourShort(v))}</label>`).join(" ");
+$("runSet").addEventListener("click", () => {
+  const levels = levelsWanted(), favs = [...document.querySelectorAll("#setFavours input:checked")].map(x => Number(x.dataset.fav));
+  if (!levels.length) return;
+  if (favs.length < 2) { say("Tick at least two settings for a strategy set."); return; }
+  const src = pickedSource(), base = $("sweepName").value.trim() || draftName(), id = DPR_STRATEGY.newSetId(base);
+  for (const v of favs) enqueue({ name: `${base} · ${DPR_STRATEGY.favourShort(v)}`, partyName: draft.seats.join() === draft.base.join() && src ? src.name : draftName(), seats: draft.seats.slice(), support: draft.support, spells: draft.spells, levels,
+    scenario: { enemies: $("enemies").value, favour: v }, replaces: null, set: { id, name: base, favour: v } });
+});
+$("stop").addEventListener("click", () => haltSweep("Stopped."));
+// Ends the sweep in hand and drops those waiting. why: how the message starts ("Stopped.", "The sweep failed (...).").
+function haltSweep(why) {
+  const waiting = queue.length;
+  runTicket++; queue.length = 0; SIM_POOL.stop();
+  running = false;
+  // Keep the levels already played as a stopped sweep, which Finish completes (a sweep run to replace another leaves that one be).
+  const h = inHand, done = h ? Object.keys(h.out.levels).length : 0;
+  inHand = null;
+  if (h && done) {
+    if (h.out.id) DPR_SWEEPS.remove(h.out.id);
+    const kept = DPR_SWEEPS.save(Object.assign(h.out, { partial: { wanted: h.wanted } }));
+    say(kept.errors.length ? esc(kept.errors.join(" ")) : `${why} Kept <b>${esc(kept.sweep.name)}</b> with the ${done} of ${h.wanted.length} levels played; <b>Finish</b> in the list below plays the rest.${waiting ? ` The ${waiting} waiting ${waiting === 1 ? "sweep wasn't" : "sweeps weren't"} started.` : ""}`);
+    if (!kept.errors.length && !view.picked.includes(kept.sweep.id) && view.picked.length < MAX_PICKED) view.picked.push(kept.sweep.id);
+  } else say(`${why} No level was finished, so nothing was kept.${waiting ? ` The ${waiting} waiting ${waiting === 1 ? "sweep wasn't" : "sweeps weren't"} started.` : ""}`);
+  showQueue(); renderSweeps(); renderCompare();
+}
+// The levels a stopped sweep still lacks.
+const missingLevels = s => (s.partial ? s.partial.wanted.filter(L => !s.levels[L]) : []);
+const finishJob = s => ({ name: s.name, partyName: s.party.name, seats: s.party.seats, support: s.party.support, spells: s.party.spells, levels: missingLevels(s), scenario: scenarioOf(s), replaces: null, into: s.id, set: s.set || undefined });
+const rerunJob = (s, replaces) => ({ name: s.name, partyName: s.party.name, seats: s.party.seats, support: s.party.support, spells: s.party.spells, levels: s.partial ? s.partial.wanted : levelsOf(s), scenario: scenarioOf(s), replaces: replaces ? s.id : null, set: s.set || undefined });
+// A strategy set's best line is made from its sweeps, never played: running it again plays each of them again (package U).
+const isBest = s => !!(s && s.set && s.set.best);
+const rerunSet = (s, replaces) => DPR_STRATEGY.members(s.set.id).forEach(m => { if (canRerun(m) && !queue.some(j => j.replaces === m.id)) enqueue(rerunJob(m, replaces)); });
+
+// ---------- saved sweeps ----------
+const levelsOf = s => Object.keys(s.levels).map(Number).sort((a, b) => a - b);
+// An engine's results version (sim/engine_log.js): what the sweep recorded, else the log's for its id; null when unknown.
+const resultsOf = e => (e && e.results !== undefined && e.results !== null ? e.results : DPR_ENGINE_LOG.resultsOf(e && e.id));
+// The same numbers as this copy's engine would give: the same engine, or one the log puts in the same results version.
+const engineSame = s => !!engine && (s.engine.id === engine.id || (resultsOf(s.engine) !== null && resultsOf(s.engine) === resultsOf(engine)));
+// What a comparison needs to match between sweeps: the results version when known, else the engine itself.
+const engineKind = e => (resultsOf(e) !== null ? `results version ${resultsOf(e)}` : `engine ${e.id}`);
+// What stands between a sweep and a fair comparison on this copy: [{ kind, text }].
+function staleness(s) {
+  const out = [];
+  if (engine && !engineSame(s)) out.push({ kind: "engine", text: `engine ${s.engine.id}` });
+  if (s.daySig !== DPR_DAY.sig()) out.push({ kind: "day", text: "another day" });
+  const gone = missingOf(s.party.seats);
+  if (gone.length) out.push({ kind: "party", text: "characters missing" });
+  else if (s.party.print !== partyPrint(s.party.seats, s.party.support, s.party.spells)) {
+    // Which characters, and what of them, when the sweep kept their sheets.
+    const who = (s.party.sheets || []).map((was, i) => { const ch = sheetChanges(was, build(s.party.seats[i]).sheet); return ch.length ? `${s.party.names[i]} (${ch.join(", ")})` : null; }).filter(Boolean);
+    out.push({ kind: "party", text: "party changed", why: who.length ? `Changed since: ${who.join("; ")}` : "The characters or their options aren't what they were when this ran" });
+  }
+  return out;
+}
+// How many of a sweep's party's features the simulator didn't model when it ran (0 when it didn't record that).
+const gaps = s => (s.party.coverage || []).reduce((n, list) => n + list.length, 0);
+// Saved characters a sweep's party lacks here that the sweep carries a copy of.
+const restorable = s => missingOf(s.party.seats).map(id => (s.party.sheets || [])[s.party.seats.indexOf(id)]).filter(sh => sh && String(sh.id).startsWith("saved-"));
+const canRerun = s => !missingOf(s.party.seats).length;
+function renderSweeps() {
+  renderSets(); renderMattered();
+  const all = DPR_SWEEPS.list();
+  view.picked = view.picked.filter(id => all.some(s => s.id === id));
+  const outdated = all.filter(s => engine && staleness(s).length && canRerun(s));
+  const lacking = all.filter(s => lacksNew(s) && canRerun(s));
+  $("rerunNew").disabled = !lacking.length; $("rerunNew").textContent = lacking.length ? `Re-run for the new measures (${lacking.length})` : "Re-run for the new measures";
+  $("rerunAll").disabled = !outdated.length; $("rerunAll").textContent = outdated.length ? `Run all outdated again (${outdated.length})` : "Run all outdated again";
+  // The baseline is the chosen sweep while it's ticked; else the first ticked.
+  const baseId = view.picked.includes(view.baseline) ? view.baseline : view.picked[0];
+  showBackup();
+  if (!all.length) { $("sweeps").innerHTML = `<tr><td class="l muted">No sweeps saved yet. Run one above.</td></tr>`; return; }
+  // C11 (Adam, 5 Dec 2026): the party gets the room, a name a line; the levels and date under the sweep's name; the chips
+  // stacked; Set as baseline and Run again in view, Rename, Download and Delete in a menu.
+  const shortName = n => String(n).replace(/^Yardstick:\s*/, "").replace(/\s*\((Nat 1 Gaming|Treantmonk|D4 Deep Dive|RPGBOT|[^)]*Gaming)\)$/i, "");
+  $("sweeps").innerHTML = `<tr><th class="l">Compare</th><th class="l">Sweep</th><th class="l">Party</th><th class="l">Engine, day and settings</th><th></th></tr>` +
+    all.map(s => {
+      const Ls = levelsOf(s), stale = staleness(s), i = view.picked.indexOf(s.id), sc = scenarioText(scenarioOf(s)), isBase = i >= 0 && s.id === baseId;
+      const since = engine && s.engine.id !== engine.id ? DPR_ENGINE_LOG.between(s.engine.id, engine.id) : [];
+      const chips = (engine && s.engine.id === engine.id ? `<span class="chip ok" title="Run on this copy's engine">engine ${esc(s.engine.id)}</span>`
+        : engineSame(s) ? `<span class="chip ok" title="Run on an engine that gives the same numbers as this copy's (results version ${resultsOf(s.engine)}). Changed since: ${esc(since.map(e => e.note).join(" ") || "nothing that's logged")}">engine ${esc(s.engine.id)} · same results</span>` : "") +
+        stale.map(x => `<span class="chip old" title="${x.kind === "engine" ? "Run on another engine version: results may differ for that reason alone" : x.kind === "day" ? esc(s.dayLabel) : esc(x.why || "The characters aren't what they were when this ran")}">${esc(x.text)}</span>`).join("") +
+        (s.set ? `<span class="chip" title="${isBest(s) ? `Made from the set's sweeps (${esc(s.set.favours.map(DPR_STRATEGY.favourShort).join(", "))}): at each level the one that served the party best. Run again plays each of them again.` : "One of a strategy set's sweeps"}">${isBest(s) ? "best of" : "strategy set"}: ${esc(s.set.name)}</span>` : "") +
+        (sc && !isBest(s) ? `<span class="chip">${esc(sc)}</span>` : "") + (s.auto ? `<span class="chip" title="Saved by the party page when it played the day: each level played there is added to this sweep">from the party page</span>` : "") + (gaps(s) ? `<span class="chip" title="${esc(s.party.coverage.map((list, i) => (list.length ? `${s.party.names[i]}: ${list.join(" ")}` : "")).filter(Boolean).join(" | "))}">${gaps(s)} not modelled</span>` : "") +
+        (s.partial ? `<span class="chip old" title="Stopped before it finished: levels ${esc(missingLevels(s).join(", "))} weren't played">stopped: ${Ls.length} of ${s.partial.wanted.length} levels</span>` : "") + (s.format >= 4 ? "" : `<span class="chip" title="Run before ${s.format >= 3 ? "limited features" : "spell slots and limited features"} were recorded${s.format >= 2 ? "" : ", and before healing, conditions and starting HP were"}">fewer measures</span>`);
+      return `<tr>
+        <td class="l"><label><input type="checkbox" data-pick="${esc(s.id)}"${i >= 0 ? " checked" : ""}${i < 0 && view.picked.length >= MAX_PICKED ? " disabled" : ""}> ${i >= 0 ? `<span class="sw" style="background:${COLORS[i]}" title="Shown, in this colour"></span>` : ""}</label></td>
+        <td class="l"><b>${esc(s.name)}</b>${isBase ? ` <span class="chip ok" title="The other ticked sweeps are set against this one">baseline</span>` : ""}<div class="muted small">levels ${Ls.length ? `${Ls[0]}–${Ls[Ls.length - 1]} (${Ls.length})` : "none"} · ${esc(String(s.when).slice(0, 10))}</div></td>
+        <td class="l names" title="${esc(s.party.names.join(", "))}">${s.party.names.map(n => `<div>${esc(shortName(n))}</div>`).join("")}</td>
+        <td class="l"><div class="chips">${chips}</div><div class="muted small">${esc(s.dayLabel || "")}</div></td>
+        <td class="l acts"><div class="actsIn"><button class="small" data-base="${esc(s.id)}"${isBase || (i < 0 && view.picked.length >= MAX_PICKED) ? " disabled" : ""} title="Set the other ticked sweeps against this one${i < 0 ? " (and tick it)" : ""}">Set as baseline</button> ${restorable(s).length ? `<button class="small" data-restore="${esc(s.id)}" title="Save the copies this sweep kept of ${esc(restorable(s).map(x => x.name).join(", "))} back into this browser">Restore its characters</button> ` : ""}${s.partial ? `<button class="small" data-finish="${esc(s.id)}"${canRerun(s) && engine && !stale.length ? "" : " disabled"} title="${stale.length ? "The engine, day or party has changed since: use Run again" : "Play the levels it lacks"}">Finish</button> ` : ""}<button class="small" data-again="${esc(s.id)}"${canRerun(s) ? "" : " disabled"}>Run again</button> <details class="menu"><summary class="small" title="Rename, download or delete" aria-label="More">⋯</summary><div class="pop"><button class="small" data-rename="${esc(s.id)}">Rename</button><button class="small" data-file="${esc(s.id)}">Download</button><button class="small" data-del="${esc(s.id)}">Delete</button></div></details></div></td>
+      </tr>`;
+    }).join("");
+}
+$("sweeps").addEventListener("change", e => {
+  const id = e.target.dataset.pick;
+  if (!id) return;
+  view.picked = e.target.checked ? view.picked.concat(id).slice(0, MAX_PICKED) : view.picked.filter(x => x !== id);
+  mem.set(view); renderSweeps(); renderCompare();
+});
+const saveFile = (name, text, type) => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("sweeps").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const s = DPR_SWEEPS.get(b.dataset.restore || b.dataset.finish || b.dataset.base || b.dataset.again || b.dataset.rename || b.dataset.file || b.dataset.del);
+  if (!s) return;
+  if (b.dataset.restore) {
+    const res = restorable(s).map(sh => DPR_SAVED.save(sh)), bad = res.flatMap(r => r.errors || []);
+    if (bad.length) { $("sweepMsg").textContent = bad.join(" "); return; }
+    alert(`Restored ${restorable(s).map(x => x.name).join(", ")}. The page will now reload.`); location.reload(); return;
+  }
+  if (b.dataset.finish) { enqueue(finishJob(s)); return; }
+  if (b.dataset.again && isBest(s)) { rerunSet(s, false); return; }
+  if (b.dataset.base) {
+    if (!view.picked.includes(s.id)) view.picked.push(s.id);
+    view.baseline = s.id; mem.set(view); $("sweepMsg").textContent = `${s.name} is the baseline.`;
+  } else if (b.dataset.del) {
+    if (!confirm(`Delete the sweep "${s.name}"? This can't be undone.`)) return;
+    DPR_SWEEPS.remove(s.id); $("sweepMsg").textContent = `Deleted ${s.name}.`;
+  } else if (b.dataset.rename) {
+    const name = prompt("Name this sweep", s.name);
+    if (name && name.trim()) DPR_SWEEPS.rename(s.id, name);
+  } else if (b.dataset.file) {
+    saveFile(`sweep-${s.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${String(s.when).slice(0, 10)}-${s.engine.id}.json`, DPR_SWEEPS.fileText(s), "application/json");
+    return;
+  } else if (b.dataset.again) { enqueue(rerunJob(s, false)); return; }   // the same party, levels and settings, as things are now
+  renderSweeps(); renderCompare();
+});
+function showNumTable() {
+  const v = view.numTable === "level" ? "level" : "tier";
+  $("numTable").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  $("byTierBox").hidden = v !== "tier"; $("byLevelBox").hidden = v !== "level";
+  $("numTableNote").textContent = v === "tier" ? "the measure averaged over the levels swept in each tier; a difference uses only the levels both sweeps ran" : "the measure at each level swept";
+}
+$("numTable").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; view.numTable = b.dataset.v; mem.set(view); showNumTable(); });
+showNumTable();
+document.addEventListener("click", e => { document.querySelectorAll("details.menu[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
+$("rerunAll").addEventListener("click", () => {
+  for (const s of DPR_SWEEPS.list()) if (!isBest(s) && staleness(s).length && canRerun(s) && !queue.some(j => j.replaces === s.id)) enqueue(rerunJob(s, true));
+});
+$("importBtn").addEventListener("click", () => $("importFile").click());
+$("importFile").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const parsed = DPR_SWEEPS.parseFile(await file.text());
+  e.target.value = "";
+  if (parsed.errors.length) { $("sweepMsg").textContent = parsed.errors.join(" "); return; }
+  const res = DPR_SWEEPS.importFile(parsed);
+  $("sweepMsg").textContent = res.errors.length ? res.errors.join(" ") : res.already ? `${res.sweep.name} is already here.` : `Imported ${res.sweep.name}.`;
+  renderSweeps(); renderCompare();
+});
+
+// ---------- the comparison ----------
+// Each measure: of(level record, fight index or "day", { level, size }) → a number, or null when the sweep doesn't have it.
+// better: -1 when lower is better, 0 when neither. perMember: a party total that "Per party member" divides by the
+// party's size (pets and summons aren't members). band: the calibration band it's judged against, for one fight.
+const anyOf = l => l.anyDown.map(x => 100 * x);
+const fightsOf = (l, k) => (k === "day" ? l.fights : l.fights[k] ? [l.fights[k]] : []);
+const has = (fs, key) => fs.length && fs.every(f => Array.isArray(f[key]) || typeof f[key] === "number");
+const lastOf = (l, k) => (k === "day" ? l.fights[l.fights.length - 1] : l.fights[k]);
+// A character's limited features over the fights in view: [{ name, day, used }] (used includes, for the whole day, what
+// went between fights), or null when the sweep didn't record them.
+const featList = (l, k, ci) => DPR_SWEEP_RECORD.featsOf(fightsOf(l, k), ci, k === "day");
+// Each character's share of its features spent (each feature weighted the same), null for one with none.
+function featShares(l, k) {
+  const fs = fightsOf(l, k);
+  if (!fs.length || !fs.every(f => Array.isArray(f.feats))) return null;
+  return fs[0].feats.map((_, ci) => DPR_SWEEP_RECORD.featShare(featList(l, k, ci)));
+}
+const METRICS = {
+  down: { name: "Average chance of being down", unit: "%", better: -1, band: "avg",
+    note: k => (k === "day" ? "Each character's chance of being down at the end of at least one of the day's fights, averaged over the party. Pick one fight to see it against that difficulty's band." : "Each character's chance of being down at the end of the fight, averaged over the party. The shaded band is where the 2024 DMG puts a fight of this difficulty."),
+    of: (l, k) => (k === "day" ? mean(anyOf(l)) : l.fights[k] ? 100 * mean(l.fights[k].down) : null) },
+  worst: { name: "Worst character's chance of being down", unit: "%", better: -1, band: "worst",
+    note: k => (k === "day" ? "The character most likely to be down at the end of at least one of the day's fights. A bigger party has more candidates for worst." : "The character most likely to be down at the end of the fight, with the band for this difficulty shaded. A bigger party has more candidates for worst."),
+    of: (l, k) => (k === "day" ? Math.max(...anyOf(l)) : l.fights[k] ? 100 * Math.max(...l.fights[k].down) : null) },
+  removed: { name: "Enemy HP removed in the window", unit: "%", better: 1,
+    note: k => `Share of the enemies' HP removed by the last round of the window${k === "day" ? ", averaged over the day's fights" : ""}.`,
+    of: (l, k) => { const fs = fightsOf(l, k); return fs.length ? 100 * mean(fs.map(f => f.removed)) : null; } },
+  clear: { name: "Rounds to clear", unit: " rounds", better: -1,
+    note: k => `Rounds until every enemy is down${k === "day" ? ", averaged over the day's fights" : ""}. A fight not cleared in 10 rounds counts as 10.`,
+    of: (l, k) => { const fs = fightsOf(l, k); return fs.length ? mean(fs.map(f => (f.clear === null ? 10 : Math.min(10, f.clear)))) : null; } },
+  dealt: { name: "Damage dealt in the window", unit: "", better: 1, perMember: true,
+    note: k => `Damage the party deals in the fight's window${k === "day" ? ", added up over the day" : ""}.`,
+    of: (l, k) => { const fs = fightsOf(l, k); return fs.length ? sum(fs.map(f => sum(f.dealt))) : null; } },
+  enemyHp: { name: "Enemy HP faced", unit: "", better: 0, perMember: true,
+    note: k => `The enemies' total HP${k === "day" ? ", added up over the day" : ""}: the task the party was set. Encounters are sized to the party, so per member it should be much the same for parties of any size.`,
+    of: (l, k) => { const fs = fightsOf(l, k); return has(fs, "enemyHp") ? sum(fs.map(f => f.enemyHp)) : null; } },
+  taken: { name: "Damage aimed at the party, of its HP", unit: "%", better: -1,
+    note: k => `Enemy damage aimed at the party in the window, as a share of the party's total HP${k === "day" ? ", added up over the day (so it can pass 100%)" : ""}, before healing and temporary HP.`,
+    of: (l, k) => { const fs = fightsOf(l, k); return fs.length ? 100 * sum(fs.map(f => sum(f.taken))) / sum(fs[0].hp) : null; } },
+  healing: { name: "Healing done in fights", unit: " HP", better: 0, perMember: true,
+    note: k => `HP the party heals during the fight's window${k === "day" ? ", added up over the day" : ""} (not the healing between fights). More isn't better in itself: it's actions and slots not spent on the enemy.`,
+    of: (l, k) => { const fs = fightsOf(l, k); return has(fs, "healing") ? sum(fs.map(f => sum(f.healing))) : null; } },
+  lost: { name: "Turns lost to conditions", unit: " turns", better: -1, perMember: true,
+    note: k => `Turns the party loses to being stunned, paralysed and the like in the window${k === "day" ? ", added up over the day" : ""}.`,
+    of: (l, k) => { const fs = fightsOf(l, k); return has(fs, "lost") ? sum(fs.map(f => sum(f.lost))) : null; } },
+  start: { name: "HP at the start of the fight", unit: "%", better: 1,
+    note: k => `The party's average HP, as a share of its maximum, ${k === "day" ? "going into the day's last fight" : "going into this fight"}: what the earlier fights and the healing between them left.`,
+    of: (l, k) => { const f = lastOf(l, k); return f && Array.isArray(f.start) ? 100 * mean(f.start) : null; } },
+  hitDice: { name: "Hit Dice spent before the fight", unit: "%", better: -1,
+    note: k => `Hit Dice the party has spent on short rests before ${k === "day" ? "the day's last fight" : "this fight"}, as a share of all it has.`,
+    of: (l, k, c) => { const f = lastOf(l, k); return f && Array.isArray(f.hitDice) ? 100 * sum(f.hitDice) / (c.level * c.size) : null; } },
+  slots: { name: "Spell slots spent", unit: "%", better: 0,
+    note: k => `Spell slots the party has spent ${k === "day" ? "by the end of the day, healing between fights included" : "in this fight"}, as a share of all the slots it has for the day (pact slots counted once for each rest). It adds the slots each character's damage plan spends to those its choices in the fight took; where a choice took the place of a plan turn that also used a slot, both are counted, so read it as an upper estimate (no character counts for more than all its slots). Characters without slots aren't in it. Less isn't better in itself: unspent slots are damage or support not used.`,
+    of: (l, k) => {
+      const fs = fightsOf(l, k), each = fs.length ? fs[0].hp.map((_, ci) => DPR_SWEEP_RECORD.slotsOf(fs, ci, k === "day")) : [];
+      if (!each.length || each.some(x => !x)) return null;
+      const total = sum(each.map(x => x.day));
+      return total > 0 ? 100 * sum(each.map(x => x.spent)) / total : null;
+    } },
+  feats: { name: "Limited features spent", unit: "%", better: 0,
+    note: k => `How much of its limited features (Rage, Channel Divinity, Sorcery Points, Superiority Dice, Lay on Hands and the like; not spell slots or free casts of spells) the party has spent ${k === "day" ? "by the end of the day" : "in this fight"}. For each character, each feature's uses spent over its uses for the day (a short-rest feature counted once for each rest), averaged over its features with each weighted the same; then averaged over the characters that have any. The plan's uses and the fight's choices are added, so read it as an upper estimate (no feature counts for more than all its uses). What a short rest spends of a feature's leftovers isn't counted.`,
+    of: (l, k) => { const each = featShares(l, k); if (!each) return null; const have = each.filter(v => v !== null); return have.length ? 100 * mean(have) : null; } },
+};
+const TIERS = [[1, 4], [5, 10], [11, 16], [17, 20]];
+const pickedSweeps = () => view.picked.map(id => DPR_SWEEPS.get(id)).filter(s => s && DPR_SWEEPS.usable(s));
+// A sweep's value of the measure in view at a level (per member when that's ticked and it applies), or null.
+function valueOf(s, L, m = METRICS[view.metric], k = view.fight === "day" ? "day" : Number(view.fight), per = view.perMember) {
+  const l = s.levels[L];
+  if (!l) return null;
+  const v = m.of(l, k, { level: L, size: s.party.seats.length });
+  return v === null || v === undefined || Number.isNaN(v) ? null : per && m.perMember ? v / s.party.seats.length : v;
+}
+
+function renderCompare() {
+  const sweeps = pickedSweeps();
+  $("compareBody").hidden = !sweeps.length; $("compareEmpty").hidden = !!sweeps.length;
+  renderGlance();
+  if (!sweeps.length) return;
+  // Fights every picked sweep has, by place in the day.
+  const nFights = Math.min(...sweeps.map(s => Math.min(...Object.values(s.levels).map(l => l.fights.length))));
+  const sample = Object.values(sweeps[0].levels)[0];
+  $("fight").innerHTML = `<option value="day">the whole day</option>` + Array.from({ length: nFights }, (_, k) => `<option value="${k}">fight ${k + 1} (${esc(DIFF_NAME[sample.fights[k].difficulty] || sample.fights[k].difficulty)})</option>`).join("");
+  if (view.fight !== "day" && !(Number(view.fight) < nFights)) view.fight = "day";
+  $("fight").value = String(view.fight);
+  $("metric").innerHTML = Object.entries(METRICS).map(([key, x]) => `<option value="${key}">${esc(x.name)}</option>`).join("");
+  if (!METRICS[view.metric]) view.metric = "down";
+  $("metric").value = view.metric;
+  const m = METRICS[view.metric], k = view.fight === "day" ? "day" : Number(view.fight), per = view.perMember && !!m.perMember, diffing = view.asDiff && sweeps.length > 1;
+  $("perMember").checked = view.perMember; $("asDiff").checked = view.asDiff; $("asDiff").disabled = sweeps.length < 2;
+  // The baseline: the sweep the others are set against (Adam, 15 Nov 2026). The first ticked one until another is chosen.
+  const base = sweeps.find(s => s.id === view.baseline) || sweeps[0];
+  $("baseSel").innerHTML = sweeps.map(s => `<option value="${esc(s.id)}"${s === base ? " selected" : ""}>${esc(s.name)}</option>`).join("");
+  $("firstName").textContent = base.name;
+  $("metricNote").textContent = m.note(k) + (view.perMember ? (m.perMember ? " Shown per party member: the party's total divided by its number of characters (pets and summons aren't counted as members)." : " This measure is already the same for a party of any size, so per party member changes nothing.") : "");
+
+  // What isn't like for like among the picked sweeps.
+  const notes = [], info = [];
+  const engines = [...new Set(sweeps.map(s => engineKind(s.engine)))];
+  if (engines.length > 1) notes.push(`These sweeps ran on engines that don't give the same numbers (${sweeps.map(s => `${esc(s.name)}: engine ${esc(s.engine.id)}`).join("; ")}), so a difference between them may come from the engine and not the parties. Use Run again on the older ones to compare on this copy's engine${engine ? ` (${esc(engine.id)})` : ""}.`);
+  else if (engine && !engineSame(sweeps[0])) notes.push(`These sweeps all ran on ${esc(engines[0])}, not this copy's (engine ${esc(engine.id)}). They compare fairly with each other; a new sweep won't compare fairly with them.`);
+  if (new Set(sweeps.map(s => s.daySig)).size > 1) notes.push("These sweeps played different adventuring days: " + sweeps.map(s => `${esc(s.name)}: ${esc(s.dayLabel)}`).join("; ") + ".");
+  if (new Set(sweeps.map(s => JSON.stringify(scenarioOf(s)))).size > 1) info.push("These sweeps were run with different settings: " + sweeps.map(s => `${esc(s.name)}: ${esc(scenarioText(scenarioOf(s)) || "the day's own enemies, choices equal")}`).join("; ") + ".");
+  if (sweeps.some(gaps)) info.push("Features the simulator doesn't model, which leave a party undervalued: " + sweeps.map(s => `${esc(s.name)}: ${s.party.coverage ? gaps(s) : "not recorded"}`).join("; ") + ". Hover the mark in the list above to see them.");
+  const sizes = [...new Set(sweeps.map(s => s.party.seats.length))].sort((a, b) => a - b);
+  if (sizes.length > 1) info.push(`The parties are different sizes (${sizes.join(", ")} characters). Encounters are sized to the party, so the chances of being down, the shares and the rounds compare as they are. ${m.perMember ? (view.perMember ? "This measure is a party total, shown here per member, so it compares too." : "<b>This measure is a party total: tick Per party member to compare it.</b>") : "Party totals (damage dealt, enemy HP, healing, turns lost) compare once Per party member is ticked."}`);
+  $("fairness").innerHTML = notes.map(t => `<p class="notice">⚠ ${t}</p>`).join("") + info.map(t => `<p class="sub">${t}</p>`).join("");
+
+  const levels = [...new Set(sweeps.flatMap(levelsOf))].sort((a, b) => a - b);
+  const val = (s, L) => valueOf(s, L), unit = m.unit + (per ? " each" : "");
+  const gap = (s, L) => { const v = val(s, L), b = val(base, L); return v === null || b === null ? null : v - b; };
+  // The band for one fight's difficulty (not for the whole day, whose chance is over several fights, or a difference).
+  const sameFight = k === "day" || sweeps.every(s => Object.values(s.levels).every(l => (l.fights[k] || {}).difficulty === sample.fights[k].difficulty));
+  const band = m.band && k !== "day" && !diffing && sameFight && DPR_CALIBRATION.BANDS[sample.fights[k].difficulty] ? DPR_CALIBRATION.BANDS[sample.fights[k].difficulty][m.band] : null;
+  drawChart(levels, sweeps.map((s, i) => ({ name: s.name, color: COLORS[i], values: levels.map(L => (diffing ? gap(s, L) : val(s, L))), base: s === base })).filter(x => !(diffing && x.base)), m, unit, band, diffing ? base.name : null);
+  const diff = (d) => {
+    if (d === null) return "";
+    if (Math.abs(d) < 0.05) return ` <span class="muted">(same)</span>`;
+    return ` <span class="${m.better === 0 ? "muted" : d * m.better > 0 ? "up" : "down"}">(${d > 0 ? "+" : "−"}${f1(Math.abs(d))})</span>`;
+  };
+  const head = `<th class="l">${"LEVEL"}</th>${sweeps.map((s, i) => `<th><span class="sw" style="background:${COLORS[i]}"></span>${esc(s.name)}${s === base ? (sweeps.length > 1 ? ` <span class="muted">(baseline)</span>` : "") : ` <span class="muted">(against ${esc(base.name)})</span>`}</th>`).join("")}`;
+  const cell = (v, d, s) => `<td class="num">${f1(v)}${v === null ? "" : esc(unit)}${s === base ? "" : diff(d)}</td>`;
+  $("byLevel").innerHTML = `<tr>${head.replace("LEVEL", "Level")}</tr>` + levels.map(L => `<tr><td class="l">${L}</td>${sweeps.map((s, i) => cell(val(s, L), gap(s, L), s)).join("")}</tr>`).join("");
+
+  // By tier: the measure averaged over the levels each sweep ran in the tier.
+  const tierVal = (s, [lo, hi]) => { const vs = levels.filter(L => L >= lo && L <= hi).map(L => val(s, L)).filter(v => v !== null); return vs.length ? mean(vs) : null; };
+  const tiers = TIERS.filter(t => levels.some(L => L >= t[0] && L <= t[1])).map(t => ({ label: `Levels ${t[0]}–${t[1]}`, range: t })).concat({ label: "All levels swept", range: [1, 20] });
+  // The difference is over the levels both sweeps ran, so a sweep with fewer levels isn't set against another's extra ones.
+  const tierGap = (s, [lo, hi]) => { const ds = levels.filter(L => L >= lo && L <= hi).map(L => gap(s, L)).filter(d => d !== null); return ds.length ? mean(ds) : null; };
+  $("byTier").innerHTML = `<tr>${head.replace("LEVEL", "Tier")}</tr>` + tiers.map(t => `<tr><td class="l">${t.label}</td>${sweeps.map((s, i) => cell(tierVal(s, t.range), tierGap(s, t.range), s)).join("")}</tr>`).join("");
+
+  // By character, at one level.
+  if (!levels.includes(view.charLevel)) view.charLevel = levels[Math.floor(levels.length / 2)];
+  $("charLevel").innerHTML = levels.map(L => `<option value="${L}"${L === view.charLevel ? " selected" : ""}>${L}</option>`).join("");
+  const L = view.charLevel, rows = [];
+  sweeps.forEach((s, i) => {
+    const l = s.levels[L];
+    if (!l) { rows.push(`<tr><td class="l"><span class="sw" style="background:${COLORS[i]}"></span>${esc(s.name)}</td><td class="l muted" colspan="6">not run at level ${L}</td></tr>`); return; }
+    const fs = fightsOf(l, k), opt = (key, f) => (has(fs, key) ? f() : "–");
+    s.party.names.forEach((name, ci) => rows.push(`<tr><td class="l">${ci ? "" : `<span class="sw" style="background:${COLORS[i]}"></span>${esc(s.name)}`}</td><td class="l">${esc(name)}</td>
+      <td class="num">${f1(sum(fs.map(f => f.dealt[ci])))}</td><td class="num">${f1(100 * sum(fs.map(f => f.taken[ci])) / l.fights[0].hp[ci])}%</td>
+      <td class="num">${opt("healing", () => f1(sum(fs.map(f => f.healing[ci]))))}</td><td class="num">${opt("lost", () => f1(sum(fs.map(f => f.lost[ci]))))}</td>
+      <td class="num">${f1(k === "day" ? 100 * l.anyDown[ci] : 100 * fs[0].down[ci])}%</td></tr>`));
+  });
+  $("byChar").innerHTML = `<tr><th class="l">Sweep</th><th class="l">Character</th><th>Damage dealt</th><th>Damage aimed at it, of its HP</th><th>Healing done</th><th>Turns lost</th><th>${k === "day" ? "Down at some point" : "Down at the end"}</th></tr>` + rows.join("");
+
+  // Resources by character (15 Nov 2026): slots, limited features and Hit Dice, for the fights in view at that level.
+  const resRows = [];
+  sweeps.forEach((s, i) => {
+    const l = s.levels[L];
+    if (!l) return;
+    const fs = fightsOf(l, k), last = lastOf(l, k), shares = featShares(l, k);
+    s.party.names.forEach((name, ci) => {
+      let slots = "–", feats = "–", dice = "–";
+      if (has(fs, "slots") && has(fs, "slotsDay")) {
+        const d = fs[0].slotsDay[ci], heal = k === "day" && Array.isArray(last.healSlots) ? last.healSlots[ci] || 0 : 0;
+        slots = d > 0 ? `${f1(100 * Math.min(d, sum(fs.map(f => f.slots[ci])) + heal) / d)}% <span class="muted">of ${f1(d)}</span>` : `<span class="muted">none</span>`;
+      }
+      if (shares) {
+        const list = featList(l, k, ci), r2 = v => (Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1));
+        feats = list.length ? `<span title="${esc(list.map(x => `${x.name} ${r2(x.used)} of ${r2(x.day)}`).join(", "))}">${f1(100 * shares[ci])}% <span class="muted">of ${list.length}</span></span>` : `<span class="muted">none</span>`;
+      }
+      if (last && Array.isArray(last.hitDice)) dice = `${f1(last.hitDice[ci])} <span class="muted">of ${L}</span>`;
+      resRows.push(`<tr><td class="l">${ci ? "" : `<span class="sw" style="background:${COLORS[i]}"></span>${esc(s.name)}`}</td><td class="l">${esc(name)}</td><td class="num">${slots}</td><td class="num">${feats}</td><td class="num">${dice}</td></tr>`);
+    });
+  });
+  $("byRes").innerHTML = `<tr><th class="l">Sweep</th><th class="l">Character</th><th>Spell slots spent</th><th>Limited features spent</th><th>Hit Dice spent before ${k === "day" ? "the last fight" : "the fight"}</th></tr>` + resRows.join("");
+
+  // Who carries: each character's share of the party's damage, level by level, for one sweep.
+  if (!sweeps.some(s => s.id === view.shareSweep)) view.shareSweep = sweeps[0].id;
+  $("shareSweep").innerHTML = sweeps.map(s => `<option value="${esc(s.id)}"${s.id === view.shareSweep ? " selected" : ""}>${esc(s.name)}</option>`).join("");
+  const ss = sweeps.find(s => s.id === view.shareSweep);
+  $("byShare").innerHTML = `<tr><th class="l">Level</th>${ss.party.names.map(n => `<th>${esc(n)}</th>`).join("")}<th>An even share</th></tr>` + levelsOf(ss).map(Lv => {
+    const fs = fightsOf(ss.levels[Lv], k), each = ss.party.names.map((_, ci) => sum(fs.map(f => f.dealt[ci]))), total = sum(each), top = Math.max(...each);
+    return `<tr><td class="l">${Lv}</td>${each.map(v => `<td class="num">${v === top && total > 0 ? "<b>" : ""}${total > 0 ? f1(100 * v / total) : "–"}%${v === top && total > 0 ? "</b>" : ""}</td>`).join("")}<td class="num muted">${f1(100 / each.length)}%</td></tr>`;
+  }).join("");
+  mem.set(view);
+}
+$("metric").addEventListener("change", () => { view.metric = $("metric").value; renderCompare(); });
+$("fight").addEventListener("change", () => { view.fight = $("fight").value === "day" ? "day" : Number($("fight").value); renderCompare(); });
+$("charLevel").addEventListener("change", () => { view.charLevel = Number($("charLevel").value); renderCompare(); });
+$("shareSweep").addEventListener("change", () => { view.shareSweep = $("shareSweep").value; renderCompare(); });
+$("perMember").addEventListener("change", () => { view.perMember = $("perMember").checked; renderCompare(); });
+$("asDiff").addEventListener("change", () => { view.asDiff = $("asDiff").checked; renderCompare(); });
+$("baseSel").addEventListener("change", () => { view.baseline = $("baseSel").value; mem.set(view); renderSweeps(); renderCompare(); });
+
+// Every measure for the ticked sweeps, one line each: the whole day and each fight, the value and the value per member.
+$("csv").addEventListener("click", () => {
+  const sweeps = pickedSweeps(), q = x => (typeof x === "number" ? String(+x.toFixed(4)) : `"${String(x === null || x === undefined ? "" : x).replace(/"/g, '""')}"`);
+  const lines = [["sweep", "party", "party size", "engine", "level", "fight", "measure", "value", "per party member"].map(q).join(",")];
+  for (const s of sweeps) for (const L of levelsOf(s)) for (const k of ["day"].concat(s.levels[L].fights.map((_, i) => i))) for (const [, m] of Object.entries(METRICS)) {
+    const v = valueOf(s, L, m, k, false);
+    if (v === null) continue;
+    lines.push([s.name, s.party.names.join(" / "), s.party.seats.length, s.engine.id, L, k === "day" ? "whole day" : `${k + 1} ${s.levels[L].fights[k].difficulty}`, m.name + (m.unit ? ` (${m.unit.trim()})` : ""), v, m.perMember ? v / s.party.seats.length : v].map(q).join(","));
+  }
+  saveFile(`party-comparison-${new Date().toISOString().slice(0, 10)}.csv`, lines.join("\n"), "text/csv");
+});
+
+// A line for each sweep across the levels; a level a sweep didn't run leaves a gap. band: [low, high] shaded.
+// against: the name of the sweep the lines are differences from (the scale then runs below zero too).
+function drawChart(levels, series, m, unit, band, against) {
+  const W = 860, H = 280, L = 54, B = 30, T = 14, R = 16;
+  const vals = series.flatMap(s => s.values).filter(v => v !== null);
+  if (!vals.length || !levels.length) { $("chart").innerHTML = `<p class="sub">Nothing to draw: ${against ? "no other sweep has this measure at these levels" : "none of these sweeps has this measure"}.</p>`; return; }
+  const hi0 = Math.max(0, ...vals, band ? band[1] : 0), lo0 = Math.min(0, ...vals);
+  const step = (() => { const raw = ((hi0 - lo0) || 1) / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; })();
+  const max = Math.max(step, Math.ceil(hi0 / step - 1e-9) * step), min = Math.floor(lo0 / step + 1e-9) * step;
+  const x = i => L + (W - L - R) * (levels.length > 1 ? i / (levels.length - 1) : 0.5), y = v => T + (H - T - B) * (1 - (v - min) / (max - min));
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.name)} by level, one line for each sweep${against ? `, as the difference from ${esc(against)}` : ""}">`;
+  if (band) svg += `<rect class="band" x="${L}" width="${W - L - R}" y="${y(Math.min(max, band[1]))}" height="${Math.max(0, y(band[0]) - y(Math.min(max, band[1])))}"><title>The band for this difficulty: ${band[0]} to ${band[1]}%</title></rect>`;
+  for (let v = min; v <= max + 1e-9; v += step) svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${f1(Math.abs(v) < 1e-9 ? 0 : v)}</text>`;
+  levels.forEach((lv, i) => { svg += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle" font-size="12" fill="var(--ink-2)">${lv}</text>`; });
+  svg += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>`;
+  for (const s of series) {
+    let run = [];
+    const flush = () => { if (run.length > 1) svg += `<polyline points="${run.join(" ")}" fill="none" stroke="${s.color}" stroke-width="2"/>`; run = []; };
+    s.values.forEach((v, i) => { if (v === null) flush(); else run.push(`${x(i)},${y(v)}`); });
+    flush();
+    s.values.forEach((v, i) => { if (v !== null) svg += `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${s.color}" stroke="var(--surface)" stroke-width="2"><title>${esc(s.name)}, level ${levels[i]}: ${against && v > 0 ? "+" : ""}${f1(v)}${esc(unit)}${against ? ` against ${esc(against)}` : ""}</title></circle>`; });
+  }
+  svg += `</svg>`;
+  $("chart").innerHTML = svg + `<p class="sub">${series.map(s => `<span class="sw" style="background:${s.color}"></span>${esc(s.name)}`).join(" &nbsp; ")} <span class="muted">· by level${against ? ` · the difference from ${esc(against)} (the zero line)` : ""}${band ? ` · shaded: the band for this difficulty, ${band[0]}–${band[1]}%` : ""}</span></p>`;
+}
+
+// ---------- at a glance (the overhaul, Adam 5 Dec 2026: rulings C1-C8 in OPEN_QUESTIONS.md) ----------
+// The party chart's eight axes for each ticked sweep against the baseline sweep (builds/party_profile.js): the combat five from
+// the sweep's day at the level, the outside three from the sheets it kept. A tier is the mean of its levels' scores.
+const PP = window.DPR_PARTY_PROFILE, SKS = window.DPR_SKILL_SCORE;
+const sheetsOf = s => s.party.seats.map((id, i) => (s.party.sheets || [])[i] || (build(id) || {}).sheet).filter(Boolean);
+const skCache = new Map();
+function skillsOf(s, L) {
+  const key = `${s.id}|${L}`;
+  if (!skCache.has(key)) { let v = null; try { v = SKS.party(sheetsOf(s), L); } catch (e) { v = null; } skCache.set(key, v); }
+  return skCache.get(key);
+}
+function axesAt(s, base, L) {
+  if (!s.levels[L] || !base.levels[L]) return null;
+  const n = s.party.seats.length, nb = base.party.seats.length;
+  const yards = n !== nb ? { mine: SKS.yardParty(n, L), base: SKS.yardParty(nb, L) } : null;
+  return PP.score(PP.fromLevel(s.levels[L]), PP.fromLevel(base.levels[L]), skillsOf(s, L), skillsOf(base, L), base.name, yards);
+}
+// At a level ("L8") or a tier ("T2"): the axes, each the mean of the levels both sweeps have.
+function axesFor(s, base, pick) {
+  if (pick[0] === "L") return axesAt(s, base, Number(pick.slice(1)));
+  const [lo, hi] = TIERS[Number(pick.slice(1)) - 1], Ls = levelsOf(s).filter(L => L >= lo && L <= hi && base.levels[L]);
+  const each = Ls.map(L => axesAt(s, base, L)).filter(Boolean);
+  if (!each.length) return null;
+  return PP.AXES.map((a, i) => { const vs = each.map(x => x[i].score).filter(v => v !== null); return Object.assign({}, a, { score: vs.length ? Math.round(mean(vs)) : null, metric: `Mean over levels ${Ls.join(", ")}` }); });
+}
+const glanceBase = sweeps => sweeps.find(s => s.id === view.baseline) || sweeps[0];
+function renderGlance() {
+  const sweeps = pickedSweeps();
+  $("gBody").hidden = !sweeps.length; $("glanceEmpty").hidden = !!sweeps.length;
+  if (!sweeps.length) { $("gChips").innerHTML = ""; $("gNote").textContent = ""; return; }
+  const base = glanceBase(sweeps), color = s => COLORS[view.picked.indexOf(s.id)];
+  $("gChips").innerHTML = sweeps.map(s => `<span class="chip" title="${esc(s.party.names.join(", "))}"><span class="sw" style="background:${color(s)}"></span>${esc(s.name)} <span class="muted">(${s.party.seats.length}${s === base ? ", baseline" : ""})</span></span>`).join("");
+  $("gBase").innerHTML = sweeps.map(s => `<option value="${esc(s.id)}"${s === base ? " selected" : ""}>${esc(s.name)}</option>`).join("");
+  // Levels: those the baseline shares with any other ticked sweep (or its own, alone); tiers that have one.
+  const others = sweeps.filter(s => s !== base), shared = levelsOf(base).filter(L => !others.length || others.some(s => s.levels[L]));
+  const opts = shared.map(L => [`L${L}`, `Level ${L}`]).concat(TIERS.map((t, i) => [`T${i + 1}`, `Tier ${i + 1} (levels ${t[0]}–${t[1]})`]).filter(([, , ], i) => shared.some(L => L >= TIERS[i][0] && L <= TIERS[i][1])));
+  if (!opts.some(o => o[0] === view.gLevel)) { const all = shared.filter(L => others.every(s => s.levels[L])); view.gLevel = `L${(all.length ? all : shared)[(all.length ? all : shared).length - 1]}`; }
+  $("gLevel").innerHTML = opts.map(([v, t]) => `<option value="${v}"${v === view.gLevel ? " selected" : ""}>${esc(t)}</option>`).join("");
+  const rows = sweeps.map(s => ({ s, color: color(s), axes: axesFor(s, base, view.gLevel) }));
+  const old = sweeps.filter(s => Object.values(s.levels).some(l => l.fights.some(f => typeof f.stand !== "number")));
+  $("gNote").innerHTML = `Eight scores out of 100: 50 is <b>${esc(base.name)}</b>, the baseline, at the same level; each doubling of what's good (or halving of what's bad) + 25. The combat five come from the sweep's day; Social, Exploration and Knowledge from the characters it kept.` +
+    (new Set(sweeps.map(s => s.party.seats.length)).size > 1 ? ` <span class="muted">The parties are different sizes (${[...new Set(sweeps.map(s => s.party.seats.length))].sort((a, b) => a - b).join(", ")} characters). The combat five compare as they are: encounters are sized to the party. A bigger party covers more skills and spells, so Social, Exploration and Knowledge set each party against a yardstick of its own size first.</span>` : "") +
+    (old.length ? ` <span class="muted">Toughness and Turns denied need a sweep run since 5 Dec 2026: ${esc(old.map(s => s.name).join(", "))} ${old.length === 1 ? "doesn't" : "don't"} have them yet (<b>Re-run for the new measures</b> in Saved sweeps).</span>` : "");
+  // The spider: the shape at a glance, at most three parties (the baseline is the 50 ring); the strips: every party, exactly.
+  const shapes = rows.filter(r => r.axes && (r.s !== base || rows.length === 1)).slice(0, 3);
+  $("gRadar").innerHTML = shapes.length ? glanceRadar(shapes) + (rows.filter(r => r.s !== base && r.axes).length > 3 ? `<p class="muted">The first three parties are drawn; the strips show them all.</p>` : "") : `<p class="muted">No other party has this level.</p>`;
+  $("gStrips").innerHTML = glanceStrips(rows);
+  $("gTable").innerHTML = `<tr><th class="l">Score</th>${rows.map(r => `<th><span class="sw" style="background:${r.color}"></span>${esc(r.s.name)}</th>`).join("")}</tr>` +
+    PP.AXES.map((a, i) => `<tr><td class="l hint" title="${esc(a.hint || "")}">${esc(a.name)}</td>${rows.map(r => { const x = r.axes && r.axes[i]; return `<td class="num" title="${esc(x ? x.metric || "" : "Not run at this level")}">${x && x.score !== null ? x.score : "–"}</td>`; }).join("")}</tr>`).join("");
+  glanceMultiples(sweeps, color);
+  glanceGrid(sweeps, base);
+  glanceShare(sweeps);
+}
+function glanceRadar(shapes) {
+  const Wd = 340, cx = Wd / 2, cy = 160, R = 100, n = PP.AXES.length, f = x => x.toFixed(1);
+  const pt = (i, r) => { const a = (2 * Math.PI * i) / n; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+  let g = [25, 50, 75, 100].map(v => `<circle class="ring${v === 50 ? " avg" : ""}" cx="${cx}" cy="${cy}" r="${f(R * v / 100)}"/>`).join("");
+  g += PP.AXES.map((a, i) => { const [x, y] = pt(i, R), [lx, ly] = pt(i, R + 16), s = Math.sin((2 * Math.PI * i) / n), c = -Math.cos((2 * Math.PI * i) / n);
+    const anchor = s > 0.3 ? "start" : s < -0.3 ? "end" : "middle", dy = c < -0.5 ? -6 : c > 0.5 ? 12 : 4;
+    return `<line class="spoke" x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}"/><text class="lbl hint" x="${f(lx)}" y="${f(ly + dy)}" text-anchor="${anchor}"><title>${esc(`${a.name}: ${a.hint || ""}`)}</title>${esc(a.name)}</text>`; }).join("");
+  for (const r of shapes) {
+    const pts = r.axes.map((a, i) => pt(i, R * Math.max(0, a.score || 0) / 100).map(f).join(",")).join(" ");
+    g += `<polygon points="${pts}" fill="${r.color}" fill-opacity="0.12" stroke="${r.color}" stroke-width="2" stroke-linejoin="round"><title>${esc(r.s.name)}: ${esc(r.axes.map(a => `${a.name} ${a.score === null ? "–" : a.score}`).join(", "))}</title></polygon>`;
+  }
+  return `<svg viewBox="-70 30 ${Wd + 140} ${Wd - 40}" role="img" aria-label="${esc(`Spider chart: ${shapes.map(r => r.s.name).join(", ")}, 50 the baseline`)}">${g}</svg>` +
+    `<div class="legend">${shapes.map(r => `<span><span class="sw" style="background:${r.color}"></span>${esc(r.s.name)}</span>`).join("")}<span class="muted">dashed ring: the baseline (50)</span></div>`;
+}
+// One row an axis: a 0-100 track, the baseline's 50 marked, a dot a party (nudged up and down so equal scores stay visible).
+function glanceStrips(rows) {
+  const Wd = 300, x = v => 8 + (Wd - 16) * v / 100, n = rows.length;
+  return `<div class="strips">` + PP.AXES.map((a, i) => {
+    let dots = "";
+    rows.forEach((r, k) => { const v = r.axes && r.axes[i] ? r.axes[i].score : null; if (v === null) return;
+      const dy = n > 1 ? (k - (n - 1) / 2) * Math.min(5, 14 / n) : 0;
+      dots += `<circle cx="${x(v).toFixed(1)}" cy="${(12 + dy).toFixed(1)}" r="5" fill="${r.color}" stroke="var(--surface)" stroke-width="2"><title>${esc(`${r.s.name}: ${a.name} ${v} on the chart (50 is the baseline)\nMeasured: ${r.axes[i].metric || "–"}`)}</title></circle>`; });
+    return `<div class="strip"><span class="hint" title="${esc(a.hint || "")}">${esc(a.name)}</span><svg viewBox="0 0 ${Wd} 24" role="img" aria-label="${esc(`${a.name}: ${rows.map(r => `${r.s.name} ${r.axes && r.axes[i] && r.axes[i].score !== null ? r.axes[i].score : "not recorded"}`).join(", ")}`)}"><line x1="8" x2="${Wd - 8}" y1="12" y2="12" class="track"/><line x1="${x(50)}" x2="${x(50)}" y1="3" y2="21" class="mid"/>${dots}</svg></div>`;
+  }).join("") + `<div class="strip scale"><span></span><span class="muted"><span>0</span><span>50 baseline</span><span>100</span></span></div></div>`;
+}
+// Small multiples (C3): four measures by level, one line a party, each chart its own scale, the levels shared.
+const MULTIPLES = [
+  { key: "survival", name: "Chance of being down", unit: "%", k: 100, note: "lower is better" },
+  { key: "kill", name: "Rounds to clear", unit: "", k: 1, note: "lower is better" },
+  { key: "denied", name: "Enemy turns denied", unit: "%", k: 100, note: "higher is better" },
+  { key: "toughness", name: "Rounds the party's HP lasts", unit: "", k: 1, note: "higher is better" },
+];
+function glanceMultiples(sweeps, color) {
+  const levels = [...new Set(sweeps.flatMap(levelsOf))].sort((a, b) => a - b);
+  const raw = new Map(sweeps.map(s => [s.id, Object.fromEntries(levelsOf(s).map(L => [L, PP.fromLevel(s.levels[L])]))]));
+  $("gMultiples").innerHTML = MULTIPLES.map(m => {
+    const series = sweeps.map(s => ({ s, color: color(s), vals: levels.map(L => { const r = raw.get(s.id)[L]; return r && r[m.key] !== null && r[m.key] !== undefined ? r[m.key] * m.k : null; }) }));
+    return `<div class="mini"><div class="mt">${esc(m.name)} <span class="muted">· ${m.note}</span></div>${miniChart(levels, series, m)}</div>`;
+  }).join("");
+}
+function miniChart(levels, series, m) {
+  const Wd = 280, H = 150, L = 34, B = 22, T = 8, R = 8, vals = series.flatMap(x => x.vals).filter(v => v !== null);
+  if (!vals.length) return `<p class="muted">Not recorded in these sweeps.</p>`;
+  const hi0 = Math.max(...vals), lo0 = Math.min(0, ...vals), step = (() => { const raw = ((hi0 - lo0) || 1) / 3, p = Math.pow(10, Math.floor(Math.log10(raw))), q = raw / p; return (q <= 1 ? 1 : q <= 2 ? 2 : q <= 5 ? 5 : 10) * p; })();
+  const max = Math.max(step, Math.ceil(hi0 / step - 1e-9) * step), min = Math.floor(lo0 / step + 1e-9) * step;
+  const x = i => L + (Wd - L - R) * (levels.length > 1 ? i / (levels.length - 1) : 0.5), y = v => T + (H - T - B) * (1 - (v - min) / (max - min));
+  let g = "";
+  for (let v = min; v <= max + 1e-9; v += step) g += `<line x1="${L}" x2="${Wd - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--grid)"/><text x="${L - 5}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)">${f1(v)}</text>`;
+  // C14 (Adam, 5 Dec 2026): levels 1, 5, 10, 15 and 20 and the first and last swept, never two labels crowding each other.
+  const placed = [], last = levels.length - 1;
+  const want = [0, last].concat(levels.map((lv, i) => ([1, 5, 10, 15, 20].includes(lv) ? i : -1)).filter(i => i > 0 && i < last));
+  for (const i of [...new Set(want)]) {
+    if (placed.some(px => Math.abs(px - x(i)) < 24)) continue;
+    placed.push(x(i));
+    g += `<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${H - B}" y2="${H - B + 3}" stroke="var(--axis)"/><text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--ink-2)">${levels[i]}</text>`;
+  }
+  for (const sr of series) {
+    let run = [];
+    const flush = () => { if (run.length > 1) g += `<polyline points="${run.join(" ")}" fill="none" stroke="${sr.color}" stroke-width="2" stroke-linejoin="round"/>`; run = []; };
+    sr.vals.forEach((v, i) => { if (v === null) flush(); else run.push(`${x(i).toFixed(1)},${y(v).toFixed(1)}`); });
+    flush();
+    sr.vals.forEach((v, i) => { if (v !== null) g += `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.5" fill="${sr.color}" stroke="var(--surface)" stroke-width="1.5"><title>${esc(`${sr.s.name}, level ${levels[i]}: ${f1(v)}${m.unit}`)}</title></circle><circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="10" fill="transparent"><title>${esc(`${sr.s.name}, level ${levels[i]}: ${f1(v)}${m.unit}`)}</title></circle>`; });
+  }
+  return `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${esc(`${m.name} by level`)}">${g}</svg>`;
+}
+// Ahead or behind (C4): one party's eight scores at each level against the baseline (50): blue ahead, orange behind, grey within 5.
+function glanceGrid(sweeps, base) {
+  const others = sweeps.filter(s => s !== base);
+  if (!others.length) { $("gGridParty").hidden = true; $("gGrid").innerHTML = `<p class="muted">Tick a second sweep to set it against the baseline.</p>`; return; }
+  $("gGridParty").hidden = false;
+  if (!others.some(s => s.id === view.gGrid)) view.gGrid = others[0].id;
+  $("gGridParty").innerHTML = others.map(s => `<option value="${esc(s.id)}"${s.id === view.gGrid ? " selected" : ""}>${esc(s.name)}</option>`).join("");
+  const s = others.find(x => x.id === view.gGrid), Ls = levelsOf(s).filter(L => base.levels[L]);
+  if (!Ls.length) { $("gGrid").innerHTML = `<p class="muted">${esc(s.name)} and the baseline share no level.</p>`; return; }
+  const by = Ls.map(L => axesAt(s, base, L));
+  const shade = v => { if (v === null) return ""; const d = v - 50, a = Math.abs(d); if (a < 5) return "g0"; return (d > 0 ? "gp" : "gn") + (a < 15 ? 1 : a < 30 ? 2 : 3); };
+  $("gGrid").innerHTML = `<table class="ahead"><tr><th class="l">${esc(s.name)} against ${esc(base.name)}</th>${Ls.map(L => `<th>${L}</th>`).join("")}</tr>` +
+    PP.AXES.map((a, i) => `<tr><td class="l">${esc(a.name)}</td>${by.map((ax, j) => { const x = ax && ax[i], v = x ? x.score : null; return `<td class="num ${shade(v)}" title="${esc(`Level ${Ls[j]}: ${v === null ? "not recorded" : v}. ${x ? x.metric || "" : ""}`)}">${v === null ? "–" : v}</td>`; }).join("")}</tr>`).join("") + `</table>` +
+    `<div class="bands"><span style="--sw:var(--neg3)">30+ behind</span><span style="--sw:var(--neg2)">15-30 behind</span><span style="--sw:var(--neg1)">5-15 behind</span><span style="--sw:var(--grid)">within 5 of the baseline</span><span style="--sw:var(--pos1)">5-15 ahead</span><span style="--sw:var(--pos2)">15-30 ahead</span><span style="--sw:var(--pos3)">30+ ahead</span></div>`;
+}
+// Who carries (C5): one bar a level, split by each character's share of the party's damage over the day.
+function glanceShare(sweeps) {
+  if (!sweeps.some(s => s.id === view.shareSweep)) view.shareSweep = sweeps[0].id;
+  $("gShare").innerHTML = sweeps.map(s => `<option value="${esc(s.id)}"${s.id === view.shareSweep ? " selected" : ""}>${esc(s.name)}</option>`).join("");
+  const s = sweeps.find(x => x.id === view.shareSweep), Ls = levelsOf(s), names = s.party.names;
+  const Wd = Math.max(320, Ls.length * 34 + 50), H = 190, L0 = 40, B = 22, T = 6, bw = Math.min(26, (Wd - L0 - 10) / Ls.length - 6);
+  const y = v => T + (H - T - B) * (1 - v);
+  let g = [0, 0.25, 0.5, 0.75, 1].map(v => `<line x1="${L0}" x2="${Wd - 4}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--grid)"/><text x="${L0 - 5}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)">${Math.round(v * 100)}%</text>`).join("");
+  Ls.forEach((Lv, j) => {
+    const fs = s.levels[Lv].fights, each = names.map((_, ci) => sum(fs.map(f => f.dealt[ci] || 0))), total = sum(each), x = L0 + 6 + j * ((Wd - L0 - 10) / Ls.length);
+    let acc = 0;
+    each.forEach((v, ci) => { const sh = total > 0 ? v / total : 0; if (sh <= 0) return;
+      const top = y(acc + sh), bot = y(acc), h = Math.max(0, bot - top - 2);
+      g += `<rect x="${x.toFixed(1)}" y="${(top + 1).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${COLORS[ci % COLORS.length]}"><title>${esc(`Level ${Lv}: ${names[ci]} ${Math.round(100 * sh)}% of the party's damage`)}</title></rect>`;
+      acc += sh; });
+    g += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--ink-2)">${Lv}</text>`;
+  });
+  $("gShareChart").innerHTML = `<svg viewBox="0 0 ${Wd} ${H}" style="max-width:${Wd}px;width:100%" role="img" aria-label="${esc(`${s.name}: each character's share of the party's damage by level`)}">${g}</svg>` +
+    `<div class="legend">${names.map((n, ci) => `<span><span class="sw" style="background:${COLORS[ci % COLORS.length]}"></span>${esc(n)}</span>`).join("")}<span class="muted">· the numbers: Who carries, in The numbers below</span></div>`;
+}
+$("gBase").addEventListener("change", () => { view.baseline = $("gBase").value; mem.set(view); renderSweeps(); renderCompare(); });
+$("gLevel").addEventListener("change", () => { view.gLevel = $("gLevel").value; mem.set(view); renderGlance(); });
+$("gGridParty").addEventListener("change", () => { view.gGrid = $("gGridParty").value; mem.set(view); renderGlance(); });
+$("gShare").addEventListener("change", () => { view.shareSweep = $("gShare").value; mem.set(view); renderCompare(); });
+// Re-run for the new measures (C7): sweeps from before format 5 lack Toughness and Turns denied; each is played again and replaces it.
+const lacksNew = s => Object.values(s.levels).some(l => l.fights.some(f => typeof f.stand !== "number"));
+$("rerunNew").addEventListener("click", () => {
+  for (const s of DPR_SWEEPS.list()) if (!isBest(s) && lacksNew(s) && canRerun(s) && !queue.some(j => j.replaces === s.id)) enqueue(rerunJob(s, true));
+});
+
+// ---------- strategy sets (package U, U2-U4) ----------
+function renderSets() {
+  const all = DPR_SWEEPS.list(), ids = [...new Set(all.filter(s => s.set).map(s => s.set.id))];
+  $("sets").hidden = !ids.length;
+  if (!ids.length) return;
+  if (!ids.includes(view.setSel)) view.setSel = ids[0];
+  const nameOf = id => (all.find(s => s.set && s.set.id === id) || {}).set.name;
+  $("setSel").innerHTML = ids.map(id => `<option value="${esc(id)}"${id === view.setSel ? " selected" : ""}>${esc(nameOf(id))}</option>`).join("");
+  const ms = DPR_STRATEGY.members(view.setSel), best = DPR_STRATEGY.bestOfSet(view.setSel), short = DPR_STRATEGY.favourShort;
+  const stale = ms.filter(s => staleness(s).length || s.partial);
+  $("setNote").innerHTML = `${ms.length} setting${ms.length === 1 ? "" : "s"}: ${esc(ms.map(s => short(s.set.favour)).join(", "))}.` + (stale.length ? ` <span class="chip old">${stale.length} outdated or stopped: Run again on its best line plays them all again</span>` : "");
+  $("setBody").hidden = ms.length < 2;
+  if (ms.length < 2) { $("setNote").innerHTML += " A best strategy needs two or more of the set's sweeps saved."; return; }
+  const color = i => COLORS[i % COLORS.length], order = DPR_STRATEGY.ORDER, nm = key => (order.find(o => o.key === key) || {}).name;
+  const fmt = (key, v) => (key === "kill" ? `${v.toFixed(1)} rounds` : `${v.toFixed(1)} points`);
+  if (best) {
+    const w = DPR_STRATEGY.wins(best), n = Object.keys(best.bestOf).length;
+    $("setWins").innerHTML = `<p class="sub">How often each setting wins: ${ms.map((s, i) => `<span class="sw" style="background:${color(i)}"></span><b>${esc(short(s.set.favour))}</b> ${w[s.set.favour] || 0} of ${n} level${n === 1 ? "" : "s"}`).join(" · ")}.</p>`;
+    const Ls = Object.keys(best.bestOf).map(Number).sort((a, b) => a - b);
+    $("setStrip").innerHTML = `<tr><th>Level</th><th class="l">Best setting</th><th class="l">Decided on</th><th class="l">Margin over the next best</th>${ms.map((s, i) => `<th><span class="sw" style="background:${color(i)}"></span>${esc(short(s.set.favour))}<div class="muted small">down · removed · rounds</div></th>`).join("")}</tr>` +
+      Ls.map(L => { const b = best.bestOf[L];
+        return `<tr><td>${L}</td><td class="l"><b>${esc(short(b.favour))}</b></td><td class="l">${b.key ? esc(nm(b.key)) : "a tie on every measure (nearest to equal kept)"}</td><td class="l">${b.key ? `${fmt(b.key, b.margin)} over ${esc(short(b.runnerUp))}` : "—"}</td>` +
+          ms.map(s => { const x = b.all.find(a => a.favour === s.set.favour); return `<td class="num${x && x.favour === b.favour ? " best" : ""}">${x ? `${x.success.survival.toFixed(1)}% · ${x.success.removed.toFixed(0)}% · ${x.success.kill.toFixed(1)}` : "—"}</td>`; }).join("") + `</tr>`; }).join("");
+  } else { $("setWins").innerHTML = ""; $("setStrip").innerHTML = ""; }
+  const levels = [...new Set(ms.flatMap(levelsOf))].sort((a, b) => a - b);
+  const panels = [["down", "Chance of being down", "%", "lower is better"], ["removed", "Enemy HP removed", "%", "higher is better"], ["clear", "Rounds to clear", "", "lower is better"], ["taken", "Damage aimed at the party, of its HP", "%", "lower is better"]];
+  $("setMultiples").innerHTML = panels.map(([key, name, unit, note]) => {
+    const series = ms.map((s, i) => ({ s: { name: short(s.set.favour) }, color: color(i), vals: levels.map(L => valueOf(s, L, METRICS[key], "day", false)) }));
+    return `<div class="mini"><div class="mt">${esc(name)} <span class="muted">· ${note}</span></div>${miniChart(levels, series, { name, unit })}</div>`;
+  }).join("") + `<div class="legend">${ms.map((s, i) => `<span><span class="sw" style="background:${color(i)}"></span>${esc(short(s.set.favour))}</span>`).join("")}</div>`;
+}
+$("setSel").addEventListener("change", () => { view.setSel = $("setSel").value; mem.set(view); renderSets(); });
+
+// ---------- what mattered (package U, U7-U10) ----------
+const WM_COLS = [
+  ["D", "Damage", "damage dealt over the day: each character's turns by the turn it took, reactions, and attacks its rescues turned into hits", v => v.toFixed(0)],
+  ["P", "Protection", "hit points healed, and hit points prevented on the one protected (resistances, Shield, temporary hit points and the like)", v => `${v.toFixed(0)} HP`],
+  ["C", "Control", "spells and effects landed: the creatures (or allies) reached, each counted by its chance", v => v.toFixed(1)],
+  ["V", "The simulator's choices", "each choice by the simulator's own estimate of what it added to the fight (enemy HP removed against party HP kept, in points)", v => (100 * v).toFixed(1)],
+];
+const wmSweeps = () => { const out = pickedSweeps().slice(); if (view.setSel) for (const s of DPR_STRATEGY.members(view.setSel).concat(DPR_STRATEGY.bestOfSet(view.setSel) || [])) if (!out.some(x => x.id === s.id)) out.push(s); return out; };
+// A level's moves added up over the day: [{ col, kind, id, name, ci, v, n, on, alt }], or null when the sweep didn't record them.
+// on: the one who benefited (protection, a helper's boost), alt: a choice's runner-up [name, value] (package X).
+function movesAt(l) {
+  if (!l || !l.fights.every(f => Array.isArray(f.moves))) return null;
+  const acc = new Map();
+  for (const f of l.fights) for (const [col, kind, id, name, ci, v, n, on, alt] of f.moves) {
+    const o = on === undefined ? -1 : on, k = `${col}|${name}|${ci}|${o}`, a = acc.get(k) || { col, kind, id, name, ci, v: 0, n: 0, on: o, alt: alt || null };
+    a.v += v; a.n += n; if (alt) a.alt = alt; acc.set(k, a);
+  }
+  return [...acc.values()];
+}
+// A tier's moves: each level's, averaged over the levels in it that the sweep has.
+function movesOver(s, Ls) {
+  const per = Ls.map(L => movesAt(s.levels[L])).filter(Boolean);
+  if (!per.length) return null;
+  const acc = new Map();
+  for (const ms of per) for (const m of ms) { const k = `${m.col}|${m.name}|${m.ci}|${m.on}`, a = acc.get(k) || Object.assign({}, m, { v: 0, n: 0 }); a.v += m.v / per.length; a.n += m.n / per.length; acc.set(k, a); }
+  return [...acc.values()];
+}
+// X1, X7a (package X; Adam: "A"): each member's opening in the fight's own plan and its next best: the level's first fight set up as the
+// sweep played it, the member's plan priced again with its first turn ruled out on any slot (variant noOpening); the first two rounds'
+// damage (the target and what an area catches). Worked out by "Explain this level" (a fight's setup takes a few seconds), kept once done.
+const openCache = new Map();
+function openingsFor(s, L) {
+  const key = `${s.id}|${L}`;
+  if (openCache.has(key)) return openCache.get(key);
+  const l = s.levels[L], f0 = l && l.fights[0], sc = scenarioOf(s);
+  const cfg = Object.assign(DPR_SWEEP_RECORD.sweepCfg(s.party.seats, L, s.party.support, s.party.spells, weightsOf(sc.favour)), { rounds: DPR_DAY.current().rounds, difficulty: f0 ? f0.difficulty : "low", template: f0 ? f0.template : "mixed" });
+  const F = SIM._test.setup(cfg), gk = F.enc.groups[0].key, two = p => p.primary.slice(0, 2).reduce((t, x) => t + x, 0) + p.other.slice(0, 2).reduce((t, x) => t + x, 0);
+  const out = s.party.seats.map((_, ci) => {
+    try {
+      const p = F.P(ci, gk), raw = (p.turns || [])[0] || [], first = raw[0];
+      // Round 1's bonus-action start buff (Rage) shown in front of the opening; the next best keeps its own.
+      const named = (q, t) => t.map((x, k) => (k === 0 && ((q.starts || [])[0] || []).length ? q.starts[0].map(n => n + " (bonus action)").concat(x).join(" + ") : x));
+      const labels = named(p, raw);
+      if (!first) return null;
+      const q = F.P(ci, gk, { key: `noOpen:${first}`, noOpening: first }), altRaw = (q.turns || [])[0] || [], alt = named(q, altRaw);
+      return { turns: labels.slice(0, 2), value: two(p), alt: alt.slice(0, 2), altValue: two(q), same: !altRaw[0] || altRaw[0] === first };
+    } catch (e) { return null; }
+  });
+  openCache.set(key, out);
+  return out;
+}
+// The insights (X1-X6, X8): sentences in groups, the biggest first, at most five a group.
+function insightsHtml(s, moves, L, tierLs) {
+  const who = ci => (ci >= 0 ? s.party.names[ci] : "the party"), r0 = v => Math.round(v), r1 = v => (Math.abs(v) >= 10 ? Math.round(v) : Math.round(v * 10) / 10);
+  const short = n => esc(String(n).replace(/\s*\(L\d+ (?:pact )?slot\)/g, "").replace(/\s*\(an ally's turn\)/g, ""));
+  const li = (text, hint) => `<li title="${esc(hint)}">${text}</li>`, B = v => `<b class="n">${v}</b>`;
+  const groups = [];
+  // Summary (X6): who carries, who keeps the party up, who controls.
+  const dmgBy = s.party.seats.map((_, ci) => moves.filter(m => m.col === "D" && m.ci === ci).reduce((t, m) => t + m.v, 0)), dmgAll = dmgBy.reduce((t, x) => t + x, 0);
+  const protBy = s.party.seats.map((_, ci) => moves.filter(m => m.col === "P" && m.ci === ci).reduce((t, m) => t + m.v, 0));
+  const ctrlBy = s.party.seats.map((_, ci) => moves.filter(m => m.col === "C" && m.ci === ci).reduce((t, m) => t + m.v, 0));
+  const top = arr => arr.map((v, ci) => [v, ci]).sort((a, b) => b[0] - a[0]);
+  const carry = top(dmgBy).slice(0, 2).filter(([v]) => v > 0).map(([v, ci]) => `${esc(who(ci))} (${Math.round(100 * v / Math.max(1e-9, dmgAll))}%)`).join(" and ");
+  const [pv, pci] = top(protBy)[0], [cv, cci] = top(ctrlBy)[0];
+  const summary = `<div class="sum">${tierLs ? `Levels ${tierLs[0]}–${tierLs[tierLs.length - 1]} (averaged)` : `At level ${L}`}, the party's damage comes mostly from ${carry || "no one"}.`
+    + (pv > 0 ? ` ${esc(who(pci))} keeps the most HP (${B(r0(pv))} over the day).` : "") + (cv > 0 ? ` ${esc(who(cci))}'s control reaches the most creatures (${B(r1(cv))}).` : "") + `</div>`;
+  // Offence: openings (X1), who makes whom better (X2), biggest turns (X3).
+  const off = [];
+  const opens = [];
+  // Openings: in the fights, each member's most damaging first two rounds; with "Explain this level", against its next best.
+  const opened = !tierLs && openCache.get(`${s.id}|${L}`);
+  s.party.seats.forEach((id, ci) => {
+    const os = moves.filter(m => m.col === "O" && m.ci === ci && m.n > 0);
+    if (!os.length) return;
+    const o = os.slice().sort((a, b) => b.v / b.n - a.v / a.n)[0], per = o.v / o.n;
+    const x = opened && opened[ci], d = x && !x.same ? x.value - x.altValue : null;
+    // With "Explain this level": the first fight's planned opening and its next best, both from the same plan (expected damage).
+    // Without: the day's most damaging opening in the fights (what it dealt there).
+    const [t1, t2] = x ? x.turns : o.name.split(" | "), val = x ? x.value : per;
+    opens.push({ w: val / 3 + (d || 0), html: li(`${esc(who(ci))} opens with ${short(t1)}${t2 ? `, then ${short(t2)}` : ""}: ${B(r0(val))} damage over the first two rounds${d !== null && d >= 0.5 ? `, ${B(r1(d))} more than the next best opening (${short(x.alt[0])}${x.alt[1] ? `, then ${short(x.alt[1])}` : ""})` : d !== null ? `, about the same as the next best (${short(x.alt[0])}${x.alt[1] ? `, then ${short(x.alt[1])}` : ""})` : x && x.same ? " (it has no other opening)" : ""}.`,
+      x ? "The first fight's plan (expected damage on the target and what an area catches), then the same plan with that first turn ruled out on any slot level."
+        : `The day's most damaging opening (${r1(o.n)} of its fights), with the damage it dealt in its first two rounds. "Explain this level" adds the next best opening.`) });
+  });
+  const help = [];
+  for (const m of moves.filter(m => m.col === "B" && m.v > 0.5 && m.ci >= 0 && m.on >= 0)) help.push({ w: m.v, html: li(`${esc(who(m.ci))}'s ${esc(m.name)} gives ${esc(who(m.on))} ${B(r1(m.v))} more damage over the day.`,
+    `Each of ${who(m.on)}'s turns worked out again without ${who(m.ci)}'s effects on that creature and buffs on ${who(m.on)}; the difference is ${who(m.ci)}'s.`) });
+  s.party.seats.forEach((_, ci) => {
+    const turns = moves.filter(m => m.col === "D" && m.kind === "turn" && m.ci === ci && m.n > 0);
+    const uses = turns.reduce((t, m) => t + m.n, 0), avg = uses ? turns.reduce((t, m) => t + m.v, 0) / uses : 0;
+    const bestT = turns.slice().sort((a, b) => b.v / b.n - a.v / a.n)[0];
+    if (!bestT || turns.length < 2) return;
+    const per = bestT.v / bestT.n;
+    if (per - avg < 1) return;
+    off.push({ w: (per - avg) * Math.min(1, bestT.n), html: li(`${esc(who(ci))}'s biggest turn: ${short(bestT.name)}, ${B(r0(per))} damage a turn (the usual turn: ${r0(avg)}).`,
+      `Each turn kind's damage over the times it was taken that day (${r1(bestT.n)}), against the average of all its turns.`) });
+  });
+  for (const m of moves.filter(m => m.col === "D" && (m.kind === "reaction" || m.kind === "rescue") && m.v >= 3 && m.ci >= 0)) off.push({ w: m.v * 0.5, html: li(`${esc(who(m.ci))}'s ${esc(m.name)} adds ${B(r0(m.v))} damage over the day.`, "A reaction's damage, or the attacks a rescue turned into hits.") });
+  groups.push(["Openings", opens]);
+  groups.push(["Biggest turns", off]);
+  groups.push(["Who makes whom better", help]);
+  // Protection (X4).
+  const prot = moves.filter(m => m.col === "P" && m.v >= 2 && m.ci >= 0).map(m => ({ w: m.v, html: li(m.kind === "heal"
+    ? `${esc(who(m.ci))}'s ${esc(m.name)} heals ${B(r0(m.v))} HP over the day.`
+    : `${esc(who(m.ci))}'s ${esc(m.name)}${m.on >= 0 && m.on !== m.ci ? ` on ${esc(who(m.on))}` : ""} prevents ${B(r0(m.v))} HP over the day.`, m.kind === "heal" ? "HP healed in the fights." : "HP the defence kept off, credited to whoever gave it.") }));
+  groups.push(["Protection", prot]);
+  // Control, and the simulator's best choices against their runner-up.
+  const ctrl = moves.filter(m => m.col === "C" && m.v >= 0.3 && m.ci >= 0).map(m => ({ w: m.v * 5, html: li(`${esc(who(m.ci))}'s ${esc(m.name)} reaches ${B(r1(m.v))} creatures or allies over the day.`, "Each creature (or ally) the spell or effect landed on, counted by its chance.") }));
+  groups.push(["Control", ctrl]);
+  // The simulator's best choices against their runner-up: one a member, its most valuable.
+  const best = {};
+  for (const m of moves.filter(m => m.col === "V" && m.v > 0.005 && m.ci >= 0 && m.alt && m.alt.length > 2)) if (!best[m.ci] || m.alt[2] > best[m.ci].alt[2]) best[m.ci] = m;
+  const choice = [];
+  for (const m of Object.values(best)) choice.push({ w: 100 * m.alt[2], html: li(`${esc(who(m.ci))}'s most valuable choice: ${esc(m.name)}, worth ${B(r1(100 * m.alt[2]))} points to the fight at its best cast, against ${r1(100 * m.alt[1])} for ${esc(m.alt[0])}, the next option then.`,
+    "The simulator's own estimate of each choice when it made it (enemy HP removed against party HP kept, in points), against the best other move it weighed at that moment.") });
+  groups.push(["The simulator's best choices", choice]);
+  return summary + groups.map(([g, items]) => `<h3>${g}</h3>` + (items.length ? `<ul>${items.sort((a, b) => b.w - a.w).slice(0, 5).map(x => x.html).join("")}</ul>` : `<p class="muted">Nothing that stands out.</p>`)).join("");
+}
+function renderMattered() {
+  const list = wmSweeps();
+  $("mattered").hidden = !list.length;
+  if (!list.length) return;
+  if (!list.some(s => s.id === view.wmSweep)) view.wmSweep = list[0].id;
+  $("wmSweep").innerHTML = list.map(s => `<option value="${esc(s.id)}"${s.id === view.wmSweep ? " selected" : ""}>${esc(s.name)}</option>`).join("");
+  const s = list.find(x => x.id === view.wmSweep), Ls = levelsOf(s);
+  // A level, or a tier (X8): "T1".."T4" averaged over the levels swept in it.
+  const tiers = TIERS.map((t, i) => [`T${i + 1}`, Ls.filter(L => L >= t[0] && L <= t[1])]).filter(([, x]) => x.length > 1);
+  const valid = Ls.map(String).concat(tiers.map(t => t[0]));
+  if (!valid.includes(String(view.wmLevel))) view.wmLevel = Ls[Ls.length - 1];
+  $("wmLevel").innerHTML = Ls.map(L => `<option value="${L}"${String(L) === String(view.wmLevel) ? " selected" : ""}>${L}${isBest(s) && s.bestOf && s.bestOf[L] ? ` (${esc(DPR_STRATEGY.favourShort(s.bestOf[L].favour))})` : ""}</option>`).join("")
+    + tiers.map(([k, x]) => `<option value="${k}"${k === String(view.wmLevel) ? " selected" : ""}>Tier ${k.slice(1)} (levels ${x[0]}–${x[x.length - 1]})</option>`).join("");
+  const tier = tiers.find(t => t[0] === String(view.wmLevel)), L = tier ? null : Number(view.wmLevel);
+  const moves = tier ? movesOver(s, tier[1]) : movesAt(s.levels[L]), who = ci => (ci >= 0 ? s.party.names[ci] : "the party");
+  $("wmExplain").disabled = wmBusy || !moves || !!tier;
+  if (!moves) { $("wmInsights").innerHTML = `<p class="muted">This sweep was run before moves were recorded (8 Dec 2026): run it again to see them.</p>`; $("wmCols").innerHTML = ""; $("wmCombos").innerHTML = ""; return; }
+  $("wmInsights").innerHTML = `<div class="ins">${insightsHtml(s, moves, L, tier ? tier[1] : null)}</div>`;
+  $("wmCols").innerHTML = WM_COLS.map(([col, name, hint, fmt]) => {
+    const rows = moves.filter(m => m.col === col && m.v > 0).sort((a, b) => b.v - a.v), total = rows.reduce((t, m) => t + m.v, 0), top = rows.slice(0, 8), max = top.length ? top[0].v : 1;
+    return `<div><h3 title="${esc(hint)}">${esc(name)}</h3>${top.length ? `<table><tr><th>Move</th><th>Who</th><th class="num">${col === "D" ? "Damage" : col === "P" ? "HP" : col === "C" ? "Reached" : "Value"}</th></tr>` +
+      top.map(m => `<tr><td title="${esc(`${m.kind}; ${m.n.toFixed(1)} time${m.n === 1 ? "" : "s"} over the day`)}">${esc(m.name)}</td><td>${esc(who(m.ci))}</td><td class="num">${fmt(m.v)} <span class="bar" style="width:${Math.round(40 * m.v / max)}px"></span>${col === "D" && total ? ` <span class="muted">${Math.round(100 * m.v / total)}%</span>` : ""}</td></tr>`).join("") + `</table>` : `<p class="muted">Nothing at this level.</p>`}</div>`;
+  }).join("");
+  $("wmCombos").innerHTML = (tier ? "" : wmDone.get(`${s.id}|${L}`)) || "";
+}
+// U9: the top moves that can be switched off (the simulator's choices by their value; rescues and reactions by what they did),
+// six at most, each played off alone and in every pair; a pair's combo = its loss together less the two losses alone.
+const wmDone = new Map();
+function wmCandidates(moves, s) {
+  const pick = [], seen = new Set(), push = (m, key) => { const k = `${m.ci}|${key}`; if (m.ci < 0 || seen.has(k) || pick.length >= 6) return; seen.add(k); pick.push({ ci: m.ci, key, label: `${m.name} (${s.party.names[m.ci]})` }); };
+  const choices = moves.filter(m => m.col === "V" && m.v > 0 && m.id).sort((a, b) => b.v - a.v);
+  // Only rescues and reactions the character holds (Shield, Lucky, Silvery Barbs, Riposte), not passive protection (Rage's resistance).
+  const holds = (ci, name) => { try { const c = SIM._fight.character(build(s.party.seats[ci]), Number(view.wmLevel)); return (c.rescues || []).concat(c.retaliate || []).some(r => r.name === name); } catch (e) { return false; } };
+  const saves = moves.filter(m => (m.kind === "rescue" || m.kind === "reaction") && m.v > 0 && m.ci >= 0 && holds(m.ci, m.name)).sort((a, b) => b.v - a.v);
+  for (let i = 0; pick.length < 6 && (i < choices.length || i < saves.length); i++) { if (choices[i]) push(choices[i], choices[i].id); if (saves[i]) push(saves[i], saves[i].name); }
+  return pick;
+}
+$("wmExplain").addEventListener("click", async () => {
+  const s = wmSweeps().find(x => x.id === view.wmSweep), L = Number(view.wmLevel), moves = s && movesAt(s.levels[L]);
+  if (!moves || wmBusy || running) { if (running) $("wmNote").textContent = "A sweep is running: try again when it's done."; return; }
+  const cands = wmCandidates(moves, s);
+  if (cands.length < 2) { $("wmNote").textContent = "Fewer than two moves here can be switched off."; return; }
+  if (!(await SIM_POOL.prepare())) { $("wmNote").textContent = "Background workers can't start in this browser."; return; }
+  wmBusy = true; $("wmExplain").disabled = true;
+  $("wmNote").textContent = "Working out the openings…"; await new Promise(r => setTimeout(r, 30));
+  try { openingsFor(s, L); renderMattered(); } catch (e) { /* the combos still run */ }
+  const sc = scenarioOf(s), base = DPR_DAY.current(), day = sc.enemies === "day" ? base : Object.assign({}, base, { enemies: base.fights.map(() => sc.enemies) });
+  const offOf = list => { const off = {}; for (const c of list) (off[s.party.seats[c.ci]] = off[s.party.seats[c.ci]] || []).push(c.key); return off; };
+  const play = async list => { const fights = [], cfg = Object.assign(DPR_SWEEP_RECORD.sweepCfg(s.party.seats, L, s.party.support, s.party.spells, weightsOf(sc.favour)), { rounds: base.rounds, off: offOf(list) });
+    const res = await SIM_POOL.runDay(cfg, f => fights.push(f), day); return DPR_STRATEGY.success({ fights: fights.map(DPR_SWEEP_RECORD.fightRow), anyDown: res.anyDown }); };
+  const pairs = []; for (let i = 0; i < cands.length; i++) for (let j = i + 1; j < cands.length; j++) pairs.push([i, j]);
+  const total = 1 + cands.length + pairs.length, t0 = performance.now();
+  let doneN = 0; const tick = () => { doneN++; $("wmNote").textContent = `Playing level ${L} again: ${doneN} of ${total} days (${((performance.now() - t0) / 60000).toFixed(1)} min)…`;
+    DPR_DOCK.set({ title: `What mattered: level ${L}`, value: doneN, max: total, text: `${doneN} of ${total} days played` }); };
+  try {
+    const run = list => play(list).then(r => { tick(); return r; });
+    const [b0, singles, both] = await Promise.all([run([]), Promise.all(cands.map(c => run([c]))), Promise.all(pairs.map(([i, j]) => run([cands[i], cands[j]])))]);
+    const loss = r => ({ down: r.survival - b0.survival, removed: b0.removed - r.removed });
+    const ls = singles.map(loss), out = pairs.map(([i, j], k) => { const lb = loss(both[k]); return { i, j, down: lb.down - ls[i].down - ls[j].down, removed: lb.removed - ls[i].removed - ls[j].removed, both: lb }; })
+      .sort((a, b) => Math.abs(b.down) - Math.abs(a.down) || Math.abs(b.removed) - Math.abs(a.removed));
+    // X5: in words, only where the difference is clear (over 0.5 points on either measure).
+    const pts = v => `${Math.abs(v) >= 10 ? Math.round(Math.abs(v)) : (Math.round(Math.abs(v) * 10) / 10)} point${Math.abs(v) >= 0.95 && Math.abs(v) < 1.05 ? "" : "s"}`;
+    const clear = out.filter(p => Math.abs(p.down) > 0.5 || Math.abs(p.removed) > 0.5).slice(0, 5);
+    const sent = p => {
+      const a = esc(cands[p.i].label), b = esc(cands[p.j].label), parts = [];
+      if (Math.abs(p.down) > 0.5) parts.push(p.down > 0 ? `keep the party up ${pts(p.down)} more together than apart` : `overlap: together they keep the party up ${pts(p.down)} less than the two apart`);
+      if (Math.abs(p.removed) > 0.5) parts.push(p.removed > 0 ? `remove ${pts(p.removed)} more enemy HP together than apart` : `remove ${pts(p.removed)} less enemy HP together than apart`);
+      return `<li title="Both switched off cost: chance of being down + ${p.both.down.toFixed(1)}, enemy HP removed − ${p.both.removed.toFixed(1)} (points), against each alone.">${a} and ${b} ${parts.join(", and ")}.</li>`;
+    };
+    const alone = cands.map((c, i) => [c, ls[i]]).filter(([, x]) => Math.abs(x.down) > 0.5 || Math.abs(x.removed) > 0.5).sort((x, y) => (y[1].down + y[1].removed) - (x[1].down + x[1].removed));
+    const html = `<div class="ins"><h3>Combos at level ${L}</h3>` + (clear.length ? `<ul>${clear.map(sent).join("")}</ul>` : `<p class="muted">No pair of the top moves is clearly worth more (or less) together than apart at this level.</p>`)
+      + (alone.length ? `<h3>The moves the party leans on</h3><ul>${alone.map(([c, x]) => `<li>Without ${esc(c.label)}, the party is down ${pts(x.down)} more${Math.abs(x.removed) > 0.5 ? ` and removes ${pts(x.removed)} less enemy HP` : ""}.</li>`).join("")}</ul>` : "")
+      + `<p class="muted">The day played again ${total} times on this copy's engine (${esc(DPR_DAY.label())}), ${((performance.now() - t0) / 60000).toFixed(1)} min. Points: of the chance of being down, and of enemy HP removed. Damage turns (smites, Action Surge) can't be switched off, so they aren't in combos.</p></div>`;
+    wmDone.set(`${s.id}|${L}`, html);
+    $("wmNote").textContent = "";
+  } catch (e) { $("wmNote").textContent = `It failed (${(e && e.message) || e}).`; }
+  finally { wmBusy = false; DPR_DOCK.set(null); renderMattered(); }
+});
+$("wmSweep").addEventListener("change", () => { view.wmSweep = $("wmSweep").value; mem.set(view); renderMattered(); });
+$("wmLevel").addEventListener("change", () => { const v = $("wmLevel").value; view.wmLevel = /^T/.test(v) ? v : Number(v); mem.set(view); renderMattered(); });
+
+// ---------- start ----------
+$("dayNote").textContent = `The day now: ${DPR_DAY.label()}; ${DPR_DAY.current().rounds} rounds a fight (change it on the party page).`;
+renderPartyPicker();
+renderSweeps();
+renderCompare();
+// Sweeps saved from another tab (the party page keeps the day it plays): show them without a reload.
+addEventListener("storage", e => { if (e.key === DPR_SWEEPS.KEY && !running) { renderSweeps(); renderCompare(); } });
+addEventListener("focus", () => { if (!running) { renderSweeps(); renderCompare(); } });
+
+// ---------- backup ----------
+function showBackup() {
+  const used = DPR_BACKUP.size();
+  $("backupNow").textContent = `Here now: ${DPR_BACKUP.describe(DPR_BACKUP.collect())}, using about ${(used / 1e6).toFixed(2)} of the 5 or so million characters a browser allows.${used > 4e6 ? " That's nearly full: download a backup and delete sweeps you don't need." : ""}`;
+}
+let backupReplace = false;
+$("backupSave").addEventListener("click", () => { saveFile(`party-simulator-backup-${new Date().toISOString().slice(0, 10)}.json`, DPR_BACKUP.fileText(), "application/json"); $("backupMsg").textContent = "Backup downloaded."; });
+$("backupAdd").addEventListener("click", () => { backupReplace = false; $("backupFile").click(); });
+$("backupReplace").addEventListener("click", () => { backupReplace = true; $("backupFile").click(); });
+$("backupFile").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const parsed = DPR_BACKUP.parseFile(await file.text());
+  e.target.value = "";
+  if (parsed.errors.length) { $("backupMsg").textContent = parsed.errors.join(" "); return; }
+  const what = DPR_BACKUP.describe(parsed.backup);
+  if (backupReplace && !confirm(`Replace everything saved in this browser with the backup of ${String(parsed.backup.when).slice(0, 10)} (${what})? What's here now (${DPR_BACKUP.describe(DPR_BACKUP.collect())}) will be gone. This can't be undone.`)) return;
+  const res = DPR_BACKUP.restore(parsed.backup, backupReplace);
+  if (res.errors.length) { $("backupMsg").textContent = res.errors.join(" "); return; }
+  // Characters and parties are read as a page loads, so load again with what's now stored.
+  alert(backupReplace ? `Restored the backup (${what}). The page will now reload.` : `Restored: ${res.added} added, ${res.kept} already here and left as they were. The page will now reload.`);
+  location.reload();
+});
+showBackup();
+
+$("engineLog").innerHTML = `<tr><th class="l">Engine</th><th class="l">Date</th><th>Results version</th><th class="l">What changed</th></tr>` +
+  DPR_ENGINE_LOG.entries.slice().reverse().map(e => `<tr><td class="l"><code>${esc(e.id)}</code></td><td class="l">${esc(e.date)}</td><td class="num">${e.results}</td><td class="l w">${esc(e.note)}</td></tr>`).join("");
+SIM_POOL.engineVersion().then(v => { engine = v; $("engineId").textContent = v.id;
+  $("engineResults").textContent = DPR_ENGINE_LOG.resultsOf(v.id) === null ? " (not in the engine history: its sweeps only compare with its own)" : `, results version ${DPR_ENGINE_LOG.resultsOf(v.id)}`;
+  renderSweeps(); renderCompare(); },
+  () => { $("engineId").textContent = "unknown (the scripts couldn't be read)"; });
+// Saved parties and sweeps made on another tab show up when this one is looked at again.
+// The characters too, from what's saved (7 Dec 2026), unless a sweep is playing: it keeps the copy it started with.
+const refresh = () => { if (!running && window.DPR_SAVED && DPR_SAVED.reload) DPR_SAVED.reload(); renderPartyPicker($("party").value); renderSweeps(); renderCompare(); };
+addEventListener("focus", refresh);
+addEventListener("storage", e => { if (e.key === DPR_SWEEPS.KEY || e.key === "dpr.savedParties" || e.key === "partySim.state" || e.key === "dpr.savedCharacters") refresh(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+ "root": ".",
+ "namespace": "window.DPR_PARTS",
+ "header": "The plan engine (DPR)",
+ "parts": [
+  {
+   "file": "plan/core.js",
+   "from": 7,
+   "title": "constants, damage types, the spell slot tables, and \"{pb+mod}\" templates"
+  },
+  {
+   "file": "plan/dice.js",
+   "from": 130,
+   "title": "dice, damage means, and the chances to hit and to fail a save"
+  },
+  {
+   "file": "plan/spells.js",
+   "from": 305,
+   "title": "spell damage features and the spells generated from the library"
+  },
+  {
+   "file": "plan/build.js",
+   "from": 582,
+   "title": "a build resolved at a level: its options, pools, buffs and attack rolls"
+  },
+  {
+   "file": "plan/turn.js",
+   "from": 910,
+   "title": "one turn against one target: its damage, the creatures an area catches, what it's worth"
+  },
+  {
+   "file": "plan/day.js",
+   "from": 1271,
+   "title": "the adventuring day: which turn each round of each fight, with what resources"
+  }
+ ],
+ "index": "plan/index.js",
+ "indexFrom": 1840
+}

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Templates</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10); --accent: #2a78d6; --wash: rgba(42,120,214,0.08);
+  --ok: #0f7a3d; --okw: rgba(27,175,122,0.12); --todo: #a35a00; --todow: rgba(237,161,0,0.16); --bad: #b3261e; --badw: rgba(214,48,40,0.12);
+  --out: #6b6a66; --outw: rgba(137,135,129,0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5; --wash: rgba(57,135,229,0.14);
+    --ok: #4cc58a; --okw: rgba(25,158,112,0.18); --todo: #e9a94a; --todow: rgba(201,133,0,0.2); --bad: #f2867d; --badw: rgba(214,48,40,0.2);
+    --out: #a9a7a0; --outw: rgba(137,135,129,0.18);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5; --wash: rgba(57,135,229,0.14);
+  --ok: #4cc58a; --okw: rgba(25,158,112,0.18); --todo: #e9a94a; --todow: rgba(201,133,0,0.2); --bad: #f2867d; --badw: rgba(214,48,40,0.2);
+  --out: #a9a7a0; --outw: rgba(137,135,129,0.18);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1200px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 18px; margin: 0 0 4px; }
+a { color: var(--accent); }
+.lede { color: var(--ink-2); margin: 0 0 20px; max-width: 84ch; }
+.sub { color: var(--ink-2); margin: 0 0 12px; font-size: 14px; max-width: 84ch; }
+section { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 8px; text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--axis); white-space: nowrap; }
+th:not(:first-child) { white-space: normal; vertical-align: bottom; min-width: 3.5em; max-width: 8.5em; line-height: 1.25; }   /* P9, 5 Dec 2026 */
+td { border-bottom: 1px solid var(--grid); }
+td.n, th.n { text-align: right; white-space: nowrap; }
+td.plan { color: var(--ink-2); min-width: 280px; font-size: 12px; }
+.chip { display: inline-block; font-size: 12px; border-radius: 999px; padding: 1px 8px; margin-right: 6px; white-space: nowrap; }
+.error { background: var(--badw); color: var(--bad); }
+.warn { background: var(--todow); color: var(--todo); }
+.info { background: var(--outw); color: var(--out); }
+.ok { background: var(--okw); color: var(--ok); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 14px; color: var(--ink-2); }
+select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--ring); border-radius: 6px; padding: 4px 8px; max-width: 100%; }
+ul.find { list-style: none; padding: 0; margin: 0; }
+ul.find li { padding: 5px 0; border-bottom: 1px solid var(--grid); font-size: 14px; }
+.area { color: var(--muted); font-size: 12px; margin-right: 6px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 0; }
+.kpi { border: 1px solid var(--ring); border-radius: 10px; padding: 8px 12px; min-width: 120px; }
+.kpi b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 12px; color: var(--ink-2); }
+.better { color: var(--ok); } .worse { color: var(--bad); }
+pre { font-size: 12px; background: var(--page); border: 1px solid var(--ring); border-radius: 8px; padding: 12px; overflow: auto; max-height: 480px; }
+details summary { cursor: pointer; color: var(--ink-2); }
+.muted { color: var(--muted); }
+@media (max-width: 520px) { main { padding: 20px 12px 48px; } section { padding: 14px 12px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Class Templates</h1>
+  <p class="lede">The 12 base classes of the 2024 Player's Handbook and 110 subclasses as templates, with feats arriving in Phase C. A short character sheet (classes by level, scores, ASIs, weapon, armour, spells) is expanded into the build both the <a href="index.html">DPR calculator</a> and the <a href="party.html">party simulator</a> read, and checked. Sheets live in <code>builds/sheets.js</code>; the templates in <code>builds/classes.js</code>, <code>builds/subclasses.js</code> and <code>builds/feats.js</code>.</p>
+
+  <section>
+    <div class="controls">
+      <label>Sheet <select id="sheet"></select></label>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section>
+    <h2>Build check</h2>
+    <p class="sub">Legality, equipment, spells and turns. <span class="chip error">error</span> breaks a rule, <span class="chip warn">warn</span> is likely a mistake or isn't modelled, <span class="chip info">info</span> is for the record.</p>
+    <ul class="find" id="findings"></ul>
+  </section>
+
+  <section>
+    <h2>Level by level</h2>
+    <p class="sub" id="benchNote"></p>
+    <div class="scroll"><table id="levels"></table></div>
+  </section>
+
+  <section>
+    <details><summary>Expanded build (what the engines read)</summary><pre id="json"></pre></details>
+  </section>
+</main>
+<script src="data/assumptions.js"></script>
+<script src="data/spells_generated.js"></script>
+<script src="day.js"></script>
+<!-- scripts:plan -->
+<script src="plan/core.js"></script>
+<script src="plan/dice.js"></script>
+<script src="plan/spells.js"></script>
+<script src="plan/build.js"></script>
+<script src="plan/turn.js"></script>
+<script src="plan/day.js"></script>
+<script src="plan/index.js"></script>
+<!-- /scripts:plan -->
+<script src="builds/reference.js"></script>
+<script src="builds/party.js"></script>
+<script src="data/spell_rows.js"></script>
+<script src="data/subclasses.js"></script>
+<script src="builds/classes.js"></script>
+<script src="builds/subclasses.js"></script>
+<script src="data/feats.js"></script>
+<script src="builds/feats.js"></script>
+<script src="builds/choices.js"></script>
+<script src="builds/sheets.js"></script>
+<script src="builds/imported_nat1gaming.js"></script>
+<script src="builds/imported_treantmonk.js"></script>
+<script src="builds/imported_d4deepdive.js"></script>
+<script src="builds/custom_library.js"></script>
+<script src="builds/party_sheets.js"></script>
+<script src="builds/saved_sheets.js"></script>
+<script src="sim/assumptions.js"></script>
+<script src="sim/spells.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const A = window.DPR_ASSUMPTIONS, C = window.DPR_CLASSES;
+// The adventuring day (DPR_DAY), as on the DPR and party pages.
+const ctx = Object.assign({ assumptions: A, pool: "monsterBooks", mr: true, others: A.encounter.otherCreatures, countOthers: false }, DPR_DAY.ctx());
+const ABILS = ["str", "dex", "con", "int", "wis", "cha"];
+// Benchmark: a reference build of the sheet's main class (most levels).
+const BENCH = { fighter: "ref-fighter", barbarian: "ref-fighter", monk: "ref-fighter", rogue: "ref-fighter", ranger: "ref-fighter",
+  paladin: "ref-paladin", warlock: "ref-warlock", bard: "ref-wizard", cleric: "ref-wizard", druid: "ref-wizard", sorcerer: "ref-wizard", wizard: "ref-wizard" };
+const signed = v => (v >= 0 ? `+${v}` : `${v}`);
+
+let saved = null;
+try { saved = localStorage.getItem("classes.sheet"); } catch (e) { /* storage blocked */ }
+const ALL_SHEETS = DPR_PARTY_SHEETS.concat(DPR_SAVED.list(), DPR_SHEETS.filter(s => !s.retired));   // package T, F1: retired templates left out
+$("sheet").innerHTML = ALL_SHEETS.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+if (saved && ALL_SHEETS.some(s => s.id === saved)) $("sheet").value = saved;
+$("sheet").onchange = () => { try { localStorage.setItem("classes.sheet", $("sheet").value); } catch (e) { /* ignore */ } render(); };
+
+function render() {
+  const sheet = ALL_SHEETS.find(s => s.id === $("sheet").value);
+  const build = DPR_BUILDS.find(b => b.id === sheet.id);
+  const top = Math.max(...Object.keys(sheet.classes).map(Number));
+  const findings = C.check(sheet, { ctx });
+  const order = { error: 0, warn: 1, info: 2 };
+  findings.sort((a, b) => order[a.level] - order[b.level]);
+  const counts = { error: 0, warn: 0, info: 0 };
+  for (const f of findings) counts[f.level]++;
+  $("findings").innerHTML = findings.length ? findings.map(f => `<li><span class="chip ${f.level}">${f.level}</span><span class="area">${esc(f.area)}</span>${esc(f.text)}</li>`).join("")
+    : `<li><span class="chip ok">ok</span>Nothing to report.</li>`;
+
+  const kTop = C.levelState(sheet, top);
+  const main = Object.keys(kTop.n).sort((a, b) => kTop.n[b] - kTop.n[a])[0];
+  const bench = DPR_BUILDS.find(b => b.id === BENCH[main]);
+  $("benchNote").textContent = `DPR is the DPR calculator's day average (${ctx.fights} fight${ctx.fights === 1 ? "" : "s"}, ${ctx.shortRests} short rest${ctx.shortRests === 1 ? "" : "s"}, ${ctx.rounds} round${ctx.rounds === 1 ? "" : "s"}, monster-book targets), against ${bench.name} (reference build of the main class). Plan: the turns of the day's first fight.`;
+  const rows = [];
+  let mine = 0, theirs = 0;
+  for (let L = 1; L <= top; L++) {
+    const k = C.levelState(sheet, L), st = DPR.buildAtLevel(build, L), r = DPR.simulateLevel(build, L, ctx);
+    const br = L >= ((bench.levelRange || [1])[0]) ? DPR.simulateLevel(bench, L, ctx) : null;
+    mine += r.day; if (br) theirs += br.day;
+    const cls = Object.entries(k.n).filter(([, v]) => v).map(([c, v]) => `${C.CLASSES[c].name} ${v}`).join(" / ");
+    const slots = Object.entries(st.pools).filter(([p]) => /^(slot|pact|extra)\d$/.test(p)).map(([p, v]) => `${p.replace("slot", "").replace("pact", "P").replace("extra", "+")}:${v.max}`).join(" ");
+    const res = Object.entries(st.pools).filter(([p]) => !/^(slot|pact|extra)\d$/.test(p)).map(([, v]) => `${v.label || ""} ${v.max}`).join(", ");
+    const atk = ((st.options[0] || {}).components || [])[0];
+    const toHit = atk ? DPR.fill(atk.toHit, st.vars) : null, dmg = atk ? String(DPR.fill(atk.dmg, st.vars)) : "–";
+    const diff = br ? r.day - br.day : null;
+    rows.push(`<tr><td class="n">${L}</td><td>${esc(cls)}</td><td class="n">${ABILS.map(a => k.sc[a]).join(" ")}</td><td class="n">${st.vars.ac}</td><td class="n">${st.vars.hp}</td>` +
+      `<td class="n">${ABILS.map(a => signed(st.vars["sv_" + a])).join(" ")}</td><td>${atk ? `${k.attacks}× ${signed(toHit)} ${esc(dmg)}` : "–"}</td><td class="n">${k.casters.length ? st.vars.dc : "–"}</td>` +
+      `<td>${esc(slots) || "–"}</td><td>${esc(res) || "–"}</td><td class="n">${r.day.toFixed(1)}</td><td class="n">${br ? br.day.toFixed(1) : "–"}${diff !== null ? ` <span class="${diff >= 0 ? "better" : "worse"}">(${diff >= 0 ? "+" : ""}${diff.toFixed(1)})</span>` : ""}</td>` +
+      `<td class="plan">${esc(r.dayPlan[0].turns.join(" → "))}</td></tr>`);
+  }
+  $("levels").innerHTML = `<thead><tr><th class="n">Lvl</th><th>Classes</th><th class="n">STR DEX CON INT WIS CHA</th><th class="n">AC</th><th class="n">HP</th><th class="n">Saves</th><th>Weapon</th><th class="n">DC</th><th>Slots</th><th>Resources</th><th class="n">DPR</th><th class="n">${esc(bench.short || bench.name)}</th><th>Plan (fight 1)</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+  $("kpis").innerHTML = [
+    [counts.error, "errors"], [counts.warn, "warnings"], [top, "levels"],
+    [(mine / top).toFixed(1), "average DPR, levels 1–" + top], [`${theirs ? Math.round((mine / theirs - 1) * 100) : 0}%`, `vs ${bench.short || bench.name}`],
+  ].map(([v, l]) => `<div class="kpi"><b>${v}</b><span>${esc(l)}</span></div>`).join("") + `<div class="kpi" style="flex:1;min-width:220px"><span>${esc(build.summary)}</span></div>`;
+  $("json").textContent = JSON.stringify(Object.assign({}, build, { sheet: undefined }), null, 1);
+}
+render();
+</script>
+</body>
+</html>

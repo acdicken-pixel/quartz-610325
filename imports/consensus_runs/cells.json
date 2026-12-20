@@ -1,0 +1,4255 @@
+{
+ "made": "tools/consensus_cells.py",
+ "cells": [
+  {
+   "id": "X1-fighter-greatsword-L4",
+   "bench": "X1",
+   "base": "tpl-fighter-feats",
+   "variant": {
+    "weapon": "greatsword",
+    "fightingStyle": "greatWeaponFighting",
+    "label": "greatsword",
+    "id": "mx-fighter-greatsword",
+    "main": "str"
+   },
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": "the style's feat (RPGBOT, Dungeon Mister 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X1-fighter-greatsword-even-L4",
+   "bench": "X1",
+   "base": "tpl-fighter-feats",
+   "variant": {
+    "weapon": "greatsword",
+    "fightingStyle": "greatWeaponFighting",
+    "label": "greatsword, STR 16",
+    "abilities": {
+     "str": -1,
+     "con": 1
+    },
+    "id": "mx-fighter-greatsword-even",
+    "main": "str"
+   },
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": "the style's feat (RPGBOT, Dungeon Mister 2024)"
+    },
+    {
+     "kind": "top",
+     "keys": [
+      "asi:str2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X1-fighter-greatsword-L8",
+   "bench": "X1",
+   "base": "tpl-fighter-feats",
+   "variant": {
+    "weapon": "greatsword",
+    "fightingStyle": "greatWeaponFighting",
+    "label": "greatsword",
+    "id": "mx-fighter-greatsword",
+    "main": "str"
+   },
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:str2",
+      "asi:str1dex1",
+      "asi:str1con1",
+      "asi:str1int1",
+      "asi:str1wis1",
+      "asi:str1cha1",
+      "asi:dex1str1",
+      "asi:con1str1",
+      "asi:int1str1",
+      "asi:wis1str1",
+      "asi:cha1str1"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024: raise the main ability (+2, or +1 to 20)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X1-fighter-glaive-L4",
+   "bench": "X1",
+   "base": "tpl-fighter-feats",
+   "variant": {
+    "weapon": "glaive",
+    "fightingStyle": "greatWeaponFighting",
+    "label": "glaive",
+    "id": "mx-fighter-glaive",
+    "main": "str"
+   },
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:polearmMaster",
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": "the style's feat (RPGBOT, Dungeon Mister 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X1-fighter-glaive-even-L4",
+   "bench": "X1",
+   "base": "tpl-fighter-feats",
+   "variant": {
+    "weapon": "glaive",
+    "fightingStyle": "greatWeaponFighting",
+    "label": "glaive, STR 16",
+    "abilities": {
+     "str": -1,
+     "con": 1
+    },
+    "id": "mx-fighter-glaive-even",
+    "main": "str"
+   },
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:polearmMaster",
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": "the style's feat (RPGBOT, Dungeon Mister 2024)"
+    },
+    {
+     "kind": "top",
+     "keys": [
+      "asi:str2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X1-fighter-glaive-L8",
+   "bench": "X1",
+   "base": "tpl-fighter-feats",
+   "variant": {
+    "weapon": "glaive",
+    "fightingStyle": "greatWeaponFighting",
+    "label": "glaive",
+    "id": "mx-fighter-glaive",
+    "main": "str"
+   },
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:str2",
+      "asi:str1dex1",
+      "asi:str1con1",
+      "asi:str1int1",
+      "asi:str1wis1",
+      "asi:str1cha1",
+      "asi:dex1str1",
+      "asi:con1str1",
+      "asi:int1str1",
+      "asi:wis1str1",
+      "asi:cha1str1"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024: raise the main ability (+2, or +1 to 20)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X1-fighter-shield-L4",
+   "bench": "X1",
+   "base": "tpl-fighter-feats",
+   "variant": {
+    "weapon": "longsword",
+    "shield": true,
+    "fightingStyle": "dueling",
+    "label": "longsword and shield",
+    "id": "mx-fighter-shield",
+    "main": "str"
+   },
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:shieldMaster"
+     ],
+     "quarter": 0.25,
+     "source": "the style's feat (RPGBOT, Dungeon Mister 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X1-fighter-shield-even-L4",
+   "bench": "X1",
+   "base": "tpl-fighter-feats",
+   "variant": {
+    "weapon": "longsword",
+    "shield": true,
+    "fightingStyle": "dueling",
+    "label": "longsword and shield, STR 16",
+    "abilities": {
+     "str": -1,
+     "con": 1
+    },
+    "id": "mx-fighter-shield-even",
+    "main": "str"
+   },
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:shieldMaster"
+     ],
+     "quarter": 0.25,
+     "source": "the style's feat (RPGBOT, Dungeon Mister 2024)"
+    },
+    {
+     "kind": "top",
+     "keys": [
+      "asi:str2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X1-fighter-shield-L8",
+   "bench": "X1",
+   "base": "tpl-fighter-feats",
+   "variant": {
+    "weapon": "longsword",
+    "shield": true,
+    "fightingStyle": "dueling",
+    "label": "longsword and shield",
+    "id": "mx-fighter-shield",
+    "main": "str"
+   },
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:shieldMaster"
+     ],
+     "quarter": 0.33,
+     "source": "the style's feat (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X1-fighter-dual-L4",
+   "bench": "X1",
+   "base": "tpl-fighter-feats",
+   "variant": {
+    "weapon": "scimitar",
+    "offhand": "shortsword",
+    "fightingStyle": "twoWeaponFighting",
+    "label": "scimitar and shortsword",
+    "id": "mx-fighter-dual",
+    "main": "str"
+   },
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": ""
+  },
+  {
+   "id": "X1-fighter-dual-even-L4",
+   "bench": "X1",
+   "base": "tpl-fighter-feats",
+   "variant": {
+    "weapon": "scimitar",
+    "offhand": "shortsword",
+    "fightingStyle": "twoWeaponFighting",
+    "label": "scimitar and shortsword, STR 16",
+    "abilities": {
+     "str": -1,
+     "con": 1
+    },
+    "id": "mx-fighter-dual-even",
+    "main": "str"
+   },
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:str2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X1-fighter-dual-L8",
+   "bench": "X1",
+   "base": "tpl-fighter-feats",
+   "variant": {
+    "weapon": "scimitar",
+    "offhand": "shortsword",
+    "fightingStyle": "twoWeaponFighting",
+    "label": "scimitar and shortsword",
+    "id": "mx-fighter-dual",
+    "main": "str"
+   },
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:str2",
+      "asi:str1dex1",
+      "asi:str1con1",
+      "asi:str1int1",
+      "asi:str1wis1",
+      "asi:str1cha1",
+      "asi:dex1str1",
+      "asi:con1str1",
+      "asi:int1str1",
+      "asi:wis1str1",
+      "asi:cha1str1"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024: raise the main ability (+2, or +1 to 20)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X1-fighter-longbow-L4",
+   "bench": "X1",
+   "base": "tpl-fighter-feats",
+   "variant": {
+    "weapon": "longbow",
+    "fightingStyle": "archery",
+    "label": "longbow",
+    "swap": [
+     "str",
+     "dex"
+    ],
+    "id": "mx-fighter-longbow",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": ""
+  },
+  {
+   "id": "X1-fighter-longbow-even-L4",
+   "bench": "X1",
+   "base": "tpl-fighter-feats",
+   "variant": {
+    "weapon": "longbow",
+    "fightingStyle": "archery",
+    "label": "longbow, DEX 16",
+    "swap": [
+     "str",
+     "dex"
+    ],
+    "abilities": {
+     "dex": -1,
+     "con": 1
+    },
+    "id": "mx-fighter-longbow-even",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X1-fighter-longbow-L8",
+   "bench": "X1",
+   "base": "tpl-fighter-feats",
+   "variant": {
+    "weapon": "longbow",
+    "fightingStyle": "archery",
+    "label": "longbow",
+    "swap": [
+     "str",
+     "dex"
+    ],
+    "id": "mx-fighter-longbow",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2",
+      "asi:dex1str1",
+      "asi:dex1con1",
+      "asi:dex1int1",
+      "asi:dex1wis1",
+      "asi:dex1cha1",
+      "asi:str1dex1",
+      "asi:con1dex1",
+      "asi:int1dex1",
+      "asi:wis1dex1",
+      "asi:cha1dex1"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024: raise the main ability (+2, or +1 to 20)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X2-barbarian-greataxe-L4",
+   "bench": "X2",
+   "base": "tpl-barbarian-feats",
+   "variant": {
+    "weapon": "greataxe",
+    "label": "greataxe",
+    "id": "mx-barbarian-greataxe",
+    "main": "str"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": "the style's feat (RPGBOT, Dungeon Mister 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X2-barbarian-greataxe-even-L4",
+   "bench": "X2",
+   "base": "tpl-barbarian-feats",
+   "variant": {
+    "weapon": "greataxe",
+    "label": "greataxe, STR 16",
+    "abilities": {
+     "str": -1,
+     "con": 1
+    },
+    "id": "mx-barbarian-greataxe-even",
+    "main": "str"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": "the style's feat (RPGBOT, Dungeon Mister 2024)"
+    },
+    {
+     "kind": "top",
+     "keys": [
+      "asi:str2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X2-barbarian-greataxe-L8",
+   "bench": "X2",
+   "base": "tpl-barbarian-feats",
+   "variant": {
+    "weapon": "greataxe",
+    "label": "greataxe",
+    "id": "mx-barbarian-greataxe",
+    "main": "str"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:str2",
+      "asi:str1dex1",
+      "asi:str1con1",
+      "asi:str1int1",
+      "asi:str1wis1",
+      "asi:str1cha1",
+      "asi:dex1str1",
+      "asi:con1str1",
+      "asi:int1str1",
+      "asi:wis1str1",
+      "asi:cha1str1"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024: raise the main ability (+2, or +1 to 20)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X2-barbarian-glaive-L4",
+   "bench": "X2",
+   "base": "tpl-barbarian-feats",
+   "variant": {
+    "weapon": "glaive",
+    "label": "glaive",
+    "id": "mx-barbarian-glaive",
+    "main": "str"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:polearmMaster",
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": "the style's feat (RPGBOT, Dungeon Mister 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X2-barbarian-glaive-even-L4",
+   "bench": "X2",
+   "base": "tpl-barbarian-feats",
+   "variant": {
+    "weapon": "glaive",
+    "label": "glaive, STR 16",
+    "abilities": {
+     "str": -1,
+     "con": 1
+    },
+    "id": "mx-barbarian-glaive-even",
+    "main": "str"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:polearmMaster",
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": "the style's feat (RPGBOT, Dungeon Mister 2024)"
+    },
+    {
+     "kind": "top",
+     "keys": [
+      "asi:str2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X2-barbarian-glaive-L8",
+   "bench": "X2",
+   "base": "tpl-barbarian-feats",
+   "variant": {
+    "weapon": "glaive",
+    "label": "glaive",
+    "id": "mx-barbarian-glaive",
+    "main": "str"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:polearmMaster"
+     ],
+     "quarter": 0.33,
+     "source": "the style's feat (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X2-barbarian-dual-L4",
+   "bench": "X2",
+   "base": "tpl-barbarian-feats",
+   "variant": {
+    "weapon": "scimitar",
+    "offhand": "shortsword",
+    "label": "scimitar and shortsword",
+    "id": "mx-barbarian-dual",
+    "main": "str"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": ""
+  },
+  {
+   "id": "X2-barbarian-dual-even-L4",
+   "bench": "X2",
+   "base": "tpl-barbarian-feats",
+   "variant": {
+    "weapon": "scimitar",
+    "offhand": "shortsword",
+    "label": "scimitar and shortsword, STR 16",
+    "abilities": {
+     "str": -1,
+     "con": 1
+    },
+    "id": "mx-barbarian-dual-even",
+    "main": "str"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:str2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X2-barbarian-dual-L8",
+   "bench": "X2",
+   "base": "tpl-barbarian-feats",
+   "variant": {
+    "weapon": "scimitar",
+    "offhand": "shortsword",
+    "label": "scimitar and shortsword",
+    "id": "mx-barbarian-dual",
+    "main": "str"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:str2",
+      "asi:str1dex1",
+      "asi:str1con1",
+      "asi:str1int1",
+      "asi:str1wis1",
+      "asi:str1cha1",
+      "asi:dex1str1",
+      "asi:con1str1",
+      "asi:int1str1",
+      "asi:wis1str1",
+      "asi:cha1str1"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024: raise the main ability (+2, or +1 to 20)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X3-paladin-greatsword-L4",
+   "bench": "X3",
+   "base": "tpl-paladin-feats",
+   "variant": {
+    "weapon": "greatsword",
+    "fightingStyle": "greatWeaponFighting",
+    "label": "greatsword",
+    "id": "mx-paladin-greatsword",
+    "main": "str"
+   },
+   "partners": [
+    "yard-fighter",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": "the style's feat (RPGBOT, Dungeon Mister 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X3-paladin-greatsword-even-L4",
+   "bench": "X3",
+   "base": "tpl-paladin-feats",
+   "variant": {
+    "weapon": "greatsword",
+    "fightingStyle": "greatWeaponFighting",
+    "label": "greatsword, STR 16",
+    "abilities": {
+     "str": -1,
+     "con": 1
+    },
+    "id": "mx-paladin-greatsword-even",
+    "main": "str"
+   },
+   "partners": [
+    "yard-fighter",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": "the style's feat (RPGBOT, Dungeon Mister 2024)"
+    },
+    {
+     "kind": "top",
+     "keys": [
+      "asi:str2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X3-paladin-greatsword-L8",
+   "bench": "X3",
+   "base": "tpl-paladin-feats",
+   "variant": {
+    "weapon": "greatsword",
+    "fightingStyle": "greatWeaponFighting",
+    "label": "greatsword",
+    "id": "mx-paladin-greatsword",
+    "main": "str"
+   },
+   "partners": [
+    "yard-fighter",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.33,
+     "source": "the style's feat (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X3-paladin-shield-L4",
+   "bench": "X3",
+   "base": "tpl-paladin-feats",
+   "variant": {
+    "weapon": "longsword",
+    "shield": true,
+    "fightingStyle": "dueling",
+    "label": "longsword and shield",
+    "id": "mx-paladin-shield",
+    "main": "str"
+   },
+   "partners": [
+    "yard-fighter",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": ""
+  },
+  {
+   "id": "X3-paladin-shield-even-L4",
+   "bench": "X3",
+   "base": "tpl-paladin-feats",
+   "variant": {
+    "weapon": "longsword",
+    "shield": true,
+    "fightingStyle": "dueling",
+    "label": "longsword and shield, STR 16",
+    "abilities": {
+     "str": -1,
+     "con": 1
+    },
+    "id": "mx-paladin-shield-even",
+    "main": "str"
+   },
+   "partners": [
+    "yard-fighter",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:str2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X3-paladin-shield-L8",
+   "bench": "X3",
+   "base": "tpl-paladin-feats",
+   "variant": {
+    "weapon": "longsword",
+    "shield": true,
+    "fightingStyle": "dueling",
+    "label": "longsword and shield",
+    "id": "mx-paladin-shield",
+    "main": "str"
+   },
+   "partners": [
+    "yard-fighter",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:shieldMaster"
+     ],
+     "quarter": 0.33,
+     "source": "the style's feat (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X3-paladin-longbow-L4",
+   "bench": "X3",
+   "base": "tpl-paladin-feats",
+   "variant": {
+    "weapon": "longbow",
+    "fightingStyle": "archery",
+    "label": "longbow",
+    "swap": [
+     "str",
+     "dex"
+    ],
+    "id": "mx-paladin-longbow",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": ""
+  },
+  {
+   "id": "X3-paladin-longbow-even-L4",
+   "bench": "X3",
+   "base": "tpl-paladin-feats",
+   "variant": {
+    "weapon": "longbow",
+    "fightingStyle": "archery",
+    "label": "longbow, DEX 16",
+    "swap": [
+     "str",
+     "dex"
+    ],
+    "abilities": {
+     "dex": -1,
+     "con": 1
+    },
+    "id": "mx-paladin-longbow-even",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X3-paladin-longbow-L8",
+   "bench": "X3",
+   "base": "tpl-paladin-feats",
+   "variant": {
+    "weapon": "longbow",
+    "fightingStyle": "archery",
+    "label": "longbow",
+    "swap": [
+     "str",
+     "dex"
+    ],
+    "id": "mx-paladin-longbow",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2",
+      "asi:dex1str1",
+      "asi:dex1con1",
+      "asi:dex1int1",
+      "asi:dex1wis1",
+      "asi:dex1cha1",
+      "asi:str1dex1",
+      "asi:con1dex1",
+      "asi:int1dex1",
+      "asi:wis1dex1",
+      "asi:cha1dex1"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024: raise the main ability (+2, or +1 to 20)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X4-ranger-longbow-L4",
+   "bench": "X4",
+   "base": "tpl-ranger-feats",
+   "variant": {
+    "weapon": "longbow",
+    "fightingStyle": "archery",
+    "label": "longbow",
+    "id": "mx-ranger-longbow",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": ""
+  },
+  {
+   "id": "X4-ranger-longbow-even-L4",
+   "bench": "X4",
+   "base": "tpl-ranger-feats",
+   "variant": {
+    "weapon": "longbow",
+    "fightingStyle": "archery",
+    "label": "longbow, DEX 16",
+    "abilities": {
+     "dex": -1,
+     "con": 1
+    },
+    "id": "mx-ranger-longbow-even",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X4-ranger-longbow-L8",
+   "bench": "X4",
+   "base": "tpl-ranger-feats",
+   "variant": {
+    "weapon": "longbow",
+    "fightingStyle": "archery",
+    "label": "longbow",
+    "id": "mx-ranger-longbow",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "yard-wizard"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2",
+      "asi:dex1str1",
+      "asi:dex1con1",
+      "asi:dex1int1",
+      "asi:dex1wis1",
+      "asi:dex1cha1",
+      "asi:str1dex1",
+      "asi:con1dex1",
+      "asi:int1dex1",
+      "asi:wis1dex1",
+      "asi:cha1dex1"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024: raise the main ability (+2, or +1 to 20)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X4-ranger-handCrossbow-L4",
+   "bench": "X4",
+   "base": "tpl-ranger-feats",
+   "variant": {
+    "weapon": "handCrossbow",
+    "fightingStyle": "archery",
+    "label": "hand crossbow",
+    "id": "mx-ranger-handCrossbow",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": ""
+  },
+  {
+   "id": "X4-ranger-handCrossbow-even-L4",
+   "bench": "X4",
+   "base": "tpl-ranger-feats",
+   "variant": {
+    "weapon": "handCrossbow",
+    "fightingStyle": "archery",
+    "label": "hand crossbow, DEX 16",
+    "abilities": {
+     "dex": -1,
+     "con": 1
+    },
+    "id": "mx-ranger-handCrossbow-even",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X4-ranger-handCrossbow-L8",
+   "bench": "X4",
+   "base": "tpl-ranger-feats",
+   "variant": {
+    "weapon": "handCrossbow",
+    "fightingStyle": "archery",
+    "label": "hand crossbow",
+    "id": "mx-ranger-handCrossbow",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "yard-wizard"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2",
+      "asi:dex1str1",
+      "asi:dex1con1",
+      "asi:dex1int1",
+      "asi:dex1wis1",
+      "asi:dex1cha1",
+      "asi:str1dex1",
+      "asi:con1dex1",
+      "asi:int1dex1",
+      "asi:wis1dex1",
+      "asi:cha1dex1"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024: raise the main ability (+2, or +1 to 20)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X4-ranger-dual-L4",
+   "bench": "X4",
+   "base": "tpl-ranger-feats",
+   "variant": {
+    "weapon": "scimitar",
+    "offhand": "shortsword",
+    "fightingStyle": "twoWeaponFighting",
+    "label": "scimitar and shortsword",
+    "id": "mx-ranger-dual",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": ""
+  },
+  {
+   "id": "X4-ranger-dual-even-L4",
+   "bench": "X4",
+   "base": "tpl-ranger-feats",
+   "variant": {
+    "weapon": "scimitar",
+    "offhand": "shortsword",
+    "fightingStyle": "twoWeaponFighting",
+    "label": "scimitar and shortsword, DEX 16",
+    "abilities": {
+     "dex": -1,
+     "con": 1
+    },
+    "id": "mx-ranger-dual-even",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X4-ranger-dual-L8",
+   "bench": "X4",
+   "base": "tpl-ranger-feats",
+   "variant": {
+    "weapon": "scimitar",
+    "offhand": "shortsword",
+    "fightingStyle": "twoWeaponFighting",
+    "label": "scimitar and shortsword",
+    "id": "mx-ranger-dual",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "yard-wizard"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2",
+      "asi:dex1str1",
+      "asi:dex1con1",
+      "asi:dex1int1",
+      "asi:dex1wis1",
+      "asi:dex1cha1",
+      "asi:str1dex1",
+      "asi:con1dex1",
+      "asi:int1dex1",
+      "asi:wis1dex1",
+      "asi:cha1dex1"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024: raise the main ability (+2, or +1 to 20)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X5-rogue-rapier-L4",
+   "bench": "X5",
+   "base": "tpl-rogue-feats",
+   "variant": {
+    "weapon": "rapier",
+    "label": "rapier",
+    "id": "mx-rogue-rapier",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": ""
+  },
+  {
+   "id": "X5-rogue-rapier-even-L4",
+   "bench": "X5",
+   "base": "tpl-rogue-feats",
+   "variant": {
+    "weapon": "rapier",
+    "label": "rapier, DEX 16",
+    "abilities": {
+     "dex": -1,
+     "con": 1
+    },
+    "id": "mx-rogue-rapier-even",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X5-rogue-rapier-L8",
+   "bench": "X5",
+   "base": "tpl-rogue-feats",
+   "variant": {
+    "weapon": "rapier",
+    "label": "rapier",
+    "id": "mx-rogue-rapier",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2",
+      "asi:dex1str1",
+      "asi:dex1con1",
+      "asi:dex1int1",
+      "asi:dex1wis1",
+      "asi:dex1cha1",
+      "asi:str1dex1",
+      "asi:con1dex1",
+      "asi:int1dex1",
+      "asi:wis1dex1",
+      "asi:cha1dex1"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024: raise the main ability (+2, or +1 to 20)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X5-rogue-shortbow-L4",
+   "bench": "X5",
+   "base": "tpl-rogue-feats",
+   "variant": {
+    "weapon": "shortbow",
+    "label": "shortbow",
+    "id": "mx-rogue-shortbow",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": ""
+  },
+  {
+   "id": "X5-rogue-shortbow-even-L4",
+   "bench": "X5",
+   "base": "tpl-rogue-feats",
+   "variant": {
+    "weapon": "shortbow",
+    "label": "shortbow, DEX 16",
+    "abilities": {
+     "dex": -1,
+     "con": 1
+    },
+    "id": "mx-rogue-shortbow-even",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X5-rogue-shortbow-L8",
+   "bench": "X5",
+   "base": "tpl-rogue-feats",
+   "variant": {
+    "weapon": "shortbow",
+    "label": "shortbow",
+    "id": "mx-rogue-shortbow",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2",
+      "asi:dex1str1",
+      "asi:dex1con1",
+      "asi:dex1int1",
+      "asi:dex1wis1",
+      "asi:dex1cha1",
+      "asi:str1dex1",
+      "asi:con1dex1",
+      "asi:int1dex1",
+      "asi:wis1dex1",
+      "asi:cha1dex1"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024: raise the main ability (+2, or +1 to 20)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X5-rogue-handCrossbow-L4",
+   "bench": "X5",
+   "base": "tpl-rogue-feats",
+   "variant": {
+    "weapon": "handCrossbow",
+    "label": "hand crossbow",
+    "id": "mx-rogue-handCrossbow",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": ""
+  },
+  {
+   "id": "X5-rogue-handCrossbow-even-L4",
+   "bench": "X5",
+   "base": "tpl-rogue-feats",
+   "variant": {
+    "weapon": "handCrossbow",
+    "label": "hand crossbow, DEX 16",
+    "abilities": {
+     "dex": -1,
+     "con": 1
+    },
+    "id": "mx-rogue-handCrossbow-even",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2"
+     ],
+     "quarter": 0.25,
+     "source": "max the main ability at an even score (RPGBOT 2024)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X5-rogue-handCrossbow-L8",
+   "bench": "X5",
+   "base": "tpl-rogue-feats",
+   "variant": {
+    "weapon": "handCrossbow",
+    "label": "hand crossbow",
+    "id": "mx-rogue-handCrossbow",
+    "main": "dex"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2",
+      "asi:dex1str1",
+      "asi:dex1con1",
+      "asi:dex1int1",
+      "asi:dex1wis1",
+      "asi:dex1cha1",
+      "asi:str1dex1",
+      "asi:con1dex1",
+      "asi:int1dex1",
+      "asi:wis1dex1",
+      "asi:cha1dex1"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024: raise the main ability (+2, or +1 to 20)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X6-monk-base-L4",
+   "bench": "X6",
+   "base": "tpl-monk-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2",
+      "asi:dex1wis1",
+      "asi:wis2"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 Monk"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X6-monk-even-L4",
+   "bench": "X6",
+   "base": "tpl-monk-feats",
+   "variant": {
+    "abilities": {
+     "dex": -1,
+     "con": 1
+    },
+    "id": "mx-monk-even",
+    "main": "dex",
+    "label": "DEX 16"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2",
+      "asi:dex1wis1",
+      "asi:wis2"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 Monk"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X6-monk-base-L8",
+   "bench": "X6",
+   "base": "tpl-monk-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:dex2",
+      "asi:dex1wis1",
+      "asi:wis2"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024 Monk"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X7-warlock-base-L4",
+   "bench": "X7",
+   "base": "tpl-warlock-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:cha2"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 Warlock (odd: the half-feat ties +2)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X7-warlock-even-L4",
+   "bench": "X7",
+   "base": "tpl-warlock-feats",
+   "variant": {
+    "abilities": {
+     "cha": -1,
+     "con": 1
+    },
+    "id": "mx-warlock-even",
+    "main": "cha",
+    "label": "CHA 16"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:cha2"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 Warlock"
+    },
+    {
+     "kind": "above",
+     "keys": [
+      "asi:cha2"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 Warlock; Dungeon Mister Spell Sniper 3/5",
+     "than": [
+      "feat:spellSniper"
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X7-warlock-base-L8",
+   "bench": "X7",
+   "base": "tpl-warlock-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:cha2"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024 Warlock"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X7-warlock-base-L5",
+   "bench": "X7",
+   "base": "tpl-warlock-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 5,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:hungerOfHadar",
+      "spell:counterspell",
+      "spell:fly"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024 Warlock spells"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X7-warlock-base-L9",
+   "bench": "X7",
+   "base": "tpl-warlock-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 9,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": "report only: no sourced claim for 5th-level spells yet; the feat ratings don't apply"
+  },
+  {
+   "id": "X8w-wizard-base-L4",
+   "bench": "X8w",
+   "base": "tpl-wizard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:warCaster"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 Wizard (odd: the half-feat ties +2)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X8w-wizard-even-L4",
+   "bench": "X8w",
+   "base": "tpl-wizard-feats",
+   "variant": {
+    "abilities": {
+     "int": -1,
+     "con": 1
+    },
+    "id": "mx-wizard-even",
+    "main": "int",
+    "label": "INT 16"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:int2",
+      "feat:warCaster"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 Wizard"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X8w-wizard-base-L8",
+   "bench": "X8w",
+   "base": "tpl-wizard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:int2",
+      "feat:warCaster"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024 Wizard"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X8w-wizard-base-L5",
+   "bench": "X8w",
+   "base": "tpl-wizard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 5,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:fireball",
+      "spell:hypnoticPattern"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT / Dungeon Mister 2024 Wizard spells (C11)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X8w-wizard-base-L9",
+   "bench": "X8w",
+   "base": "tpl-wizard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 9,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": "report only: no sourced claim for 5th-level spells yet; the feat ratings don't apply"
+  },
+  {
+   "id": "X8s-sorcerer-base-L4",
+   "bench": "X8s",
+   "base": "tpl-sorcerer-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": ""
+  },
+  {
+   "id": "X8s-sorcerer-even-L4",
+   "bench": "X8s",
+   "base": "tpl-sorcerer-feats",
+   "variant": {
+    "abilities": {
+     "cha": -1,
+     "con": 1
+    },
+    "id": "mx-sorcerer-even",
+    "main": "cha",
+    "label": "CHA 16"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:cha2"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 Sorcerer (AI1: War Caster dropped)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X8s-sorcerer-base-L8",
+   "bench": "X8s",
+   "base": "tpl-sorcerer-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:cha2"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024 Sorcerer (AI1: War Caster dropped)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X8s-sorcerer-base-L5",
+   "bench": "X8s",
+   "base": "tpl-sorcerer-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 5,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:fireball",
+      "spell:hypnoticPattern"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024 Sorcerer spells"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X8s-sorcerer-base-L9",
+   "bench": "X8s",
+   "base": "tpl-sorcerer-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 9,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": "report only: no sourced claim for 5th-level spells yet; the feat ratings don't apply"
+  },
+  {
+   "id": "X9c-cleric-base-L4",
+   "bench": "X9c",
+   "base": "tpl-cleric-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:warCaster"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 Cleric (odd: the half-feat ties +2)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X9c-cleric-even-L4",
+   "bench": "X9c",
+   "base": "tpl-cleric-feats",
+   "variant": {
+    "abilities": {
+     "wis": -1,
+     "con": 1
+    },
+    "id": "mx-cleric-even",
+    "main": "wis",
+    "label": "WIS 16"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:wis2",
+      "feat:warCaster"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 Cleric"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X9c-cleric-base-L8",
+   "bench": "X9c",
+   "base": "tpl-cleric-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:wis2",
+      "feat:warCaster"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024 Cleric"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X9c-cleric-base-L5",
+   "bench": "X9c",
+   "base": "tpl-cleric-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 5,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:spiritGuardians"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024 Cleric spells (C12)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X9c-cleric-base-L9",
+   "bench": "X9c",
+   "base": "tpl-cleric-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 9,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": "report only: no sourced claim for 5th-level spells yet; the feat ratings don't apply"
+  },
+  {
+   "id": "X9d-druid-base-L4",
+   "bench": "X9d",
+   "base": "tpl-druid-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:warCaster"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 Druid (odd: the half-feat ties +2)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X9d-druid-even-L4",
+   "bench": "X9d",
+   "base": "tpl-druid-feats",
+   "variant": {
+    "abilities": {
+     "wis": -1,
+     "con": 1
+    },
+    "id": "mx-druid-even",
+    "main": "wis",
+    "label": "WIS 16"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:wis2",
+      "feat:warCaster"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 Druid"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X9d-druid-base-L8",
+   "bench": "X9d",
+   "base": "tpl-druid-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:wis2",
+      "feat:warCaster"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024 Druid"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X9d-druid-base-L5",
+   "bench": "X9d",
+   "base": "tpl-druid-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 5,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:conjureAnimals",
+      "spell:callLightning",
+      "spell:plantGrowth"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024 Druid spells"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X9d-druid-base-L9",
+   "bench": "X9d",
+   "base": "tpl-druid-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 9,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": "report only: no sourced claim for 5th-level spells yet; the feat ratings don't apply"
+  },
+  {
+   "id": "X10-bard-base-L4",
+   "bench": "X10",
+   "base": "tpl-bard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:warCaster"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 Bard (odd: the half-feat ties +2)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X10-bard-even-L4",
+   "bench": "X10",
+   "base": "tpl-bard-feats",
+   "variant": {
+    "abilities": {
+     "cha": -1,
+     "con": 1
+    },
+    "id": "mx-bard-even",
+    "main": "cha",
+    "label": "CHA 16"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:cha2",
+      "feat:warCaster"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 Bard"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X10-bard-base-L8",
+   "bench": "X10",
+   "base": "tpl-bard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 8,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "asi:cha2",
+      "feat:warCaster"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024 Bard"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X10-bard-base-L5",
+   "bench": "X10",
+   "base": "tpl-bard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 5,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:hypnoticPattern"
+     ],
+     "quarter": 0.33,
+     "source": "Dungeon Mister 2024 Bard spells (C13)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X10-bard-base-L9",
+   "bench": "X10",
+   "base": "tpl-bard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 9,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": "report only: no sourced claim for 5th-level spells yet; the feat ratings don't apply"
+  },
+  {
+   "id": "XS-wizard-base-L5-yard",
+   "bench": "XS",
+   "base": "tpl-wizard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "yard-bard"
+   ],
+   "level": 5,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:fireball",
+      "spell:hypnoticPattern"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT / Dungeon Mister 2024 Wizard spells (C11)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "XS-wizard-base-L5-pair",
+   "bench": "XS",
+   "base": "tpl-wizard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter"
+   ],
+   "level": 5,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:fireball",
+      "spell:hypnoticPattern"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT / Dungeon Mister 2024 Wizard spells (C11)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "XS-wizard-base-L5-nova",
+   "bench": "XS",
+   "base": "tpl-wizard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 5,
+   "day": "nova",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:fireball",
+      "spell:hypnoticPattern"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT / Dungeon Mister 2024 Wizard spells (C11)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "XS-wizard-base-L5-long",
+   "bench": "XS",
+   "base": "tpl-wizard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 5,
+   "day": "long",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:fireball",
+      "spell:hypnoticPattern"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT / Dungeon Mister 2024 Wizard spells (C11)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "XS-wizard-base-L5-horde",
+   "bench": "XS",
+   "base": "tpl-wizard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 5,
+   "day": "standard",
+   "enemies": "horde",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:fireball",
+      "spell:hypnoticPattern"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT / Dungeon Mister 2024 Wizard spells (C11)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "XS-wizard-base-L5-solo",
+   "bench": "XS",
+   "base": "tpl-wizard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 5,
+   "day": "standard",
+   "enemies": "solo",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:fireball",
+      "spell:hypnoticPattern"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT / Dungeon Mister 2024 Wizard spells (C11)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "XS-cleric-base-L5-yard",
+   "bench": "XS",
+   "base": "tpl-cleric-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "yard-wizard",
+    "yard-bard"
+   ],
+   "level": 5,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:spiritGuardians"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024 Cleric spells (C12)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "XS-cleric-base-L5-pair",
+   "bench": "XS",
+   "base": "tpl-cleric-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter"
+   ],
+   "level": 5,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:spiritGuardians"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024 Cleric spells (C12)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "XS-cleric-base-L5-nova",
+   "bench": "XS",
+   "base": "tpl-cleric-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 5,
+   "day": "nova",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:spiritGuardians"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024 Cleric spells (C12)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "XS-cleric-base-L5-long",
+   "bench": "XS",
+   "base": "tpl-cleric-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 5,
+   "day": "long",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:spiritGuardians"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024 Cleric spells (C12)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "XS-cleric-base-L5-horde",
+   "bench": "XS",
+   "base": "tpl-cleric-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 5,
+   "day": "standard",
+   "enemies": "horde",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "spell:spiritGuardians"
+     ],
+     "quarter": 0.33,
+     "source": "RPGBOT 2024 Cleric spells (C12)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "XS-cleric-base-L5-solo",
+   "bench": "XS",
+   "base": "tpl-cleric-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 5,
+   "day": "standard",
+   "enemies": "solo",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [],
+   "note": ""
+  },
+  {
+   "id": "XS-fighter-base-L4-yard",
+   "bench": "XS",
+   "base": "tpl-fighter-feats",
+   "variant": null,
+   "partners": [
+    "yard-paladin",
+    "yard-wizard",
+    "yard-bard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:polearmMaster",
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": ""
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "XS-fighter-base-L4-pair",
+   "bench": "XS",
+   "base": "tpl-fighter-feats",
+   "variant": null,
+   "partners": [
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:polearmMaster",
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": ""
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "XS-fighter-base-L4-nova",
+   "bench": "XS",
+   "base": "tpl-fighter-feats",
+   "variant": null,
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "nova",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:polearmMaster",
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": ""
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "XS-fighter-base-L4-long",
+   "bench": "XS",
+   "base": "tpl-fighter-feats",
+   "variant": null,
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "long",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:polearmMaster",
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": ""
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "XS-fighter-base-L4-horde",
+   "bench": "XS",
+   "base": "tpl-fighter-feats",
+   "variant": null,
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "horde",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:polearmMaster",
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": ""
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "XS-fighter-base-L4-solo",
+   "bench": "XS",
+   "base": "tpl-fighter-feats",
+   "variant": null,
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "solo",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:polearmMaster",
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": ""
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X12-wizard-base-L2-on2",
+   "bench": "X12",
+   "base": "tpl-wizard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 2,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": true,
+    "weapons": false,
+    "noItems": false,
+    "on": 2
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "class:fighter"
+     ],
+     "quarter": 0.75,
+     "source": "RPGBOT 2024 multiclassing: Fighter 1 a strong dip for a Wizard (armour, shield) (C17)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X12-sorcerer-base-L2-on2",
+   "bench": "X12",
+   "base": "tpl-sorcerer-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 2,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": true,
+    "weapons": false,
+    "noItems": false,
+    "on": 2
+   },
+   "claims": [],
+   "note": "report only (AI5): a one-level Warlock dip; RPGBOT recommends two"
+  },
+  {
+   "id": "X12-bard-base-L2-on2",
+   "bench": "X12",
+   "base": "tpl-bard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 2,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": true,
+    "weapons": false,
+    "noItems": false,
+    "on": 2
+   },
+   "claims": [],
+   "note": "report only: Warlock dips for a Bard (Hexblade, Eldritch Blast)"
+  },
+  {
+   "id": "X12-wizard-base-L2-on4",
+   "bench": "X12",
+   "base": "tpl-wizard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 2,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": true,
+    "weapons": false,
+    "noItems": false,
+    "on": 4
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "class:fighter"
+     ],
+     "quarter": 0.75,
+     "source": "RPGBOT 2024 multiclassing: Fighter 1 a strong dip for a Wizard (armour, shield) (C17)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X12-sorcerer-base-L2-on4",
+   "bench": "X12",
+   "base": "tpl-sorcerer-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 2,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": true,
+    "weapons": false,
+    "noItems": false,
+    "on": 4
+   },
+   "claims": [],
+   "note": "report only (AI5): a one-level Warlock dip; RPGBOT recommends two"
+  },
+  {
+   "id": "X12-bard-base-L2-on4",
+   "bench": "X12",
+   "base": "tpl-bard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 2,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": true,
+    "weapons": false,
+    "noItems": false,
+    "on": 4
+   },
+   "claims": [],
+   "note": "report only: Warlock dips for a Bard (Hexblade, Eldritch Blast)"
+  },
+  {
+   "id": "X12-sorcerer-warlock2-L3-on1",
+   "bench": "X12",
+   "base": "tpl-sorcerer-feats",
+   "variant": {
+    "classes": {
+     "2": "warlock"
+    },
+    "label": "warlock at 2",
+    "id": "mx-sorcerer-warlock2",
+    "main": "cha"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 3,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": true,
+    "weapons": false,
+    "noItems": false,
+    "on": 1
+   },
+   "claims": [
+    {
+     "kind": "above",
+     "keys": [
+      "class:warlock"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 Sorcerer: two Warlock levels for Eldritch Blast and Agonizing Blast (AI5)",
+     "than": [
+      "plan"
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X12-sorcerer-warlock2-L3-on3",
+   "bench": "X12",
+   "base": "tpl-sorcerer-feats",
+   "variant": {
+    "classes": {
+     "2": "warlock"
+    },
+    "label": "warlock at 2",
+    "id": "mx-sorcerer-warlock2",
+    "main": "cha"
+   },
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 3,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": true,
+    "weapons": false,
+    "noItems": false,
+    "on": 3
+   },
+   "claims": [],
+   "note": "report only: three levels on, the dip delays 3rd-level slots (Fireball), a cost RPGBOT notes"
+  },
+  {
+   "id": "X12-paladin-base-L6-on2",
+   "bench": "X12",
+   "base": "tpl-paladin-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 6,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": true,
+    "weapons": false,
+    "noItems": false,
+    "on": 2
+   },
+   "claims": [],
+   "note": "report only: the Paladin / Warlock dip after Extra Attack"
+  },
+  {
+   "id": "X12-fighter-base-L4-on1",
+   "bench": "X12",
+   "base": "tpl-fighter-feats",
+   "variant": null,
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": true,
+    "weapons": false,
+    "noItems": false,
+    "on": 1
+   },
+   "claims": [
+    {
+     "kind": "above",
+     "keys": [
+      "plan"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 multiclassing: a martial never dips before Extra Attack (C20)",
+     "than": [
+      "class:*"
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X12-wizard-base-L4-on1",
+   "bench": "X12",
+   "base": "tpl-wizard-feats",
+   "variant": null,
+   "partners": [
+    "yard-fighter",
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": true,
+    "weapons": false,
+    "noItems": false,
+    "on": 1
+   },
+   "claims": [
+    {
+     "kind": "above",
+     "keys": [
+      "plan"
+     ],
+     "quarter": 0.25,
+     "source": "RPGBOT 2024 multiclassing: a full caster's dip before 5 delays 3rd-level spells (C21)",
+     "than": [
+      "class:*"
+     ]
+    }
+   ],
+   "note": ""
+  },
+  {
+   "id": "X12-fighter-base-L6-on2",
+   "bench": "X12",
+   "base": "tpl-fighter-feats",
+   "variant": null,
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 6,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": true,
+    "weapons": false,
+    "noItems": false,
+    "on": 2
+   },
+   "claims": [],
+   "note": "report only: the Fighter's dips after Extra Attack, against its 4"
+  },
+  {
+   "id": "XS-fighter-base-L4",
+   "bench": "XS",
+   "base": "tpl-fighter-feats",
+   "variant": null,
+   "partners": [
+    "yard-paladin",
+    "tpl-rogue-feats",
+    "tpl-ranger-feats",
+    "yard-wizard"
+   ],
+   "level": 4,
+   "day": "standard",
+   "enemies": "mixed",
+   "flags": {
+    "guides": false,
+    "dips": false,
+    "weapons": false,
+    "noItems": false,
+    "on": 0
+   },
+   "claims": [
+    {
+     "kind": "top",
+     "keys": [
+      "feat:polearmMaster",
+      "feat:greatWeaponMaster"
+     ],
+     "quarter": 0.25,
+     "source": ""
+    }
+   ],
+   "note": ""
+  }
+ ]
+}

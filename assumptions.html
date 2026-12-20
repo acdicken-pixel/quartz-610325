@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DPR Base Assumptions</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --grid: #e1e0d9;
+  --axis: #c3c2b7;
+  --ring: rgba(11,11,11,0.10);
+  --accent: #2a78d6;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #6250d6;
+  --seq-1: #cde2fb; --seq-2: #9ec5f4; --seq-3: #6da7ec; --seq-4: #3987e5; --seq-5: #256abf; --seq-6: #184f95; --seq-7: #0d366b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #9085e9;
+    --seq-1: #104281; --seq-2: #184f95; --seq-3: #1c5cab; --seq-4: #256abf; --seq-5: #3987e5; --seq-6: #6da7ec; --seq-7: #b7d3f6;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #9085e9;
+  --seq-1: #104281; --seq-2: #184f95; --seq-3: #1c5cab; --seq-4: #256abf; --seq-5: #3987e5; --seq-6: #6da7ec; --seq-7: #b7d3f6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 18px; margin: 0 0 4px; }
+.lede { color: var(--ink-2); margin: 0 0 24px; max-width: 70ch; }
+.sub { color: var(--ink-2); margin: 0 0 16px; font-size: 14px; max-width: 75ch; }
+section { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-bottom: 20px; font-size: 14px; }
+.seg { display: inline-flex; border: 1px solid var(--ring); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--ink-2); padding: 6px 12px; font: inherit; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+label.chk { display: inline-flex; gap: 6px; align-items: center; color: var(--ink-2); cursor: pointer; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.card { border: 1px solid var(--ring); border-radius: 10px; padding: 12px 14px; }
+.card .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.card .v { font-size: 20px; font-weight: 600; margin-top: 2px; }
+.card .d { color: var(--ink-2); font-size: 13px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; text-align: right; white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--axis); position: sticky; top: 0; background: var(--surface); }
+th:not(:first-child) { white-space: normal; vertical-align: bottom; min-width: 3.5em; max-width: 8.5em; line-height: 1.25; }   /* P9, 5 Dec 2026 */
+td { border-bottom: 1px solid var(--grid); }
+th:first-child, td:first-child { text-align: left; }
+td.dim { color: var(--muted); }
+.heat td.cell { text-align: center; font-weight: 500; border: 2px solid var(--surface); border-radius: 4px; cursor: default; }
+.heat th { text-align: center; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin: 8px 0 4px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+.ramp { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 10px; }
+.ramp i { display: inline-block; width: 22px; height: 10px; border-radius: 2px; }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); opacity: 0; min-width: 140px; z-index: 2; }
+.tip b { display: block; margin-bottom: 4px; }
+.tip .row { display: flex; justify-content: space-between; gap: 12px; }
+.tip .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+.findings { margin: 0; padding-left: 20px; }
+.findings li { margin-bottom: 8px; }
+.notes { color: var(--ink-2); font-size: 14px; padding-left: 20px; margin: 0; }
+.notes li { margin-bottom: 6px; }
+code { font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>DPR Base Assumptions</h1>
+  <p class="lede">The target every build is measured against, level by level. Figures come from the monsters in this folder's 5etools bestiary, not from a rule-of-thumb table.</p>
+
+  <div class="controls">
+    <span>Monster pool
+      <span class="seg" id="pool">
+        <button data-v="monsterBooks" aria-pressed="true">Monster books (default)</button>
+        <button data-v="allOfficial" aria-pressed="false">All official</button>
+      </span>
+    </span>
+    <label class="chk"><input type="checkbox" id="mr" checked> Count Magic Resistance (advantage on spell saves)</label>
+  </div>
+
+  <section>
+    <h2>Benchmark character and encounter</h2>
+    <p class="sub">Fixed for every build so results compare like with like. The build's own numbers replace the attack bonus and DC; everything else stays.</p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section>
+    <h2>What we found</h2>
+    <ul class="findings" id="findings"></ul>
+  </section>
+
+  <section>
+    <h2>Target by level</h2>
+    <p class="sub">Each level faces one "standard" target. Figures pool the target CR with one CR either side to smooth out thin samples. DMG '14 is the 2014 DMG's suggested AC for that CR.</p>
+    <div class="scroll"><table id="levels"></table></div>
+  </section>
+
+  <section>
+    <h2>Chance the target fails a save, by ability</h2>
+    <p class="sub">Against the benchmark DC at each level. Averaged per monster, so a few very high or low saves aren't hidden by a mean bonus. Hover a cell for the average save bonus.</p>
+    <div class="scroll"><table class="heat" id="heat"></table></div>
+    <div class="ramp" id="ramp"></div>
+  </section>
+
+  <section>
+    <h2>Save failure across levels</h2>
+    <p class="sub">The same figures as lines. Higher is better for the caster.</p>
+    <div class="legend" id="legend"></div>
+    <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+  </section>
+
+  <section>
+    <h2>Method notes</h2>
+    <ul class="notes" id="notes"></ul>
+  </section>
+</main>
+
+<script src="data/assumptions.js"></script>
+<script src="day.js"></script>
+<script>
+const A = window.DPR_ASSUMPTIONS;
+const ABILS = ["str", "dex", "con", "int", "wis", "cha"];
+const NAMES = { str: "STR", dex: "DEX", con: "CON", int: "INT", wis: "WIS", cha: "CHA" };
+const COLORS = { str: "var(--s1)", dex: "var(--s2)", con: "var(--s3)", int: "var(--s4)", wis: "var(--s5)", cha: "var(--s6)" };
+const state = { pool: "monsterBooks", mr: true };
+
+const fmtCR = cr => ({ 0.125: "1/8", 0.25: "1/4", 0.5: "1/2" })[cr] || String(cr);
+const fails = r => state.mr ? r.failPct : r.failPctIgnoringMR;
+const el = (tag, attrs = {}, html = "") => { const e = document.createElement(tag); Object.assign(e, attrs); e.innerHTML = html; return e; };
+
+function renderCards() {
+  const e = A.encounter;
+  const cards = [
+    ["Primary stat", "17 → 18 → 20", "+3 at L1, +4 at L4, +5 at L8"],
+    ["Attack bonus", "PB + mod", "+5 at L1 to +11 at L17; no magic items"],
+    ["Save DC", "8 + PB + mod", "13 at L1 to 19 at L17"],
+    ["Target", "CR ≈ level", "2024 DMG Low fight for 4 PCs: CR 1, 1, 2, 3 at L1–4, then CR = level"],
+    ["Rounds per fight", DPR_DAY.current().rounds, "Adam, 5 Nov 2026, after Treantmonk; nova = round 1"],
+    ["Fights per long rest", DPR_DAY.current().fights.length, `${DPR_DAY.current().fights.join(", ")}; ${DPR_DAY.current().restsAfter.length ? `short rest after fight ${DPR_DAY.current().restsAfter.join(" and ")}` : "no short rest"}; long-rest resources shared by each fight's XP`],
+  ];
+  document.getElementById("cards").replaceChildren(...cards.map(([k, v, d]) =>
+    el("div", { className: "card" }, `<div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div>`)));
+}
+
+function renderFindings(rows) {
+  const avg = (a, from, to) => rows.filter(r => r.level >= from && r.level <= to).reduce((s, r) => s + fails(r)[a], 0) / (to - from + 1);
+  const band = (from, to) => ABILS.map(a => [a, avg(a, from, to)]).sort((x, y) => y[1] - x[1]);
+  const lo = band(1, 4), mid = band(5, 10), hi = band(11, 20);
+  const list = b => b.map(([a, v]) => `${NAMES[a]} ${v.toFixed(0)}%`).join(", ");
+  const d = (b, a) => b.find(x => x[0] === a)[1];
+  const half = f => 0.5 + 0.5 * f / 100;  // half damage on a save
+  const r17 = rows.find(r => r.level === 17);
+  document.getElementById("findings").innerHTML = [
+    `<b>WIS only beats DEX at low levels.</b> Levels 1–4 the order is ${list(lo)}. By 11–20 it's ${list(hi)}. Most bigger monsters are proficient in WIS saves; few are in DEX.`,
+    `<b>The best target is INT, then DEX and CHA.</b> CON is the worst at every tier, and the gap widens with level.`,
+    `<b>For half-on-save damage spells the swing is small.</b> At levels 11–20 a DEX spell lands ${(100 * half(d(hi, "dex"))).toFixed(0)}% of its damage on average, a CON spell ${(100 * half(d(hi, "con"))).toFixed(0)}%. Save choice matters far more for save-or-nothing control spells.`,
+    `<b>Bosses change the picture.</b> At level 17, ${r17.legendaryResistPct.toFixed(0)}% of targets have Legendary Resistance and ${r17.magicResistPct.toFixed(0)}% have Magic Resistance. DPR from save spells against them needs its own column.`,
+    `<b>AC tracks the 2014 DMG closely</b> but runs 0.5–1 lower from CR 10 up, so a "DMG AC" spreadsheet slightly undersells attack builds at high level.`,
+  ].map(s => `<li>${s}</li>`).join("");
+}
+
+function renderLevels(rows) {
+  const head = "<tr><th>Lvl</th><th>PB</th><th>Atk</th><th>DC</th><th>CR</th><th>Monsters</th><th>AC</th><th>DMG '14</th><th>Hit %</th><th>HP</th><th>Magic Res. %</th><th>Legendary Res. %</th></tr>";
+  const body = rows.map(r => `<tr><td>${r.level}</td><td>+${r.pb}</td><td>+${r.attackBonus}</td><td>${r.saveDC}</td><td>${fmtCR(r.targetCR)}</td>
+    <td class="dim">${r.n}</td><td>${r.ac.toFixed(1)}</td><td class="dim">${r.dmg2014AC}</td><td>${r.hitPct.toFixed(0)}</td>
+    <td>${Math.round(r.hp)}</td><td>${r.magicResistPct.toFixed(0)}</td><td>${r.legendaryResistPct.toFixed(0)}</td></tr>`).join("");
+  document.getElementById("levels").innerHTML = head + body;
+}
+
+const SEQ_LO = 35, SEQ_HI = 70;
+function seqStep(v) { return Math.max(1, Math.min(7, 1 + Math.floor((v - SEQ_LO) / ((SEQ_HI - SEQ_LO) / 7)))); }
+function inkFor(step) {
+  const dark = document.documentElement.dataset.theme === "dark" ||
+    (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  return dark ? (step >= 6 ? "#0b0b0b" : "#f0efec") : (step >= 4 ? "#fff" : "#0b0b0b");
+}
+
+function renderHeat(rows) {
+  const head = `<tr><th style="text-align:left">Lvl</th><th>DC</th>${ABILS.map(a => `<th>${NAMES[a]}</th>`).join("")}</tr>`;
+  const body = rows.map(r => {
+    const f = fails(r);
+    return `<tr><td>${r.level}</td><td class="dim">${r.saveDC}</td>` + ABILS.map(a => {
+      const s = seqStep(f[a]);
+      const bonus = r.save[a];
+      return `<td class="cell" style="background:var(--seq-${s});color:${inkFor(s)}" title="${NAMES[a]} save vs DC ${r.saveDC} at CR ${fmtCR(r.targetCR)}: average bonus ${bonus >= 0 ? "+" : ""}${bonus.toFixed(1)}, fails ${f[a].toFixed(1)}%">${f[a].toFixed(0)}%</td>`;
+    }).join("") + "</tr>";
+  }).join("");
+  document.getElementById("heat").innerHTML = head + body;
+  document.getElementById("ramp").innerHTML = `<span>≤${SEQ_LO}% fail</span>` +
+    [1, 2, 3, 4, 5, 6, 7].map(s => `<i style="background:var(--seq-${s})"></i>`).join("") + `<span>≥${SEQ_HI}% fail</span>`;
+}
+
+function renderChart(rows) {
+  const W = 900, H = 340, m = { t: 12, r: 16, b: 34, l: 40 };
+  const all = rows.flatMap(r => ABILS.map(a => fails(r)[a]));
+  const yMin = Math.floor(Math.min(...all) / 10) * 10, yMax = Math.max(yMin + 10, Math.ceil(Math.max(...all) / 10) * 10);
+  const x = l => m.l + (l - 1) / 19 * (W - m.l - m.r);
+  const y = v => m.t + (yMax - v) / (yMax - yMin) * (H - m.t - m.b);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Save failure chance by level for each ability">`;
+  for (let v = yMin; v <= yMax; v += 10) {
+    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/>`;
+    svg += `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${v}%</text>`;
+  }
+  for (let l = 1; l <= 20; l++) {
+    if (l === 1 || l % 2 === 0) svg += `<text x="${x(l)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="var(--muted)">${l}</text>`;
+  }
+  svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="var(--axis)"/>`;
+  for (const a of ABILS) {
+    const pts = rows.map(r => `${x(r.level).toFixed(1)},${y(fails(r)[a]).toFixed(1)}`).join(" ");
+    svg += `<polyline points="${pts}" fill="none" stroke="${COLORS[a]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  svg += `<line id="xh" y1="${m.t}" y2="${H - m.b}" stroke="var(--axis)" opacity="0"/><g id="dots"></g>`;
+  svg += `<rect id="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>`;
+  const chart = document.getElementById("chart");
+  const tip = document.getElementById("tip");
+  chart.querySelector("svg")?.remove();
+  chart.insertAdjacentHTML("afterbegin", svg);
+  document.getElementById("legend").innerHTML = ABILS.map(a => `<span style="--c:${COLORS[a]}">${NAMES[a]}</span>`).join("");
+
+  const s = chart.querySelector("svg"), xh = s.querySelector("#xh"), dots = s.querySelector("#dots");
+  s.querySelector("#hit").addEventListener("mousemove", ev => {
+    const pt = s.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    const p = pt.matrixTransform(s.getScreenCTM().inverse());
+    const l = Math.max(1, Math.min(20, Math.round(1 + (p.x - m.l) / (W - m.l - m.r) * 19)));
+    const r = rows[l - 1], f = fails(r);
+    xh.setAttribute("x1", x(l)); xh.setAttribute("x2", x(l)); xh.setAttribute("opacity", 1);
+    dots.innerHTML = ABILS.map(a => `<circle cx="${x(l)}" cy="${y(f[a])}" r="4" fill="${COLORS[a]}" stroke="var(--surface)" stroke-width="2"/>`).join("");
+    tip.innerHTML = `<b>Level ${l} · DC ${r.saveDC} · CR ${fmtCR(r.targetCR)}</b>` + [...ABILS].sort((p, q) => f[q] - f[p])
+      .map(a => `<div class="row"><span><i class="sw" style="background:${COLORS[a]}"></i>${NAMES[a]}</span><span>${f[a].toFixed(1)}%</span></div>`).join("");
+    const box = chart.getBoundingClientRect(), px = (x(l) / W) * box.width;
+    tip.style.left = (px > box.width / 2 ? px - tip.offsetWidth - 12 : px + 12) + "px";
+    tip.style.top = "8px"; tip.style.opacity = 1;
+  });
+  s.querySelector("#hit").addEventListener("mouseleave", () => { tip.style.opacity = 0; xh.setAttribute("opacity", 0); dots.innerHTML = ""; });
+}
+
+function renderNotes() {
+  const r = A.rules;
+  document.getElementById("notes").innerHTML = [
+    `Pool: ${r.pool}. ${A.pools[state.pool].count} monsters in the current pool; ${A.skippedNoStats} entries skipped for missing CR, AC or ability scores.`,
+    `Target CR: ${r.targetCR}.`,
+    `Encounter: ${A.encounter.source}.`,
+    `Character: ${r.character}.`,
+    `Magic Resistance is ${r.magicResistance}. Turn it off above to see non-magical saves.`,
+    `Legendary Resistance isn't folded into the fail chances. It turns a failed save into a success a few times a day, which matters most for save-or-suck spells; the calculator will report it separately.`,
+    `Attacks: ${r.hit}. Rebuild after updating the bestiary with <code>python dpr/tools/build_assumptions.py</code>.`,
+  ].map(s => `<li>${s}</li>`).join("");
+}
+
+function render() {
+  const rows = A.pools[state.pool].byLevel;
+  renderCards(); renderFindings(rows); renderLevels(rows); renderHeat(rows); renderChart(rows); renderNotes();
+}
+
+document.querySelectorAll("#pool button").forEach(b => b.addEventListener("click", () => {
+  state.pool = b.dataset.v;
+  document.querySelectorAll("#pool button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+}));
+document.getElementById("mr").addEventListener("change", e => { state.mr = e.target.checked; render(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+render();
+</script>
+</body>
+</html>

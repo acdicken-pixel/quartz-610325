@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Party Lab</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10); --accent: #2a78d6; --wash: rgba(42,120,214,0.08);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #6250d6;
+  --warn: #b25f00; --warnBg: #fdf1df; --good: #13805a; --bad: #c93433; --okBg: #e3f5ec;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5; --wash: rgba(57,135,229,0.14);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #9085e9;
+    --warn: #e39b45; --warnBg: #33250f; --good: #3fc493; --bad: #e66767; --okBg: #12372a;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10); --accent: #3987e5; --wash: rgba(57,135,229,0.14);
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #9085e9;
+  --warn: #e39b45; --warnBg: #33250f; --good: #3fc493; --bad: #e66767; --okBg: #12372a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 18px; margin: 0 0 4px; }
+h3 { font-size: 15px; margin: 18px 0 4px; }
+a { color: var(--accent); }
+.lede { color: var(--ink-2); margin: 0 0 20px; max-width: 76ch; }
+.sub { color: var(--ink-2); margin: 0 0 12px; font-size: 14px; max-width: 84ch; }
+.muted { color: var(--muted); }
+section { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px 20px; margin-bottom: 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 14px; color: var(--ink-2); margin: 8px 0; }
+button, select, input[type="text"] { font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--ring); background: var(--surface); color: var(--ink); }
+button { cursor: pointer; }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.small { padding: 2px 8px; font-size: 13px; }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 13.5px; margin: 6px 0; min-width: 480px; }
+th, td { border-bottom: 1px solid var(--grid); padding: 5px 10px; text-align: right; white-space: nowrap; }
+th { color: var(--ink-2); font-weight: 600; }
+/* P9 (5 Dec 2026): a long header over short figures wraps to fit them; the first column stays on one line. */
+th:not(:first-child) { white-space: normal; vertical-align: bottom; min-width: 3.5em; max-width: 8.5em; line-height: 1.25; }
+td.l, th.l { text-align: left; } td.w { white-space: normal; min-width: 180px; }
+.chip { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 12px; border: 1px solid var(--ring); margin: 1px 4px 1px 0; }
+.chip.ok { background: var(--okBg); } .chip.old { background: var(--warnBg); color: var(--warn); border-color: transparent; }
+.notice { background: var(--warnBg); color: var(--warn); border-radius: 8px; padding: 8px 12px; font-size: 14px; margin: 8px 0; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: baseline; }
+.up { color: var(--good); } .down { color: var(--bad); }
+code { font-size: 13px; }
+#chart svg { width: 100%; max-width: 860px; height: auto; display: block; }
+progress { vertical-align: middle; width: 160px; }
+.seatRow { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 14px; color: var(--ink-2); margin: 6px 0; }
+.seatRow select { max-width: 230px; }
+.band { fill: var(--okBg); }
+td.num { font-variant-numeric: tabular-nums; }
+h3 .muted { font-weight: 400; }
+.vrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; margin: 4px 0; }
+.vrow select { max-width: 260px; }
+.ins h3 { margin: 14px 0 4px; font-size: 15px; }
+.ins ul { margin: 0; padding-left: 18px; }
+.ins li { margin: 3px 0; line-height: 1.45; }
+.rec { border: 1px solid var(--grid); border-radius: 10px; padding: 10px 14px; margin: 8px 0; }
+.rec h4 { margin: 0 0 4px; font-size: 15px; }
+.st { display: inline-block; border-radius: 999px; padding: 0 8px; font-size: 12px; margin-left: 4px; }
+.st.missing { background: var(--warnBg); color: var(--bad); } .st.thin { background: var(--warnBg); color: var(--warn); } .st.covered { background: var(--okBg); color: var(--good); }
+td.pos { color: var(--good); } td.neg { color: var(--bad); }
+.warn { color: var(--warn); }
+tr.plan td { font-weight: 600; } tr.same td { color: var(--muted); }
+.gp { display: inline-block; border-radius: 999px; padding: 0 6px; font-size: 11px; background: var(--okBg); color: var(--good); margin-left: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Party lab</h1>
+  <p class="lede">Try changes to a party and see what they do, find what the party is missing (with three builds to fill the gaps), and weigh each pick of a member's next level. <a href="party.html">Party page</a> · <a href="compare.html">Compare parties</a> · <a href="forecast.html">Encounter forecast</a> · <a href="builder.html">Character builder</a> · <a href="index.html">DPR calculator</a></p>
+
+  <section>
+    <h2>The party</h2>
+    <div class="controls">
+      <label>Party <select id="party"></select></label>
+      <span id="members" class="muted"></span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Variants</h2>
+    <p class="sub">Each variant is the party with one change: a member swapped for another build, a member added, or one taken out. Each plays the saved day at the levels you choose, set against the party as it is, and is kept as a sweep for the Compare page.</p>
+    <div id="variants"></div>
+    <div class="controls">
+      <button id="addVariant">Add a variant</button>
+      <label>Levels <input type="text" id="vLevels" value="8, 12, 16" style="width:110px"></label>
+      <button class="primary" id="runVariants">Play the variants</button>
+      <span id="vStatus" class="muted" role="status"></span>
+    </div>
+    <div id="vOut" class="ins"></div>
+  </section>
+
+  <section>
+    <h2>What is the party missing?</h2>
+    <p class="sub">Where the party is weak, in a fight (set against the yardstick party) and outside one (skills, senses, spells for when things go wrong), and three builds that would fill the gaps as one more member: each of the 30 guide builds is tried with the party at the level. A sixth member always helps a little, so each is set against the average one tried.</p>
+    <div class="controls">
+      <label>Level <select id="mLevel"></select></label>
+      <label><input type="checkbox" id="mSaved"> Your saved characters as candidates too</label>
+      <button class="primary" id="runMissing">Find what's missing</button>
+      <span id="mStatus" class="muted" role="status"></span>
+    </div>
+    <div id="mOut" class="ins"></div>
+  </section>
+  <section>
+    <h2>Level-up advisor</h2>
+    <p class="sub">For a member's next level, every pick the level calls for (the class it goes to, an ASI or feat, a subclass, invocations and other sub-choices, new spells), each played in the party's day, set against the sheet's own plan for that level and ranked by what it does for the whole party. The plan stays the default: nothing changes a sheet, though any option can be saved as a copy.</p>
+    <div class="controls">
+      <label>Member <select id="uMember"></select></label>
+      <label>Going to level <select id="uLevel"></select></label>
+      <label><input type="checkbox" id="uDips"> Try new classes (multiclass dips)</label>
+      <label><input type="checkbox" id="uWeapons"> Try other weapons</label>
+      <label title="The member plays without magic items: catalogue items, the custom library's items (rings, Tearulai ...), magic weapon, armour and save bonuses, and spells cast from items. Class features, species traits, GM rulings, the Seats and the Armas stay."><input type="checkbox" id="uNoItems"> Build without items</label>
+      <label title="Only the feats and spells an imported guide build of the class takes (Nat 1 Gaming, Treantmonk, d4 Deep Dive); untick to try every one"><input type="checkbox" id="uGuides"> Guide picks first</label>
+      <label>Also play <select id="uOn"></select></label>
+      <button class="primary" id="runAdvisor">Advise</button>
+      <button id="runAdvisorAll">Whole party</button>
+      <span id="uStatus" class="muted" role="status"></span>
+    </div>
+    <p id="uEstimate" class="muted" style="font-size:13px"></p>
+    <div id="uOut" class="ins"></div>
+  </section>
+  <p class="muted" style="font-size:13px">Engine <span id="engineId">…</span>. Days are played as the Compare page plays them (the saved day, the usual settings), in the background workers.</p>
+</main>
+
+<script src="data/assumptions.js"></script>
+<script src="data/spells_generated.js"></script>
+<script src="day.js"></script>
+<!-- scripts:plan -->
+<script src="plan/core.js"></script>
+<script src="plan/dice.js"></script>
+<script src="plan/spells.js"></script>
+<script src="plan/build.js"></script>
+<script src="plan/turn.js"></script>
+<script src="plan/day.js"></script>
+<script src="plan/index.js"></script>
+<!-- /scripts:plan -->
+<script src="builds/reference.js"></script>
+<script src="builds/party.js"></script>
+<script src="data/spell_rows.js"></script>
+<script src="data/subclasses.js"></script>
+<script src="builds/classes.js"></script>
+<script src="builds/subclasses.js"></script>
+<script src="data/feats.js"></script>
+<script src="builds/feats.js"></script>
+<script src="builds/choices.js"></script>
+<script src="builds/sheets.js"></script>
+<script src="builds/imported_nat1gaming.js"></script>
+<script src="builds/imported_treantmonk.js"></script>
+<script src="builds/imported_d4deepdive.js"></script>
+<script src="builds/custom_library.js"></script>
+<script src="builds/party_sheets.js"></script>
+<script src="builds/saved_sheets.js"></script>
+<script src="builds/saved_parties.js"></script>
+<script src="builds/saved_sweeps.js"></script>
+<script src="builds/sweep_record.js"></script>
+<script src="builds/deep_dive.js"></script>
+<script src="builds/sweep_runner.js"></script>
+<script src="builds/strategy.js"></script>
+<script src="builds/backup.js"></script>
+<script src="sim/assumptions.js"></script>
+<script src="sim/encounter.js"></script>
+<script src="sim/enemies.js"></script>
+<script src="sim/spells.js"></script>
+<!-- scripts:fight -->
+<script src="sim/fight/core.js"></script>
+<script src="sim/fight/pricing.js"></script>
+<script src="sim/fight/setup.js"></script>
+<script src="sim/fight/state.js"></script>
+<script src="sim/fight/transform.js"></script>
+<script src="sim/fight/creature_spells.js"></script>
+<script src="sim/fight/turns_party.js"></script>
+<script src="sim/fight/turns_enemy.js"></script>
+<script src="sim/fight/rounds.js"></script>
+<script src="sim/fight/rescues.js"></script>
+<script src="sim/fight/hp.js"></script>
+<script src="sim/fight/reactions.js"></script>
+<script src="sim/fight/choices.js"></script>
+<script src="sim/fight/day.js"></script>
+<script src="sim/fight/run.js"></script>
+<script src="sim/fight/index.js"></script>
+<!-- /scripts:fight -->
+<script src="sim/scenarios.js"></script>
+<script src="sim/engine_files.js"></script>
+<script src="sim/pool.js"></script>
+<script src="sim/progress_dock.js"></script>
+<script src="sim/engine_log.js"></script>
+<script src="sim/calibration.js"></script>
+<script src="data/role_lines.js"></script>
+<script src="data/skills.js"></script>
+<script src="builds/skills.js"></script>
+<script src="builds/party_profile.js"></script>
+<script src="builds/levelup.js"></script>
+<script src="builds/lab_core.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>
